@@ -3,7 +3,7 @@ project_name = "parallax-mobile-app"
 output_folder = "{project-root}/_bmad-output"
 
 [modules.core-tools]
-design_system = ""
+design_system = "{project-root}/_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md"
 
 [modules.method]
 repo_topology = "monorepo"

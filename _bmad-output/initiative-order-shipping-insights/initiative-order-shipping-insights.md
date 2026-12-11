@@ -95,4 +95,4 @@ A merchant signs in, sees order, finance and status statistics, works with order
 - Assumption: The map route uses simulated coordinates from the mock backend.
 - Open question: Where an exported Excel file is stored. The brief suggests Firestore, which stores documents, not files. Owner: Winston.
 - Open question: How an E05-REQ-02 status change reaches Firebase Cloud Messaging. Owner: Winston.
-- Open question: Which merchant's logo to show, and which UI library the dashboard widgets use. Owner: Sally, with Winston.
+- Decision: 2026-12-11, user chose. The merchant logo is a brand slot (one configurable logo and name, filled with a neutral demo wordmark), and the "Powered by curfox.lk" footer stays as text. Dashboard widgets use Material 3 plus `fl_chart` for the status ratio ring; Winston may revisit the library. See [System UX](ux-system-order-shipping-insights/ux-system-order-shipping-insights.md).
