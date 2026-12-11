@@ -1,0 +1,119 @@
+From: Parallax HR Division <hr@parallax.lk>
+To: [candidate address redacted]
+Date: 2026-12-11T12:19:34Z (2026-12-11 17:49 +0530)
+Subject: Selection Test -Mobile App Developer
+Gmail thread: 1a2650b67f89a253 (an identical copy arrived at 12:19:56Z as thread 1a2650bbddc18915)
+Attachments: none
+
+Hi
+
+hope this email finds you well.
+
+Thank you for your interest in the post of Mobile App Developer at Parallax
+Technologies (Pvt) Ltd.
+
+As part of our evaluation process, you are required to complete a selection
+test.
+
+Please find the details below and submit the completed test within the *next
+three days *to hr@parallax.lk
+
+Assignment Brief - Mobile App Developer
+
+Objective: Develop a mobile app that can provide insights about the
+shipping progress of their customer orders using the Flutter framework
+based on the provided requirement document. The app should include both UI
+and functionalities as outlined below. Refer to the Figma design file to
+understand the document better.
+
+*Time Frame : 3 days*
+
+Requirement:
+
+   - *Login Screen*
+   - Loading Page: Implement a loading page with the merchant logo.
+   - Login Functionality: Allow users to log in using their merchant
+   account details, with fields for email and password login.
+   - *Dashboard View*
+   - Widgets: Design and implement widgets for:
+   - Order statistics
+   - Finance statistics
+   - Status statistics
+   - Be mindful when choosing proper widget components from a suitable UI
+   library.
+   - *Orders Section*
+   - View Orders by Status: Display orders separately based on their status.
+   - Download Orders: Implement functionality to download orders as Excel
+   files. (You can use *firestore *to store the excel)
+   - View & Add Remarks: Enable viewing of remarks added to orders &
+   ability to add new ones.
+   - *Order Location Tracking*
+   - You can implement a location API service like Google Maps API to
+   illustrate the way how the order being transported
+   - For this specific implementation you have the freedom to develop the
+   UI but should adhere to standards provided within Figma
+   - *Push Notifications*
+   - Implement a push notification service using a Firebase Services when
+   an order being updated to a new status
+   - You might need a specific API to update order status using postman or
+   such service
+
+General Instructions:
+
+   - *Development Framework*: Use Flutter for app development to ensure a
+   consistent and high-performance user experience.
+   - *Backend*: Utilize Postman Mock Server or a similar tool for
+   simulating backend services. (You can link the mock server to *readme*)
+   - *Design Reference*: Use the provided Figma design file to guide the
+   development process and ensure alignment with the UI/UX requirements.
+   - (Link - Assignment-for-App-Candidate
+   <https://www.figma.com/design/geBwdFeOod9Z4zbS22Aqcf/Assignment-for-App-Candidate?node-id=0%3A1&t=wgN1m4Qj1rNI65tR-1>
+   )
+   - *Documentation*: Provide clear and comprehensive documentation for app
+   setup, including instructions for configuring the mock server in *readme*
+   .
+   - *Submission*: Submit the complete source code via a publicly
+   accessible *GitHub repository *along with the setup guide and a brief
+   detailing the implementation approach and any challenges faced.
+
+*NOTE *: If you did the development partially within the given time frame,
+still you can submit, *but please mention covered and uncovered aspects
+separately from the initial requirement on the readme file.*
+
+Suggestions to Improve Code Quality:
+
+   - *Design Pattern:*
+   - Structure the Flutter project with a proper design pattern such as
+   BLoC , MVC or MVVM.
+   - Keep the code modular by separating business logic from UI components,
+   ensuring clear separation of concerns.
+   - *State Management:*
+   - Use state management solutions like Bloc to manage application state
+   efficiently and maintain a responsive user interface.
+   - *Error Handling:*
+   - Implement robust error handling to provide user-friendly error
+   messages and ensure smooth app functionality in various scenarios.
+   - *Code Maintainability:*
+   - Thoroughly comment on your code to enhance readability and
+   maintainability, making it easier for others to understand and work with
+   your code.
+   - *Testing:*
+   - Write unit tests for critical parts of the codebase to ensure
+   functionality and reliability.
+
+*This app should be functional as it will be mandatory to demonstrate if
+you proceed through your interview process
+
+Once we have received your test submission, our evaluation team will
+carefully review your work. Based on the results, we will proceed with
+scheduling interviews for selected candidates.
+
+Please don’t hesitate to reach out us through email
+
+(hr@parallax.lk) for any clarifications.
+
+Best Regards
+
+Team HR
+
+Parallax Technologies (Pvt) Ltd
