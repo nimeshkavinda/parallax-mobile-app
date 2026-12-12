@@ -34,6 +34,27 @@ void main() {
       expect(cached, demoStats.toJson());
     });
 
+    test('a response that outlives its session is not cached', () async {
+      late final ApiClient api;
+      api = ApiClient(
+        baseUrl: 'https://mock.test',
+        adapter: FakeHttpAdapter([
+          (options) {
+            api.setToken(null);
+            return jsonResponse(200, demoDashboardBody)(options);
+          },
+        ]),
+      )..setToken('token');
+
+      final result = await DashboardRepository(
+        apiClient: api,
+        store: store,
+      ).load();
+
+      expect(result, const Ok(DashboardSnapshot(demoStats, fromCache: false)));
+      expect(store.cache[LocalStore.dashboard], isNull);
+    });
+
     test('asks for GET /dashboard', () async {
       final adapter = FakeHttpAdapter([jsonResponse(200, demoDashboardBody)]);
       await DashboardRepository(

@@ -28,13 +28,14 @@ class DashboardRepository {
 
   /// Loads the statistics.
   ///
-  /// A good response is saved to the cache and returned with
-  /// `fromCache: false`. When the request or parsing fails, the cached
+  /// A good response is returned with `fromCache: false` and saved to the
+  /// cache, unless the session changed while it was in flight. When the request or parsing fails, the cached
   /// response is returned with `fromCache: true`. With no usable cache the
   /// failure is returned: Dio errors map through `failureFromDio`, and a
   /// body of the wrong shape is [UnknownFailure].
   Future<Result<DashboardSnapshot>> load() async {
     final AppFailure failure;
+    final session = _api.session;
     try {
       final response = await _api.get(dashboardPath);
       final data = response.data;
@@ -42,7 +43,9 @@ class DashboardRepository {
         throw const FormatException('Dashboard body is not a JSON object.');
       }
       final stats = DashboardStats.fromJson(data);
-      await _saveCache(stats);
+      // A response that outlives its session must not refill the cache
+      // that logout just cleared.
+      if (_api.session == session) await _saveCache(stats);
       return Ok(DashboardSnapshot(stats, fromCache: false));
     } on DioException catch (error) {
       failure = failureFromDio(error);
