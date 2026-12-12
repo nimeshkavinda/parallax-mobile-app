@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -7,7 +8,7 @@ import 'package:dio/dio.dart';
 typedef SentRequest = ({RequestOptions options, String body});
 
 /// Answers one request. Return a [ResponseBody] or throw a [DioException].
-typedef FakeHandler = ResponseBody Function(RequestOptions options);
+typedef FakeHandler = FutureOr<ResponseBody> Function(RequestOptions options);
 
 /// An [HttpClientAdapter] that answers from [handlers] in order and records
 /// every request, so tests run the real Dio pipeline without a network.

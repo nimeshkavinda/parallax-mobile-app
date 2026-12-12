@@ -12,6 +12,8 @@ import 'package:parallax_mobile_app/core/widgets/powered_by_footer.dart';
 import 'package:parallax_mobile_app/features/auth/view/login_screen.dart';
 import 'package:parallax_mobile_app/features/auth/view/splash_screen.dart';
 
+import '../../../helpers/memory_store.dart';
+
 const _config = AppConfig(
   mockBaseUrl: 'https://mock.test',
   merchantBrandName: 'Demo Courier',
@@ -56,7 +58,7 @@ void main() {
   });
 
   testWidgets('the app launches on splash and lands on login', (tester) async {
-    await tester.pumpWidget(const ParallaxApp(config: _config));
+    await tester.pumpWidget(ParallaxApp(config: _config, store: MemoryStore()));
 
     expect(find.byType(SplashScreen), findsOneWidget);
     expect(find.byType(LoginScreen), findsNothing);

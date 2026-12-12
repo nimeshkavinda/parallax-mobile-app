@@ -1,8 +1,8 @@
-/// The auth feature: the branded splash and the login form (epic E01).
+/// The auth feature restores the merchant session or asks for a new login.
 ///
 /// The splash shows the brand slot until startup work completes, then
-/// opens login. The login form reads `LoginCubit` state and calls its
-/// methods. Neither view holds validation rules or makes network calls.
+/// opens login or the dashboard. The login form reads `LoginCubit` state
+/// and calls its methods. Neither view holds validation rules or makes network calls.
 library;
 
 import 'package:material_ui/material_ui.dart';

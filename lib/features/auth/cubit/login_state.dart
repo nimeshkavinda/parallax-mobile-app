@@ -31,13 +31,16 @@ final class LoginSubmitting extends LoginSubmission {
 /// The mock accepted the credentials and returned [session].
 final class LoginSucceeded extends LoginSubmission {
   /// Creates the success case with the new [session].
-  const LoginSucceeded(this.session);
+  const LoginSucceeded(this.session, {this.rememberMe = false});
+
+  /// The choice at the time the merchant submitted the form.
+  final bool rememberMe;
 
   /// The token and merchant from the mock.
   final AuthSession session;
 
   @override
-  List<Object?> get props => [session];
+  List<Object?> get props => [session, rememberMe];
 }
 
 /// The login request failed with [failure]. The view shows its copy under
@@ -90,6 +93,10 @@ class LoginState extends Equatable {
   /// Error copy for the password field, or null when none should show.
   String? get passwordError =>
       submitAttempted ? validatePassword(password) : null;
+
+  /// Prevents another submit until both the request and local setup finish.
+  bool get busy =>
+      submission is LoginSubmitting || submission is LoginSucceeded;
 
   /// Whether both fields pass validation, whether or not errors are shown.
   bool get isValid =>

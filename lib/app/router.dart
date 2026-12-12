@@ -29,7 +29,7 @@ GoRouter buildRouter({required SessionCubit session}) {
     routes: [
       GoRoute(
         path: AppRoutes.splash,
-        builder: (context, state) => const SplashScreen(),
+        builder: (context, state) => SplashScreen(startup: session.restore),
       ),
       GoRoute(
         path: AppRoutes.login,

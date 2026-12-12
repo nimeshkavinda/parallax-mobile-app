@@ -163,6 +163,7 @@ void main() {
       addTearDown(cubit.close);
 
       final first = cubit.submit();
+      cubit.rememberMeChanged(true);
       await cubit.submit();
       expect(cubit.state.submission, const LoginSubmitting());
 

@@ -28,10 +28,20 @@ class ApiClient {
       InterceptorsWrapper(
         onRequest: (options, handler) {
           final token = _token;
-          if (token != null) {
+          if (token != null && options.path != loginPath) {
+            options.extra['generation'] = _generation;
             options.headers['Authorization'] = 'Bearer $token';
           }
           handler.next(options);
+        },
+        onError: (error, handler) {
+          if (error.response?.statusCode == 401 &&
+              _token != null &&
+              error.requestOptions.extra['generation'] == _generation) {
+            setToken(null);
+            onExpired?.call();
+          }
+          handler.next(error);
         },
       ),
     );
@@ -40,6 +50,13 @@ class ApiClient {
   /// Connect, send and receive timeout for every request.
   static const Duration timeout = Duration(seconds: 15);
 
+  /// Login failures concern credentials and cannot expire a session.
+  static const loginPath = '/auth/login';
+
+  /// Called once for an unauthorized response in the active session.
+  void Function()? onExpired;
+
+  int _generation = 0;
   final Dio _dio;
   String? _token;
 
@@ -47,7 +64,10 @@ class ApiClient {
   String get baseUrl => _dio.options.baseUrl;
 
   /// Sets the session token sent as a bearer header. Null stops sending it.
-  void setToken(String? token) => _token = token;
+  void setToken(String? token) {
+    _generation++;
+    _token = token;
+  }
 
   /// Sends a POST to [path] with a JSON [data] body and extra [headers].
   ///

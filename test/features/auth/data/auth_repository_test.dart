@@ -135,24 +135,6 @@ void main() {
     });
   });
 
-  group('AuthRepository.logout', () {
-    test('drops the token so later requests carry no bearer', () async {
-      final t = _build([
-        jsonResponse(200, _successBody),
-        jsonResponse(200, '{}'),
-      ]);
-      await _login(t.repo);
-
-      expect(await t.repo.logout(), isA<Ok<void>>());
-
-      await t.api.post('/anything');
-      expect(
-        t.adapter.requests.last.options.headers.containsKey('Authorization'),
-        isFalse,
-      );
-    });
-  });
-
   test('ApiClient uses the configured base URL', () {
     expect(ApiClient(baseUrl: _baseUrl).baseUrl, _baseUrl);
   });

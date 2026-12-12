@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/widgets/brand_slot.dart';
 import '../../../core/widgets/gradient_button.dart';
@@ -11,6 +12,7 @@ import '../../../core/widgets/powered_by_footer.dart';
 import '../cubit/login_cubit.dart';
 import '../cubit/login_state.dart';
 import '../cubit/session_cubit.dart';
+import '../cubit/session_state.dart';
 
 /// The login form, laid out as the Figma Login 12 frame.
 ///
@@ -49,7 +51,13 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _submit() => context.read<LoginCubit>().submit();
+  void _submit() {
+    final session = context.read<SessionCubit>();
+    if (session.state case SessionSignedOut(canSubmit: true)) {
+      session.clearMessage();
+      context.read<LoginCubit>().submit();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,13 +65,21 @@ class _LoginScreenState extends State<LoginScreen> {
     final colors = theme.extension<AppColors>()!;
     final cubit = context.read<LoginCubit>();
 
+    final sessionState = context.watch<SessionCubit>().state;
     return BlocListener<LoginCubit, LoginState>(
       listenWhen: (previous, current) =>
           previous.submission != current.submission &&
           current.submission is LoginSucceeded,
-      listener: (context, state) {
-        if (state.submission case LoginSucceeded(:final session)) {
-          context.read<SessionCubit>().signedIn(session);
+      listener: (context, state) async {
+        if (state.submission case LoginSucceeded(
+          :final session,
+          :final rememberMe,
+        )) {
+          final sessions = context.read<SessionCubit>();
+          await sessions.signedIn(session, rememberMe: rememberMe);
+          if (context.mounted && sessions.state is SessionSignedOut) {
+            cubit.resetSubmission();
+          }
         }
       },
       child: Scaffold(
@@ -76,7 +92,16 @@ class _LoginScreenState extends State<LoginScreen> {
             child: BlocBuilder<LoginCubit, LoginState>(
               builder: (context, state) {
                 final submission = state.submission;
-                final submitting = submission is LoginSubmitting;
+                final submitting =
+                    state.busy ||
+                    sessionState is SessionSignedOut && sessionState.cleaning;
+                final error = switch (submission) {
+                  LoginFailed(:final failure) => failure,
+                  _ =>
+                    sessionState is SessionSignedOut
+                        ? sessionState.failure
+                        : null,
+                };
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -145,12 +170,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                     ),
-                    if (submission case LoginFailed(:final failure)) ...[
+                    if (error != null) ...[
                       const SizedBox(height: AppSpacing.s3),
                       Semantics(
                         liveRegion: true,
                         child: Text(
-                          failureMessage(failure),
+                          failureMessage(error),
                           key: const Key('login-form-error'),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colors.danger,
@@ -165,20 +190,26 @@ class _LoginScreenState extends State<LoginScreen> {
                       labelColor: colors.inkSecondary,
                     ),
                     const SizedBox(height: AppSpacing.s2),
-                    GradientButton(
-                      key: const Key('login-submit'),
-                      onPressed: submitting ? null : _submit,
-                      child: submitting
-                          ? SizedBox.square(
-                              dimension: AppSpacing.s5,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: theme.colorScheme.onPrimary,
-                                semanticsLabel: LoginScreen.submittingLabel,
-                              ),
-                            )
-                          : const Text('Log In'),
-                    ),
+                    if (error is SessionCleanupFailure)
+                      TextButton(
+                        onPressed: () => context.read<SessionCubit>().logout(),
+                        child: const Text('Retry'),
+                      )
+                    else
+                      GradientButton(
+                        key: const Key('login-submit'),
+                        onPressed: submitting ? null : _submit,
+                        child: submitting
+                            ? SizedBox.square(
+                                dimension: AppSpacing.s5,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: theme.colorScheme.onPrimary,
+                                  semanticsLabel: LoginScreen.submittingLabel,
+                                ),
+                              )
+                            : const Text('Log In'),
+                      ),
                     const SizedBox(height: AppSpacing.s6),
                     Center(
                       child: ConstrainedBox(

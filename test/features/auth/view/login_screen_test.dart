@@ -47,7 +47,7 @@ Future<LoginCubit> _pumpLogin(
   double textScale = 1,
 }) async {
   _auth = MockAuthRepository();
-  _session = SessionCubit(authRepository: _auth);
+  _session = SessionCubit(MockSessionRepository());
   final cubit = LoginCubit(authRepository: _auth);
   addTearDown(cubit.close);
   addTearDown(_session.close);
