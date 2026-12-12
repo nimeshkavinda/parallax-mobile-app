@@ -11,7 +11,7 @@ import 'package:parallax_mobile_app/features/auth/data/auth_session.dart';
 
 import '../../../helpers/mocks.dart';
 
-const _email = 'nadeesha@iphonestore.lk';
+const _email = 'demo@example.com';
 
 const _filled = LoginState(email: _email, password: 'demo1234');
 
@@ -82,7 +82,7 @@ void main() {
       build: build,
       act: (cubit) => cubit
         ..submit()
-        ..emailChanged('nadeesha@iphonestore.lk'),
+        ..emailChanged('demo@example.com'),
       verify: (cubit) {
         expect(cubit.state.emailError, isNull);
         expect(cubit.state.passwordError, 'Enter your password.');
@@ -163,6 +163,7 @@ void main() {
       addTearDown(cubit.close);
 
       final first = cubit.submit();
+      cubit.rememberMeChanged(true);
       await cubit.submit();
       expect(cubit.state.submission, const LoginSubmitting());
 
@@ -180,10 +181,10 @@ void main() {
         submitAttempted: true,
         submission: const LoginSubmitting(),
       ),
-      act: (cubit) => cubit.emailChanged('other@iphonestore.lk'),
+      act: (cubit) => cubit.emailChanged('other@example.com'),
       expect: () => [
         const LoginState(
-          email: 'other@iphonestore.lk',
+          email: 'other@example.com',
           password: 'demo1234',
           submitAttempted: true,
           submission: LoginSubmitting(),

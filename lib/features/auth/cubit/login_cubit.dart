@@ -40,10 +40,11 @@ class LoginCubit extends Cubit<LoginState> {
   ///
   /// Field errors start showing from the first call. An invalid form stays
   /// [LoginIdle]. A valid one moves to [LoginSubmitting], then to
-  /// [LoginSucceeded] or [LoginFailed]. Calls while a request is running
-  /// are ignored, so a double tap sends one request.
+  /// [LoginSucceeded] or [LoginFailed]. Calls while a request runs, or
+  /// while the session is still being saved after success, are ignored, so
+  /// a double tap sends one request.
   Future<void> submit() async {
-    if (state.submission is LoginSubmitting) return;
+    if (state.busy) return;
     if (!state.isValid) {
       emit(
         state.copyWith(submitAttempted: true, submission: const LoginIdle()),
@@ -57,6 +58,7 @@ class LoginCubit extends Cubit<LoginState> {
       ),
     );
 
+    final rememberMe = state.rememberMe;
     final result = await _auth.login(
       email: state.email.trim(),
       password: state.password,
@@ -66,14 +68,16 @@ class LoginCubit extends Cubit<LoginState> {
     emit(
       state.copyWith(
         submission: switch (result) {
-          Ok(:final value) => LoginSucceeded(value),
+          Ok(:final value) => LoginSucceeded(value, rememberMe: rememberMe),
           Err(:final failure) => LoginFailed(failure),
         },
       ),
     );
   }
 
-  LoginSubmission _submissionAfterEdit() => state.submission is LoginSubmitting
-      ? state.submission
-      : const LoginIdle();
+  /// Releases the form if local session setup failed.
+  void resetSubmission() => emit(state.copyWith(submission: const LoginIdle()));
+
+  LoginSubmission _submissionAfterEdit() =>
+      state.busy ? state.submission : const LoginIdle();
 }

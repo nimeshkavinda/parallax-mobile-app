@@ -7,7 +7,6 @@ import 'package:parallax_mobile_app/app/app_routes.dart';
 import 'package:parallax_mobile_app/app/shell/signed_in_shell.dart';
 import 'package:parallax_mobile_app/app/theme/app_theme.dart';
 import 'package:parallax_mobile_app/core/config/app_config.dart';
-import 'package:parallax_mobile_app/core/result/result.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_cubit.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_state.dart';
 
@@ -19,12 +18,12 @@ const _config = AppConfig(
 );
 
 /// Pumps the shell inside a small router, signed in as the demo merchant.
-Future<(GoRouter, SessionCubit, MockAuthRepository)> _pumpShell(
+Future<(GoRouter, SessionCubit, MockSessionRepository)> _pumpShell(
   WidgetTester tester,
 ) async {
-  final auth = MockAuthRepository();
-  when(() => auth.logout()).thenAnswer((_) async => const Ok(null));
-  final session = SessionCubit(authRepository: auth)..signedIn(demoSession);
+  final auth = MockSessionRepository();
+  final session = SessionCubit(auth);
+  await session.signedIn(demoSession);
   addTearDown(session.close);
 
   final router = GoRouter(

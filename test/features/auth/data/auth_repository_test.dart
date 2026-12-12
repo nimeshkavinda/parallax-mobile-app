@@ -11,7 +11,7 @@ import '../../../helpers/fake_http_adapter.dart';
 const _baseUrl = 'https://mock.test';
 const _successBody =
     '{"token":"mock-token-mc-0002","merchant":{"id":"MC-0002",'
-    '"name":"Iphone Store","email":"nadeesha@iphonestore.lk"}}';
+    '"name":"Iphone Store","email":"demo@example.com"}}';
 const _unauthorizedBody =
     '{"error":{"code":"invalid_credentials",'
     '"message":"Wrong email or password."}}';
@@ -21,7 +21,7 @@ const _session = AuthSession(
   merchant: Merchant(
     id: 'MC-0002',
     name: 'Iphone Store',
-    email: 'nadeesha@iphonestore.lk',
+    email: 'demo@example.com',
   ),
 );
 
@@ -36,7 +36,7 @@ const _session = AuthSession(
 Future<Result<AuthSession>> _login(
   AuthRepository repo, {
   String password = 'demo1234',
-}) => repo.login(email: 'nadeesha@iphonestore.lk', password: password);
+}) => repo.login(email: 'demo@example.com', password: password);
 
 void main() {
   group('AuthRepository.login', () {
@@ -48,10 +48,7 @@ void main() {
       final sent = t.adapter.requests.single;
       expect(sent.options.method, 'POST');
       expect(sent.options.uri.toString(), '$_baseUrl/auth/login');
-      expect(
-        sent.body,
-        '{"email":"nadeesha@iphonestore.lk","password":"demo1234"}',
-      );
+      expect(sent.body, '{"email":"demo@example.com","password":"demo1234"}');
       expect(sent.options.headers['x-mock-match-request-body'], 'true');
       expect(sent.options.contentType, 'application/json');
       expect(sent.options.headers.containsKey('Authorization'), isFalse);
@@ -132,24 +129,6 @@ void main() {
     test('200 with JSON of the wrong shape is an unknown failure', () async {
       final t = _build([jsonResponse(200, '{"token":42}')]);
       expect(await _login(t.repo), const Err<AuthSession>(UnknownFailure()));
-    });
-  });
-
-  group('AuthRepository.logout', () {
-    test('drops the token so later requests carry no bearer', () async {
-      final t = _build([
-        jsonResponse(200, _successBody),
-        jsonResponse(200, '{}'),
-      ]);
-      await _login(t.repo);
-
-      expect(await t.repo.logout(), isA<Ok<void>>());
-
-      await t.api.post('/anything');
-      expect(
-        t.adapter.requests.last.options.headers.containsKey('Authorization'),
-        isFalse,
-      );
     });
   });
 

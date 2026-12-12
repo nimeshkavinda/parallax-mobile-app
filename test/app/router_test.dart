@@ -2,13 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:parallax_mobile_app/app/app_routes.dart';
 import 'package:parallax_mobile_app/app/router.dart';
 import 'package:parallax_mobile_app/app/theme/app_theme.dart';
 import 'package:parallax_mobile_app/core/config/app_config.dart';
 import 'package:parallax_mobile_app/core/errors/fallback_error_screen.dart';
-import 'package:parallax_mobile_app/core/result/result.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_cubit.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_state.dart';
 import 'package:parallax_mobile_app/features/auth/data/auth_repository.dart';
@@ -25,8 +23,7 @@ const _config = AppConfig(
 /// Pumps the real router with the providers and refresh wiring the app uses.
 Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
   final auth = MockAuthRepository();
-  when(() => auth.logout()).thenAnswer((_) async => const Ok(null));
-  final session = SessionCubit(authRepository: auth);
+  final session = SessionCubit(MockSessionRepository());
   final router = buildRouter(session: session);
   addTearDown(router.dispose);
   addTearDown(session.close);

@@ -6,7 +6,7 @@ import '../../../core/network/dio_failure.dart';
 import '../../../core/result/result.dart';
 import 'auth_session.dart';
 
-/// Signs the merchant in and out against the mock backend.
+/// Signs the merchant in against the mock backend.
 ///
 /// The only class that calls the login endpoint. Every method returns a
 /// [Result] and never throws, so Cubits handle failures with a `switch`.
@@ -17,7 +17,7 @@ class AuthRepository {
   final ApiClient _api;
 
   /// Path of the login endpoint on the mock.
-  static const String loginPath = '/auth/login';
+  static const String loginPath = ApiClient.loginPath;
 
   /// Header that makes the Postman mock pick the example whose request
   /// body matches, so the wrong password gets the 401 example.
@@ -54,13 +54,5 @@ class AuthRepository {
     } on TypeError {
       return const Err(UnknownFailure());
     }
-  }
-
-  /// Logs out by dropping the token, so no later request carries it.
-  ///
-  /// The mock has no logout endpoint, so this cannot fail.
-  Future<Result<void>> logout() async {
-    _api.setToken(null);
-    return const Ok(null);
   }
 }

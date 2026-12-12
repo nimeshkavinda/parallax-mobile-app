@@ -54,3 +54,27 @@ final class UnknownFailure extends AppFailure {
   /// Creates the unknown failure.
   const UnknownFailure();
 }
+
+/// The server rejected the current bearer.
+final class SessionExpired extends AppFailure {
+  /// Creates the session failure.
+  const SessionExpired();
+}
+
+/// The saved session was unreadable.
+final class SessionReadFailure extends AppFailure {
+  /// Creates the session failure.
+  const SessionReadFailure();
+}
+
+/// The merchant can continue only in memory.
+final class SessionSaveFailure extends AppFailure {
+  /// Creates the session failure.
+  const SessionSaveFailure();
+}
+
+/// Local data or Firebase sign-out needs another attempt.
+final class SessionCleanupFailure extends AppFailure {
+  /// Creates the session failure.
+  const SessionCleanupFailure();
+}

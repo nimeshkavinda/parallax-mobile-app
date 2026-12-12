@@ -11,6 +11,12 @@ String failureMessage(AppFailure failure, {String? thing}) {
     NetworkFailure() =>
       "Can't reach the server. Check your connection and try again.",
     UnauthorizedFailure() => 'Wrong email or password.',
+    SessionExpired() => "Your session ended. Sign in again.",
+    SessionReadFailure() => "Couldn't restore your session. Sign in again.",
+    SessionSaveFailure() =>
+      "Couldn't save your session. Sign in again next time.",
+    SessionCleanupFailure() =>
+      "Couldn't finish signing out. Retry to clear your data.",
     StorageFailure() => "Couldn't save the file.",
     PermissionFailure() => "The app doesn't have permission to do that.",
     ServerFailure() when thing != null => "Can't load $thing.",

@@ -25,7 +25,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"email\":\"nadeesha@iphonestore.lk\",\"password\":\"demo1234\"}",
+              "raw": "{\"email\":\"demo@example.com\",\"password\":\"demo1234\"}",
               "options": { "raw": { "language": "json" } }
             },
             "url": {
@@ -45,7 +45,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\"email\":\"nadeesha@iphonestore.lk\",\"password\":\"demo1234\"}",
+                  "raw": "{\"email\":\"demo@example.com\",\"password\":\"demo1234\"}",
                   "options": { "raw": { "language": "json" } }
                 },
                 "url": {
@@ -60,7 +60,7 @@
               "header": [
                 { "key": "Content-Type", "value": "application/json" }
               ],
-              "body": "{\n  \"token\": \"mock-token-mc-0002\",\n  \"merchant\": {\n    \"id\": \"MC-0002\",\n    \"name\": \"Iphone Store\",\n    \"email\": \"nadeesha@iphonestore.lk\"\n  }\n}"
+              "body": "{\n  \"token\": \"mock-token-mc-0002\",\n  \"merchant\": {\n    \"id\": \"MC-0002\",\n    \"name\": \"Iphone Store\",\n    \"email\": \"demo@example.com\"\n  }\n}"
             },
             {
               "name": "Log in: wrong password",
@@ -71,7 +71,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\"email\":\"nadeesha@iphonestore.lk\",\"password\":\"wrong-password\"}",
+                  "raw": "{\"email\":\"demo@example.com\",\"password\":\"wrong-password\"}",
                   "options": { "raw": { "language": "json" } }
                 },
                 "url": {

@@ -3,10 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/config/app_config.dart';
+import '../core/errors/failure_message.dart';
+import '../core/local_store.dart';
 import '../core/network/api_client.dart';
 import '../features/auth/cubit/session_cubit.dart';
 import '../features/auth/cubit/session_state.dart';
 import '../features/auth/data/auth_repository.dart';
+import '../features/auth/data/session_repository.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 
@@ -17,7 +20,15 @@ import 'theme/app_theme.dart';
 /// reset navigation.
 class ParallaxApp extends StatefulWidget {
   /// Creates the app with a validated [config].
-  const ParallaxApp({super.key, required this.config, this.apiClient});
+  const ParallaxApp({
+    super.key,
+    required this.config,
+    this.apiClient,
+    this.store = const LocalStore(),
+  });
+
+  /// Device storage shared by login, restore and logout.
+  final LocalStore store;
 
   /// Validated app config, exposed through `RepositoryProvider<AppConfig>`.
   final AppConfig config;
@@ -33,6 +44,8 @@ class ParallaxApp extends StatefulWidget {
 
 class _ParallaxAppState extends State<ParallaxApp> {
   late final AuthRepository _authRepository;
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+  late final SessionRepository _repository;
   late final SessionCubit _session;
   late final GoRouter _router;
   late final ThemeData _theme;
@@ -43,7 +56,9 @@ class _ParallaxAppState extends State<ParallaxApp> {
     final apiClient =
         widget.apiClient ?? ApiClient(baseUrl: widget.config.mockBaseUrl);
     _authRepository = AuthRepository(apiClient: apiClient);
-    _session = SessionCubit(authRepository: _authRepository);
+    _repository = SessionRepository(apiClient: apiClient, store: widget.store);
+    _session = SessionCubit(_repository);
+    apiClient.onExpired = _session.expire;
     _router = buildRouter(session: _session);
     _theme = buildAppTheme();
   }
@@ -60,14 +75,23 @@ class _ParallaxAppState extends State<ParallaxApp> {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider<AppConfig>.value(value: widget.config),
+        RepositoryProvider<SessionRepository>.value(value: _repository),
         RepositoryProvider<AuthRepository>.value(value: _authRepository),
       ],
       child: BlocProvider<SessionCubit>.value(
         value: _session,
         // A login or logout re-runs the router's redirect.
         child: BlocListener<SessionCubit, SessionState>(
-          listener: (context, state) => _router.refresh(),
+          listener: (context, state) {
+            _router.refresh();
+            if (state case SessionSignedIn(warning: final warning?)) {
+              _messenger.currentState?.showSnackBar(
+                SnackBar(content: Text(failureMessage(warning))),
+              );
+            }
+          },
           child: MaterialApp.router(
+            scaffoldMessengerKey: _messenger,
             title: widget.config.merchantBrandName,
             debugShowCheckedModeBanner: false,
             theme: _theme,
