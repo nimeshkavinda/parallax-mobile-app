@@ -28,6 +28,14 @@ class LocalStore {
   /// Removes the encrypted record.
   Future<void> deleteSession() => _secure.delete(key: _session);
 
+  /// Reads the cached text saved under [key], or null when there is none.
+  Future<String?> readCache(String key) =>
+      SharedPreferencesAsync().getString(key);
+
+  /// Saves [value] under [key], replacing what was there.
+  Future<void> writeCache(String key, String value) =>
+      SharedPreferencesAsync().setString(key, value);
+
   /// Removes only this merchant's cached data.
   Future<void> clearCache() =>
       SharedPreferencesAsync().clear(allowList: {inbox, dashboard});

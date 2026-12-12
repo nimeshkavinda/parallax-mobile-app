@@ -26,8 +26,8 @@ Flutter take-home for the Parallax Technologies Mobile App Developer test: a mer
 - Flutter 3.50.1 from the Homebrew cask, Dart SDK `^3.14.0`. Upgrade with `brew upgrade --cask flutter`, never `flutter upgrade`.
 - Before opening a PR: `flutter analyze` clean and `flutter test` green; once `functions/` exists, its tests green too. The Checks workflow runs both, plus the functions tests and a gitleaks scan, on every PR into develop or main; run them locally first anyway.
 - Run-throughs happen on the Android emulator; OKR-1 is judged there.
-- `firebase`, `flutterfire` and `gitleaks` are not installed yet. Ask the user to do the spine's "Setup the user does" steps; never install global tools or create cloud resources yourself.
-- TODO (story 1.1): the app runs with `flutter run --dart-define-from-file=config/dev.json`; verify once it exists.
+- Never install global tools or create cloud resources yourself; steps only the user can do go in a wizard under `scripts/`. `flutterfire` lives in `~/.pub-cache/bin`.
+- Run the app with `flutter run --dart-define-from-file=config/dev.json`. The mock URL is read at build time, so rebuild after it changes.
 
 ## Conventions that differ from defaults
 
@@ -42,6 +42,6 @@ Flutter take-home for the Parallax Technologies Mobile App Developer test: a mer
 ## Known pitfalls
 
 - An agent once planned to commit the Firebase client config by misquoting INV-5. INV-5 bans every API key, so that config stays gitignored.
-- `.gitignore` does not list the Firebase client config files yet. Add them before running `flutterfire configure` (story 1.3).
+- The Firebase Android API key is the same key as the Maps key. Restricting it to Maps alone breaks Firebase sign-in; its API list must keep the Firebase APIs.
 
 <!-- /bmad:context -->

@@ -28,8 +28,20 @@ class MemoryStore implements LocalStore {
   /// Cached merchant data that logout clears.
   final cache = <String, String>{};
 
+  /// Makes [writeCache] throw.
+  bool failCacheWrite = false;
+
   @override
   Future<void> clearCache() async => cache.clear();
+
+  @override
+  Future<String?> readCache(String key) async => cache[key];
+
+  @override
+  Future<void> writeCache(String key, String value) async {
+    if (failCacheWrite) throw Exception();
+    cache[key] = value;
+  }
 
   @override
   Future<String?> readSession() async {

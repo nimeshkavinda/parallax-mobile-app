@@ -19,7 +19,8 @@ const Color _white = Color(0xFFFFFFFF);
 /// `headlineSmall` stat-value, `titleLarge` app-title, `titleMedium`
 /// screen-title, `titleSmall` card-title, `bodyLarge` stat-label,
 /// `bodyMedium` body, `bodySmall` caption, `labelLarge` button,
-/// `labelSmall` footer.
+/// `labelSmall` footer. Stat-value-sm, the Finance Statistics values, has
+/// no slot of its own: it is `titleLarge` at weight 800.
 ThemeData buildAppTheme() {
   const colors = AppColors.light;
 

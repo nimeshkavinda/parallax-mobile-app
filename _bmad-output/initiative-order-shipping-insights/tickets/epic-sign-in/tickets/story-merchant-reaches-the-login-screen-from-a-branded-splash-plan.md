@@ -3,7 +3,7 @@ title: 'Merchant reaches the login screen from a branded splash'
 type: feature
 ticket: '1'
 created: '2026-12-12'
-status: built
+status: done
 baseline_revision: '2d10a51d0c9edb4ff13f91071dc5cf8589bf8467'
 route: full
 route_source: auto

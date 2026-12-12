@@ -19,12 +19,19 @@ String failureMessage(AppFailure failure, {String? thing}) {
       "Couldn't finish signing out. Retry to clear your data.",
     StorageFailure() => "Couldn't save the file.",
     PermissionFailure() => "The app doesn't have permission to do that.",
-    ServerFailure() when thing != null => "Can't load $thing.",
-    NotFoundFailure() when thing != null => "Can't load $thing.",
-    UnknownFailure() when thing != null => "Can't load $thing.",
+    ServerFailure() when thing != null => loadFailedMessage(thing),
+    NotFoundFailure() when thing != null => loadFailedMessage(thing),
+    UnknownFailure() when thing != null => loadFailedMessage(thing),
     ServerFailure() =>
       'Something went wrong on our side. Try again in a moment.',
     NotFoundFailure() => "We couldn't find that.",
     UnknownFailure() => 'Something went wrong. Try again.',
   };
 }
+
+/// Returns the headline of a load error card, "Can't load {thing}.".
+///
+/// Error cards show this above [failureMessage] when the two differ, so an
+/// offline load reads "Can't load dashboard." and then says to check the
+/// connection.
+String loadFailedMessage(String thing) => "Can't load $thing.";

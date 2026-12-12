@@ -11,7 +11,9 @@ import 'package:parallax_mobile_app/features/auth/cubit/session_cubit.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_state.dart';
 import 'package:parallax_mobile_app/features/auth/data/auth_repository.dart';
 import 'package:parallax_mobile_app/features/auth/view/login_screen.dart';
-import 'package:parallax_mobile_app/features/dashboard/view/dashboard_placeholder.dart';
+import 'package:parallax_mobile_app/features/dashboard/data/dashboard_repository.dart';
+import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dart';
+import 'package:parallax_mobile_app/features/dashboard/view/status_statistics_placeholder.dart';
 
 import '../helpers/mocks.dart';
 
@@ -33,6 +35,9 @@ Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
       providers: [
         RepositoryProvider<AppConfig>.value(value: _config),
         RepositoryProvider<AuthRepository>.value(value: auth),
+        RepositoryProvider<DashboardRepository>.value(
+          value: MockDashboardRepository(),
+        ),
       ],
       child: BlocProvider.value(
         value: session,
@@ -58,6 +63,10 @@ void main() {
     test('signed out on a signed-in screen goes to login', () {
       expect(sessionRedirect(signedOut, AppRoutes.dashboard), AppRoutes.login);
       expect(sessionRedirect(signedOut, AppRoutes.orders), AppRoutes.login);
+      expect(
+        sessionRedirect(signedOut, AppRoutes.dashboardStatus),
+        AppRoutes.login,
+      );
     });
 
     test('signed in on login goes to the dashboard', () {
@@ -99,7 +108,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(LoginScreen), findsOneWidget);
-      expect(find.byType(DashboardPlaceholder), findsNothing);
+      expect(find.byType(DashboardScreen), findsNothing);
     });
 
     testWidgets('signing in moves login to the dashboard', (tester) async {
@@ -109,11 +118,42 @@ void main() {
       session.signedIn(demoSession);
       await tester.pumpAndSettle();
 
-      expect(find.byType(DashboardPlaceholder), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
       expect(
         router.routerDelegate.currentConfiguration.uri.path,
         AppRoutes.dashboard,
       );
+    });
+
+    testWidgets('show details opens Status Statistics over the dashboard', (
+      tester,
+    ) async {
+      final (router, session) = await _pumpRouter(tester);
+      session.signedIn(demoSession);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.byKey(const Key('dashboard-show-details')),
+      );
+      await tester.tap(find.byKey(const Key('dashboard-show-details')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StatusStatisticsPlaceholder), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.dashboardStatus,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('Status Statistics'),
+        ),
+        findsOneWidget,
+      );
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(DashboardScreen), findsOneWidget);
     });
 
     testWidgets('clearing the session opens login', (tester) async {

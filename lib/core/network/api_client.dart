@@ -84,4 +84,10 @@ class ApiClient {
       options: Options(headers: headers),
     );
   }
+
+  /// Sends a GET to [path]. The decoded JSON body is the response's `data`.
+  ///
+  /// Throws [DioException] on a network error, a non-2xx status or a body
+  /// that is not valid JSON.
+  Future<Response<Object?>> get(String path) => _dio.get<Object?>(path);
 }

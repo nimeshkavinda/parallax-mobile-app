@@ -1,5 +1,6 @@
 {
   "info": {
+    "_postman_id": "5f0c2a8e-3b1d-4d6e-9a47-2c8f1e6b9d30",
     "name": "Parallax merchant mock",
     "description": "Mock backend for the merchant app. Create a Postman Mock Server from this collection and put its URL in config/dev.json as MOCK_BASE_URL. See postman/README.md.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -87,6 +88,47 @@
                 { "key": "Content-Type", "value": "application/json" }
               ],
               "body": "{\n  \"error\": {\n    \"code\": \"invalid_credentials\",\n    \"message\": \"Wrong email or password.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get dashboard statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer mock-token-mc-0002" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard"]
+            },
+            "description": "Numbers for the Dashboard's Orders and Finance Statistics cards. Money values are in LKR. The app shortens them for display, so 3124 shows as 3.1k."
+          },
+          "response": [
+            {
+              "name": "Dashboard: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/dashboard",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dashboard"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"orders\": {\n    \"count\": 3124,\n    \"deliveryCharge\": 4812.5\n  },\n  \"finance\": {\n    \"invoiceValue\": 234112.75,\n    \"pendingInvoice\": 122318.0,\n    \"paidInvoiceValue\": 678742.25,\n    \"approvedInvoice\": 101095.5\n  }\n}"
             }
           ]
         }

@@ -8,7 +8,10 @@ import '../features/auth/cubit/session_state.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/view/login_screen.dart';
 import '../features/auth/view/splash_screen.dart';
-import '../features/dashboard/view/dashboard_placeholder.dart';
+import '../features/dashboard/cubit/dashboard_cubit.dart';
+import '../features/dashboard/data/dashboard_repository.dart';
+import '../features/dashboard/view/dashboard_screen.dart';
+import '../features/dashboard/view/status_statistics_placeholder.dart';
 import '../features/orders/view/orders_placeholder.dart';
 import 'app_routes.dart';
 import 'shell/signed_in_shell.dart';
@@ -45,7 +48,19 @@ GoRouter buildRouter({required SessionCubit session}) {
         routes: [
           GoRoute(
             path: AppRoutes.dashboard,
-            builder: (context, state) => const DashboardPlaceholder(),
+            builder: (context, state) => BlocProvider(
+              create: (context) =>
+                  DashboardCubit(context.read<DashboardRepository>())..load(),
+              child: const DashboardScreen(),
+            ),
+            routes: [
+              GoRoute(
+                // Nested, so the Dashboard and its Cubit stay underneath.
+                path: 'status',
+                builder: (context, state) =>
+                    const StatusStatisticsPlaceholder(),
+              ),
+            ],
           ),
           GoRoute(
             path: AppRoutes.orders,
