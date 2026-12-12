@@ -16,7 +16,8 @@ class StatusStat extends Equatable {
   /// Parses one entry of the `statuses` list:
   /// `{"status": "...", "orders": 76, "deliveryCharge": 50371.5, "ratio": 67}`.
   ///
-  /// Throws [FormatException] when a field is missing or has the wrong type.
+  /// Throws [FormatException] if a field is missing, has the wrong type,
+  /// or the ratio falls outside 0% to 100%.
   factory StatusStat.fromJson(Map<String, Object?> json) {
     return switch (json) {
       {
@@ -24,14 +25,15 @@ class StatusStat extends Equatable {
         'orders': final num orders,
         'deliveryCharge': final num deliveryCharge,
         'ratio': final num ratio,
-      } =>
+      }
+          when ratio >= 0 && ratio <= 100 =>
         StatusStat(
           status: status,
           orders: orders,
           deliveryCharge: deliveryCharge,
           ratio: ratio,
         ),
-      _ => throw const FormatException('Status JSON has the wrong shape.'),
+      _ => throw const FormatException('Invalid status statistics.'),
     };
   }
 

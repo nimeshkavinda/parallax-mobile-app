@@ -39,7 +39,16 @@ class StatusStatisticsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<StatusStatisticsCubit>();
+    // The shell stays mounted after Back. Keep Retry on this route.
+    return ScaffoldMessenger(
+      child: Scaffold(
+        backgroundColor: Theme.of(context).extension<AppColors>()!.surfacePage,
+        body: _body(context.read<StatusStatisticsCubit>()),
+      ),
+    );
+  }
+
+  Widget _body(StatusStatisticsCubit cubit) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -47,24 +56,31 @@ class StatusStatisticsScreen extends StatelessWidget {
         Expanded(
           child: BlocConsumer<StatusStatisticsCubit, StatusStatisticsState>(
             listenWhen: (previous, current) =>
+                previous is StatusStatisticsLoaded &&
                 current is StatusStatisticsLoaded &&
-                current.actionFailure != null &&
-                previous != current,
+                (current.actionFailure != null ||
+                    (current.refreshing && !previous.refreshing) ||
+                    (current.loadingMore && !previous.loadingMore)),
             listener: (context, state) {
-              final failed = (state as StatusStatisticsLoaded).actionFailure!;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(failureMessage(failed.failure, thing: thing)),
-                  action: SnackBarAction(
-                    label: 'Retry',
-                    onPressed: switch (failed.action) {
-                      StatusStatisticsAction.refresh => cubit.refresh,
-                      StatusStatisticsAction.seeMore => cubit.seeMore,
-                    },
+              final messenger = ScaffoldMessenger.of(context);
+              messenger.removeCurrentSnackBar();
+              if (state case StatusStatisticsLoaded(
+                actionFailure: final failed?,
+              )) {
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(failureMessage(failed.failure, thing: thing)),
+                    action: SnackBarAction(
+                      label: 'Retry',
+                      onPressed: switch (failed.action) {
+                        StatusStatisticsAction.refresh => cubit.refresh,
+                        StatusStatisticsAction.seeMore => cubit.seeMore,
+                      },
+                    ),
                   ),
-                ),
-              );
-              cubit.clearActionFailure();
+                );
+                cubit.clearActionFailure();
+              }
             },
             builder: (context, state) {
               final content = switch (state) {

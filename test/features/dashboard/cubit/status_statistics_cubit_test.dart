@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -44,6 +46,20 @@ void main() {
 
       verify(repository.load).called(1);
       verifyNever(() => repository.load(page: 2));
+    });
+
+    test('a late second page cannot overwrite a successful refresh', () async {
+      final pending = Completer<Result<StatusPage>>();
+      when(() => repository.load(page: 2)).thenAnswer((_) => pending.future);
+      final cubit = StatusStatisticsCubit(repository);
+      addTearDown(cubit.close);
+      await cubit.load();
+      final pagination = cubit.seeMore();
+      await cubit.refresh();
+      expect(cubit.state, _page1);
+      pending.complete(Ok(demoStatusPage2));
+      await pagination;
+      expect(cubit.state, _page1);
     });
 
     test('starts loading', () {

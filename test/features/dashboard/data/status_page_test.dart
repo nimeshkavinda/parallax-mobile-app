@@ -20,6 +20,20 @@ void main() {
       expect(stat, demoStatusPage1.statuses.first);
     });
 
+    for (final ratio in [0, 100]) {
+      test('accepts a ratio of $ratio%', () {
+        final json = demoStatusPage1.statuses.first.toJson()..['ratio'] = ratio;
+        expect(StatusStat.fromJson(json).ratio, ratio);
+      });
+    }
+
+    for (final ratio in [-1, 101]) {
+      test('rejects a ratio of $ratio%', () {
+        final json = demoStatusPage1.statuses.first.toJson()..['ratio'] = ratio;
+        expect(() => StatusStat.fromJson(json), throwsFormatException);
+      });
+    }
+
     test('round-trips through toJson', () {
       for (final stat in demoStatusPage2.statuses) {
         expect(StatusStat.fromJson(stat.toJson()), stat);

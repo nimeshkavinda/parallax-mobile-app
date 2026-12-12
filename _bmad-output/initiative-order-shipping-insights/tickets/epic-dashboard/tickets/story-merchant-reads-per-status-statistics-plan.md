@@ -105,7 +105,7 @@ Moved the status color resolvers to a feature extension so the shared theme stay
 | Theme import | Medium. Moved the three resolvers into StatusColors and removed the feature import from AppColors. |
 | Plan date | Low. Corrected both dates to 13 December. |
 | Mock page selection | Low. Verified live responses of six and three statuses, then checked the same sequence on the Pixel. |
-| Refresh during pagination | Low. Clarified the comment. Refresh can overlap a pending second page. Additional taps on see more during refresh have no effect. |
+| Refresh during pagination | A successful refresh discards pending pages from the old list. A regression test completes the second page after the refresh. |
 | Prior plan change | No defect. The change records the merge of PR #13 and its cache fix. |
 
 ## Design Notes
@@ -133,3 +133,5 @@ The ring is a `PieChart` with two sections (tone, `surfaceTint`), 24px, `duratio
 
 **Manual checks (if no CLI):**
 - Emulator after the user syncs the mock: show details, first item values, one-open, see more, back chevron returns to Dashboard.
+
+The final review also verified that Retry disappears on exit and on another attempt, and that invalid ratios fail parsing. Analysis and 216 tests passed.

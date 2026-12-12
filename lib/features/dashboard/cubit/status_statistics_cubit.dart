@@ -16,6 +16,8 @@ class StatusStatisticsCubit extends Cubit<StatusStatisticsState> {
 
   final StatusStatisticsRepository _repository;
 
+  int _revision = 0;
+
   /// Loads the first page from scratch, showing the loading state first.
   /// The first item opens by default.
   Future<void> load() async {
@@ -39,9 +41,8 @@ class StatusStatisticsCubit extends Cubit<StatusStatisticsState> {
   /// Success resets the list to the first page. Failure keeps the list and
   /// reports the failure once through `actionFailure`. With no list yet,
   /// this is the same as [load]. Does nothing while a load or refresh is
-  /// already running, or after the Cubit is closed. It may run while "see
-  /// more" is in flight: whichever finishes last builds on the other's
-  /// result.
+  /// already running, or after the Cubit is closed. A successful refresh
+  /// invalidates any pending page from the previous list.
   Future<void> refresh() async {
     // A snackbar Retry can outlive the route that closed this Cubit.
     if (isClosed) return;
@@ -61,13 +62,13 @@ class StatusStatisticsCubit extends Cubit<StatusStatisticsState> {
     if (isClosed || latest is! StatusStatisticsLoaded) return;
     switch (result) {
       case Ok(:final value):
+        _revision++;
         final open = latest.openIndex;
         emit(
           StatusStatisticsLoaded(
             items: value.statuses,
             hasMore: value.hasMore,
             openIndex: open == null || open < value.statuses.length ? open : 0,
-            loadingMore: latest.loadingMore,
           ),
         );
       case Err(:final failure):
@@ -96,8 +97,10 @@ class StatusStatisticsCubit extends Cubit<StatusStatisticsState> {
       return;
     }
     emit(current.copyWith(loadingMore: true));
+    final revision = _revision;
     final next = current.page + 1;
     final result = await _repository.load(page: next);
+    if (revision != _revision) return;
     final latest = state;
     if (isClosed || latest is! StatusStatisticsLoaded) return;
     emit(switch (result) {

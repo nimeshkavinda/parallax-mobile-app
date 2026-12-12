@@ -33,13 +33,13 @@ void main() {
       routes: [
         GoRoute(
           path: AppRoutes.dashboard,
-          builder: (_, _) => const Scaffold(body: Text('dashboard body')),
+          builder: (_, _) => const Text('dashboard body'),
           routes: [
             GoRoute(
               path: 'status',
               builder: (_, _) => BlocProvider(
                 create: (_) => StatusStatisticsCubit(repository)..load(),
-                child: const Scaffold(body: StatusStatisticsScreen()),
+                child: const StatusStatisticsScreen(),
               ),
             ),
           ],
@@ -48,7 +48,11 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      MaterialApp.router(theme: buildAppTheme(), routerConfig: router),
+      MaterialApp.router(
+        theme: buildAppTheme(),
+        routerConfig: router,
+        builder: (_, child) => Scaffold(body: child),
+      ),
     );
   }
 
@@ -153,17 +157,13 @@ void main() {
     expect(find.byType(StatusAccordionItem), findsNWidgets(9));
   });
 
-  testWidgets('a failed refresh keeps the items and shows a snackbar', (
-    tester,
-  ) async {
+  Future<void> failRefresh(WidgetTester tester) async {
     await pumpScreen(tester);
     await tester.pumpAndSettle();
     when(repository.load).thenAnswer((_) async => const Err(ServerFailure()));
 
     await tester.fling(item(0), const Offset(0, 400), 1000);
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(milliseconds: 750));
+    await tester.pumpAndSettle();
 
     expect(find.byType(StatusAccordionItem), findsNWidgets(6));
     expect(
@@ -173,6 +173,30 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.widgetWithText(SnackBarAction, 'Retry'), findsOneWidget);
+  }
+
+  testWidgets('back dismisses the failed refresh snackbar', (tester) async {
+    await failRefresh(tester);
+
+    await tester.tap(find.byKey(const Key('back-header-back')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('dashboard body'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a successful pull to refresh clears the prior error', (
+    tester,
+  ) async {
+    await failRefresh(tester);
+    when(repository.load).thenAnswer((_) async => const Ok(demoStatusPage2));
+
+    await tester.fling(item(0), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(inItem(0, 'Draft'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   testWidgets('the first load shows the skeleton', (tester) async {
