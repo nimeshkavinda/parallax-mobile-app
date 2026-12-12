@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "Parallax merchant mock",
+    "description": "Mock backend for the merchant app. Create a Postman Mock Server from this collection and put its URL in config/dev.json as MOCK_BASE_URL. See postman/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://your-mock-id.mock.pstmn.io",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Log in",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-mock-match-request-body", "value": "true" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"nadeesha@iphonestore.lk\",\"password\":\"demo1234\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Checks the merchant's email and password. Returns a token and the merchant profile, or 401 for a wrong password. The x-mock-match-request-body header makes the mock pick the example whose body matches the request."
+          },
+          "response": [
+            {
+              "name": "Log in: success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\":\"nadeesha@iphonestore.lk\",\"password\":\"demo1234\"}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "login"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"token\": \"mock-token-mc-0002\",\n  \"merchant\": {\n    \"id\": \"MC-0002\",\n    \"name\": \"Iphone Store\",\n    \"email\": \"nadeesha@iphonestore.lk\"\n  }\n}"
+            },
+            {
+              "name": "Log in: wrong password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\":\"nadeesha@iphonestore.lk\",\"password\":\"wrong-password\"}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "login"]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_credentials\",\n    \"message\": \"Wrong email or password.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

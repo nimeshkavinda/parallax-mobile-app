@@ -4,17 +4,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/errors/failure_message.dart';
 import '../../../core/widgets/brand_slot.dart';
 import '../../../core/widgets/gradient_button.dart';
 import '../../../core/widgets/powered_by_footer.dart';
 import '../cubit/login_cubit.dart';
 import '../cubit/login_state.dart';
+import '../cubit/session_cubit.dart';
 
 /// The login form, laid out as the Figma Login 12 frame.
 ///
-/// Needs a `LoginCubit` above it, provided by the `/login` route. The view
-/// keeps text controllers and focus nodes (UI plumbing) and forwards every
-/// change to the Cubit, which owns the values and the validation.
+/// Needs a `LoginCubit` above it, provided by the `/login` route, and the
+/// app-wide `SessionCubit`. The view keeps text controllers and focus nodes
+/// (UI plumbing) and forwards every change to the Cubit, which owns the
+/// values, the validation and the login request. On success it hands the
+/// session to `SessionCubit`, and the router moves on to the dashboard.
 class LoginScreen extends StatefulWidget {
   /// Creates the login screen.
   const LoginScreen({super.key});
@@ -24,6 +28,9 @@ class LoginScreen extends StatefulWidget {
 
   /// Semantic label of the eye button while the password is visible.
   static const String hidePasswordLabel = 'Hide password';
+
+  /// Semantic label of the spinner shown in Log In while the request runs.
+  static const String submittingLabel = 'Logging in';
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -50,110 +57,144 @@ class _LoginScreenState extends State<LoginScreen> {
     final colors = theme.extension<AppColors>()!;
     final cubit = context.read<LoginCubit>();
 
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.s6,
-            vertical: AppSpacing.s5,
-          ),
-          child: BlocBuilder<LoginCubit, LoginState>(
-            builder: (context, state) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: AppSpacing.s6 * 2),
-                  const Center(child: BrandSlot()),
-                  const SizedBox(height: AppSpacing.s6 * 3),
-                  AutofillGroup(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TextField(
-                          key: const Key('login-email'),
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          autofillHints: const [AutofillHints.email],
-                          autocorrect: false,
-                          style: theme.textTheme.bodyMedium,
-                          onChanged: cubit.emailChanged,
-                          onSubmitted: (_) => _passwordFocus.requestFocus(),
-                          decoration: InputDecoration(
-                            hintText: 'Enter your email',
-                            prefixIcon: const Icon(Icons.mail_outline),
-                            errorText: state.emailError,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.s5),
-                        TextField(
-                          key: const Key('login-password'),
-                          controller: _passwordController,
-                          focusNode: _passwordFocus,
-                          obscureText: state.obscurePassword,
-                          textInputAction: TextInputAction.done,
-                          autofillHints: const [AutofillHints.password],
-                          autocorrect: false,
-                          enableSuggestions: false,
-                          style: theme.textTheme.bodyMedium,
-                          onChanged: cubit.passwordChanged,
-                          onSubmitted: (_) => _submit(),
-                          decoration: InputDecoration(
-                            hintText: 'Enter your password',
-                            prefixIcon: Padding(
-                              padding: const EdgeInsets.all(AppSpacing.s3),
-                              child: Image.asset(
-                                'assets/images/icon-password-lock.png',
-                                width: 24,
-                                height: 24,
-                                excludeFromSemantics: true,
-                              ),
-                            ),
-                            errorText: state.passwordError,
-                            suffixIcon: IconButton(
-                              key: const Key('login-eye'),
-                              tooltip: state.obscurePassword
-                                  ? LoginScreen.showPasswordLabel
-                                  : LoginScreen.hidePasswordLabel,
-                              onPressed: cubit.toggleObscurePassword,
-                              icon: Icon(
-                                state.obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
+    return BlocListener<LoginCubit, LoginState>(
+      listenWhen: (previous, current) =>
+          previous.submission != current.submission &&
+          current.submission is LoginSucceeded,
+      listener: (context, state) {
+        if (state.submission case LoginSucceeded(:final session)) {
+          context.read<SessionCubit>().signedIn(session);
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s6,
+              vertical: AppSpacing.s5,
+            ),
+            child: BlocBuilder<LoginCubit, LoginState>(
+              builder: (context, state) {
+                final submission = state.submission;
+                final submitting = submission is LoginSubmitting;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: AppSpacing.s6 * 2),
+                    const Center(child: BrandSlot()),
+                    const SizedBox(height: AppSpacing.s6 * 3),
+                    AutofillGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextField(
+                            key: const Key('login-email'),
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.email],
+                            autocorrect: false,
+                            style: theme.textTheme.bodyMedium,
+                            onChanged: cubit.emailChanged,
+                            onSubmitted: (_) => _passwordFocus.requestFocus(),
+                            decoration: InputDecoration(
+                              hintText: 'Enter your email',
+                              prefixIcon: const Icon(Icons.mail_outline),
+                              errorText: state.emailError,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.s2),
-                  _RememberMe(
-                    value: state.rememberMe,
-                    onChanged: cubit.rememberMeChanged,
-                    labelColor: colors.inkSecondary,
-                  ),
-                  const SizedBox(height: AppSpacing.s2),
-                  GradientButton(
-                    key: const Key('login-submit'),
-                    onPressed: _submit,
-                    child: const Text('Log In'),
-                  ),
-                  const SizedBox(height: AppSpacing.s6),
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 240),
-                      child: Image.asset(
-                        'assets/images/illustration-delivery-640.png',
-                        excludeFromSemantics: true,
+                          const SizedBox(height: AppSpacing.s5),
+                          TextField(
+                            key: const Key('login-password'),
+                            controller: _passwordController,
+                            focusNode: _passwordFocus,
+                            obscureText: state.obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.password],
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            style: theme.textTheme.bodyMedium,
+                            onChanged: cubit.passwordChanged,
+                            onSubmitted: (_) => _submit(),
+                            decoration: InputDecoration(
+                              hintText: 'Enter your password',
+                              prefixIcon: Padding(
+                                padding: const EdgeInsets.all(AppSpacing.s3),
+                                child: Image.asset(
+                                  'assets/images/icon-password-lock.png',
+                                  width: 24,
+                                  height: 24,
+                                  excludeFromSemantics: true,
+                                ),
+                              ),
+                              errorText: state.passwordError,
+                              suffixIcon: IconButton(
+                                key: const Key('login-eye'),
+                                tooltip: state.obscurePassword
+                                    ? LoginScreen.showPasswordLabel
+                                    : LoginScreen.hidePasswordLabel,
+                                onPressed: cubit.toggleObscurePassword,
+                                icon: Icon(
+                                  state.obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.s5),
-                  const PoweredByFooter(),
-                ],
-              );
-            },
+                    if (submission case LoginFailed(:final failure)) ...[
+                      const SizedBox(height: AppSpacing.s3),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          failureMessage(failure),
+                          key: const Key('login-form-error'),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.danger,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.s2),
+                    _RememberMe(
+                      value: state.rememberMe,
+                      onChanged: cubit.rememberMeChanged,
+                      labelColor: colors.inkSecondary,
+                    ),
+                    const SizedBox(height: AppSpacing.s2),
+                    GradientButton(
+                      key: const Key('login-submit'),
+                      onPressed: submitting ? null : _submit,
+                      child: submitting
+                          ? SizedBox.square(
+                              dimension: AppSpacing.s5,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: theme.colorScheme.onPrimary,
+                                semanticsLabel: LoginScreen.submittingLabel,
+                              ),
+                            )
+                          : const Text('Log In'),
+                    ),
+                    const SizedBox(height: AppSpacing.s6),
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 240),
+                        child: Image.asset(
+                          'assets/images/illustration-delivery-640.png',
+                          excludeFromSemantics: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s5),
+                    const PoweredByFooter(),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

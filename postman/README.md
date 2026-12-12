@@ -1,0 +1,26 @@
+# Postman mock
+
+`parallax-mock.postman_collection.json` is the mock backend the app reads from. It holds no keys.
+
+## Endpoints
+
+| Request | Example | Returns |
+| --- | --- | --- |
+| `POST /auth/login` | Log in: success | 200 with a token and the merchant profile |
+| `POST /auth/login` | Log in: wrong password | 401 with `{"error": {"code": "invalid_credentials", ...}}` |
+
+Demo credentials: `nadeesha@iphonestore.lk` / `demo1234`. The same email with the password `wrong-password` returns the 401.
+
+## Set up the mock server
+
+1. In Postman, choose **Import** and pick this folder's `parallax-mock.postman_collection.json`.
+2. Open the collection's **...** menu and choose **Mock collection**. Give the mock a name and leave **Make mock server private** unticked, so the app needs no Postman API key.
+3. Copy the mock URL, for example `https://<id>.mock.pstmn.io`.
+4. Copy `config/dev.example.json` to `config/dev.json` and set `MOCK_BASE_URL` to that URL. `config/dev.json` is gitignored.
+5. Run the app with `flutter run --dart-define-from-file=config/dev.json`.
+
+## How the mock picks the failing example
+
+Both examples share the method and path, so the mock needs the request body to tell them apart. The app sends the header `x-mock-match-request-body: true` on the login request. Postman then filters out every example whose saved request body does not match the incoming body. The header takes precedence over the mock server's own matching settings, so no extra configuration is needed. See Postman's [matching algorithm](https://learning.postman.com/docs/design-apis/mock-apis/matching-algorithm/) docs.
+
+Keep `Content-Type: application/json` on the request and both saved examples. Use `wrong-password` for the 401 demo. In the live mock check, a password outside the two saved examples returned 404 and the app showed "We couldn't find that."

@@ -1,35 +1,139 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:parallax_mobile_app/app/app_routes.dart';
 import 'package:parallax_mobile_app/app/router.dart';
 import 'package:parallax_mobile_app/app/theme/app_theme.dart';
 import 'package:parallax_mobile_app/core/config/app_config.dart';
 import 'package:parallax_mobile_app/core/errors/fallback_error_screen.dart';
+import 'package:parallax_mobile_app/core/result/result.dart';
+import 'package:parallax_mobile_app/features/auth/cubit/session_cubit.dart';
+import 'package:parallax_mobile_app/features/auth/cubit/session_state.dart';
+import 'package:parallax_mobile_app/features/auth/data/auth_repository.dart';
+import 'package:parallax_mobile_app/features/auth/view/login_screen.dart';
+import 'package:parallax_mobile_app/features/dashboard/view/dashboard_placeholder.dart';
 
-void main() {
-  group('buildRouter', () {
-    testWidgets('an unknown path shows the fallback screen', (tester) async {
-      final router = buildRouter();
-      addTearDown(router.dispose);
+import '../helpers/mocks.dart';
 
-      await tester.pumpWidget(
-        RepositoryProvider<AppConfig>.value(
-          value: const AppConfig(
-            mockBaseUrl: 'https://mock.test',
-            merchantBrandName: 'Demo Courier',
-          ),
+const _config = AppConfig(
+  mockBaseUrl: 'https://mock.test',
+  merchantBrandName: 'Demo Courier',
+);
+
+/// Pumps the real router with the providers and refresh wiring the app uses.
+Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
+  final auth = MockAuthRepository();
+  when(() => auth.logout()).thenAnswer((_) async => const Ok(null));
+  final session = SessionCubit(authRepository: auth);
+  final router = buildRouter(session: session);
+  addTearDown(router.dispose);
+  addTearDown(session.close);
+
+  await tester.pumpWidget(
+    MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<AppConfig>.value(value: _config),
+        RepositoryProvider<AuthRepository>.value(value: auth),
+      ],
+      child: BlocProvider.value(
+        value: session,
+        child: BlocListener<SessionCubit, SessionState>(
+          listener: (_, _) => router.refresh(),
           child: MaterialApp.router(
             theme: buildAppTheme(),
             routerConfig: router,
           ),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return (router, session);
+}
+
+void main() {
+  group('sessionRedirect', () {
+    const signedIn = SessionSignedIn(demoMerchant);
+    const signedOut = SessionSignedOut();
+
+    test('signed out on a signed-in screen goes to login', () {
+      expect(sessionRedirect(signedOut, AppRoutes.dashboard), AppRoutes.login);
+      expect(sessionRedirect(signedOut, AppRoutes.orders), AppRoutes.login);
+    });
+
+    test('signed in on login goes to the dashboard', () {
+      expect(sessionRedirect(signedIn, AppRoutes.login), AppRoutes.dashboard);
+    });
+
+    test('otherwise stays put, and the splash is left alone', () {
+      expect(sessionRedirect(signedOut, AppRoutes.login), isNull);
+      expect(sessionRedirect(signedOut, AppRoutes.splash), isNull);
+      expect(sessionRedirect(signedIn, AppRoutes.splash), isNull);
+      expect(sessionRedirect(signedIn, AppRoutes.dashboard), isNull);
+      expect(sessionRedirect(signedIn, AppRoutes.orders), isNull);
+    });
+  });
+
+  group('buildRouter', () {
+    testWidgets('an unknown path shows the fallback screen', (tester) async {
+      final (router, _) = await _pumpRouter(tester);
 
       router.go('/no-such-page');
       await tester.pumpAndSettle();
 
       expect(find.text(FallbackErrorScreen.message), findsOneWidget);
+    });
+
+    testWidgets('an unknown path sharing a route prefix shows the fallback', (
+      tester,
+    ) async {
+      final (router, _) = await _pumpRouter(tester);
+      router.go('/orders-invalid');
+      await tester.pumpAndSettle();
+      expect(find.text(FallbackErrorScreen.message), findsOneWidget);
+    });
+
+    testWidgets('/dashboard with no session opens login', (tester) async {
+      final (router, _) = await _pumpRouter(tester);
+
+      router.go(AppRoutes.dashboard);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(DashboardPlaceholder), findsNothing);
+    });
+
+    testWidgets('signing in moves login to the dashboard', (tester) async {
+      final (router, session) = await _pumpRouter(tester);
+      expect(find.byType(LoginScreen), findsOneWidget);
+
+      session.signedIn(demoSession);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DashboardPlaceholder), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.dashboard,
+      );
+    });
+
+    testWidgets('clearing the session opens login', (tester) async {
+      final (router, session) = await _pumpRouter(tester);
+      session.signedIn(demoSession);
+      await tester.pumpAndSettle();
+      router.go(AppRoutes.orders);
+      await tester.pumpAndSettle();
+
+      await session.logout();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.login,
+      );
     });
   });
 }

@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'app_config.dart';
 
-/// Outcome of reading the app config: loaded, or missing some keys.
+/// Outcome of reading the app config: loaded, or invalid.
 ///
 /// Sealed, so a `switch` in `main` must handle both cases.
 sealed class ConfigResult extends Equatable {
@@ -22,12 +22,12 @@ final class ConfigLoaded extends ConfigResult {
   List<Object?> get props => [config];
 }
 
-/// One or more keys were empty, so the app cannot start.
+/// One or more values were missing or invalid, so the app cannot start.
 final class ConfigMissing extends ConfigResult {
-  /// Lists the empty [keys].
+  /// Lists the affected [keys].
   const ConfigMissing(this.keys);
 
-  /// Names of the empty keys, for example `MOCK_BASE_URL`.
+  /// Names of the affected keys, for example `MOCK_BASE_URL`.
   final List<String> keys;
 
   @override
