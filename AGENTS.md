@@ -24,7 +24,7 @@ Flutter take-home for the Parallax Technologies Mobile App Developer test: a mer
 ## Running and verifying
 
 - Flutter 3.50.1 from the Homebrew cask, Dart SDK `^3.14.0`. Upgrade with `brew upgrade --cask flutter`, never `flutter upgrade`.
-- Before opening a PR: `flutter analyze` clean and `flutter test` green; once `functions/` exists, its tests green too. There is no CI, so nothing else runs these.
+- Before opening a PR: `flutter analyze` clean and `flutter test` green; once `functions/` exists, its tests green too. The Checks workflow runs both, plus the functions tests and a gitleaks scan, on every PR into develop or main; run them locally first anyway.
 - Run-throughs happen on the Android emulator; OKR-1 is judged there.
 - `firebase`, `flutterfire` and `gitleaks` are not installed yet. Ask the user to do the spine's "Setup the user does" steps; never install global tools or create cloud resources yourself.
 - TODO (story 1.1): the app runs with `flutter run --dart-define-from-file=config/dev.json`; verify once it exists.
