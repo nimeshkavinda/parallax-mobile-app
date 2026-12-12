@@ -21,8 +21,9 @@ void main() {
       final folders = (collection['item']! as List<Object?>)
           .cast<Map<String, Object?>>();
       final dashboard = folders.firstWhere((f) => f['name'] == 'Dashboard');
-      final request =
-          (dashboard['item']! as List<Object?>).single! as Map<String, Object?>;
+      final request = (dashboard['item']! as List<Object?>)
+          .cast<Map<String, Object?>>()
+          .firstWhere((r) => r['name'] == 'Get dashboard statistics');
       final example =
           (request['response']! as List<Object?>).single!
               as Map<String, Object?>;

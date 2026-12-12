@@ -131,6 +131,62 @@
               "body": "{\n  \"orders\": {\n    \"count\": 3124,\n    \"deliveryCharge\": 4812.5\n  },\n  \"finance\": {\n    \"invoiceValue\": 234112.75,\n    \"pendingInvoice\": 122318.0,\n    \"paidInvoiceValue\": 678742.25,\n    \"approvedInvoice\": 101095.5\n  }\n}"
             }
           ]
+        },
+        {
+          "name": "Get status statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer mock-token-mc-0002" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard", "status"]
+            },
+            "description": "Per-status numbers for the Status Statistics screen, one page at a time. With no query it returns the first six statuses and hasMore true; ?page=2 returns the last three and hasMore false. Delivery charges are in LKR and ratio is a whole percent, shown as given."
+          },
+          "response": [
+            {
+              "name": "Status statistics: page 1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/dashboard/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dashboard", "status"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"statuses\": [\n    {\n      \"status\": \"Pickup Rider Assigned\",\n      \"orders\": 76,\n      \"deliveryCharge\": 50371.5,\n      \"ratio\": 67\n    },\n    {\n      \"status\": \"Picked Up\",\n      \"orders\": 14,\n      \"deliveryCharge\": 9278.0,\n      \"ratio\": 12\n    },\n    {\n      \"status\": \"Confirmed\",\n      \"orders\": 9,\n      \"deliveryCharge\": 5964.25,\n      \"ratio\": 8\n    },\n    {\n      \"status\": \"Cancelled\",\n      \"orders\": 5,\n      \"deliveryCharge\": 3313.5,\n      \"ratio\": 4\n    },\n    {\n      \"status\": \"Delivered\",\n      \"orders\": 3,\n      \"deliveryCharge\": 1988.0,\n      \"ratio\": 3\n    },\n    {\n      \"status\": \"Partially Delivered\",\n      \"orders\": 2,\n      \"deliveryCharge\": 1325.75,\n      \"ratio\": 2\n    }\n  ],\n  \"hasMore\": true\n}"
+            },
+            {
+              "name": "Status statistics: page 2",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/dashboard/status?page=2",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dashboard", "status"],
+                  "query": [{ "key": "page", "value": "2" }]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"statuses\": [\n    {\n      \"status\": \"Draft\",\n      \"orders\": 2,\n      \"deliveryCharge\": 1325.5,\n      \"ratio\": 2\n    },\n    {\n      \"status\": \"Rescheduled\",\n      \"orders\": 1,\n      \"deliveryCharge\": 662.75,\n      \"ratio\": 1\n    },\n    {\n      \"status\": \"Failed To Deliver\",\n      \"orders\": 1,\n      \"deliveryCharge\": 662.75,\n      \"ratio\": 1\n    }\n  ],\n  \"hasMore\": false\n}"
+            }
+          ]
         }
       ]
     }

@@ -5,14 +5,15 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_message.dart';
 
-/// The inline card shown when the Dashboard could not load and has no
-/// cached numbers: "Can't load dashboard.", the reason, and Retry.
+/// The inline card shown when a dashboard screen could not load and has
+/// nothing to show: "Can't load {thing}.", the reason, and Retry.
 class DashboardErrorCard extends StatelessWidget {
   /// Creates the card for [failure]. [onRetry] runs when Retry is tapped.
   const DashboardErrorCard({
     super.key,
     required this.failure,
     required this.onRetry,
+    this.thing = 'dashboard',
   });
 
   /// What went wrong.
@@ -21,8 +22,9 @@ class DashboardErrorCard extends StatelessWidget {
   /// Starts a new load.
   final VoidCallback onRetry;
 
-  /// What failed to load, as named in the copy.
-  static const String thing = 'dashboard';
+  /// What failed to load, as named in the copy, for example
+  /// "status statistics".
+  final String thing;
 
   @override
   Widget build(BuildContext context) {

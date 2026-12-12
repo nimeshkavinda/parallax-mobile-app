@@ -67,6 +67,11 @@ Future<void> _openDrawer(WidgetTester tester) async {
 }
 
 void main() {
+  test('Status Statistics leaves the app bar title to its back header', () {
+    expect(SignedInShell.titleFor(AppRoutes.dashboardStatus), isEmpty);
+    expect(SignedInShell.titleFor(AppRoutes.dashboard), 'Dashboard');
+  });
+
   testWidgets('the hamburger has the "Open menu" label', (tester) async {
     final handle = tester.ensureSemantics();
     await _pumpShell(tester);
