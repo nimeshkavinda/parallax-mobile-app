@@ -49,3 +49,6 @@ app.*.map.json
 
 # Design screenshots copied from the assignment Figma (reference only)
 /figma/
+
+# Local app config with real values (INV-5). Commit config/dev.example.json instead.
+/config/dev.json
