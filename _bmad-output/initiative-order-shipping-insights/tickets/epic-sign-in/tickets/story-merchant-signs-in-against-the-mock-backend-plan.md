@@ -3,7 +3,7 @@ title: 'Merchant signs in against the mock backend'
 type: feature
 ticket: '2'
 created: '2026-12-12'
-status: built
+status: done
 baseline_revision: '1041d71c11b88941d6492be4801c6d8c28827be6'
 route: full
 route_source: auto

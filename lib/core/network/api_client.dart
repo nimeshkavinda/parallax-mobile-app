@@ -63,6 +63,10 @@ class ApiClient {
   /// The base URL every request is sent to.
   String get baseUrl => _dio.options.baseUrl;
 
+  /// Changes whenever the token is set or cleared, so a caller can tell
+  /// that a response arrived after the session it was sent for had ended.
+  int get session => _generation;
+
   /// Sets the session token sent as a bearer header. Null stops sending it.
   void setToken(String? token) {
     _generation++;
@@ -84,4 +88,10 @@ class ApiClient {
       options: Options(headers: headers),
     );
   }
+
+  /// Sends a GET to [path]. The decoded JSON body is the response's `data`.
+  ///
+  /// Throws [DioException] on a network error, a non-2xx status or a body
+  /// that is not valid JSON.
+  Future<Response<Object?>> get(String path) => _dio.get<Object?>(path);
 }

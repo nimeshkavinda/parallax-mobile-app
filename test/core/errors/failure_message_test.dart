@@ -39,4 +39,8 @@ void main() {
       });
     });
   });
+
+  test('loadFailedMessage names the thing', () {
+    expect(loadFailedMessage('dashboard'), "Can't load dashboard.");
+  });
 }

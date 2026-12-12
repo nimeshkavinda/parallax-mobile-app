@@ -10,6 +10,7 @@ class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
     required this.brandGradient,
     required this.buttonShadow,
+    required this.cardShadow,
     required this.inkLogo,
     required this.inkSecondary,
     required this.inkMuted,
@@ -18,6 +19,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.lineInput,
     required this.surfacePage,
     required this.link,
+    required this.linkSoft,
     required this.danger,
   });
 
@@ -31,6 +33,9 @@ class AppColors extends ThemeExtension<AppColors> {
     buttonShadow: [
       BoxShadow(color: Color(0x590598D1), offset: Offset(0, 4), blurRadius: 12),
     ],
+    cardShadow: [
+      BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 4),
+    ],
     inkLogo: Color(0xFF16487D),
     inkSecondary: Color(0xFF6C6868),
     inkMuted: Color(0xFF606060),
@@ -39,6 +44,7 @@ class AppColors extends ThemeExtension<AppColors> {
     lineInput: Color(0xFF666666),
     surfacePage: Color(0xFFF9FCFE),
     link: Color(0xFF7294EB),
+    linkSoft: Color(0xFF6ACCF5),
     danger: Color(0xFFEA5455),
   );
 
@@ -47,6 +53,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Blue glow under the primary button (`elevation.button`).
   final List<BoxShadow> buttonShadow;
+
+  /// Soft shadow under raised cards, tiles and rows (`elevation.card`).
+  final List<BoxShadow> cardShadow;
 
   /// Wordmark color in the brand slot.
   final Color inkLogo;
@@ -72,6 +81,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Link color, for example "Forgot password?".
   final Color link;
 
+  /// Soft link color, for "show details" and "see more". Below 3:1
+  /// contrast, so never for body text or errors.
+  final Color linkSoft;
+
   /// Error text and the Cancelled badge.
   final Color danger;
 
@@ -80,6 +93,7 @@ class AppColors extends ThemeExtension<AppColors> {
   AppColors copyWith({
     Gradient? brandGradient,
     List<BoxShadow>? buttonShadow,
+    List<BoxShadow>? cardShadow,
     Color? inkLogo,
     Color? inkSecondary,
     Color? inkMuted,
@@ -88,11 +102,13 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? lineInput,
     Color? surfacePage,
     Color? link,
+    Color? linkSoft,
     Color? danger,
   }) {
     return AppColors(
       brandGradient: brandGradient ?? this.brandGradient,
       buttonShadow: buttonShadow ?? this.buttonShadow,
+      cardShadow: cardShadow ?? this.cardShadow,
       inkLogo: inkLogo ?? this.inkLogo,
       inkSecondary: inkSecondary ?? this.inkSecondary,
       inkMuted: inkMuted ?? this.inkMuted,
@@ -101,6 +117,7 @@ class AppColors extends ThemeExtension<AppColors> {
       lineInput: lineInput ?? this.lineInput,
       surfacePage: surfacePage ?? this.surfacePage,
       link: link ?? this.link,
+      linkSoft: linkSoft ?? this.linkSoft,
       danger: danger ?? this.danger,
     );
   }

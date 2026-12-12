@@ -73,3 +73,4 @@ Verify: On the dashboard, tapping "show details" opens Status Statistics on Pick
 - Decision: 2026-12-12, Sofia's ordering call. The `OrderStatus` map lands here, its first reader; the spine's contract index names E03 as owner and E03 reuses it (epic Notes).
 - Skills: flutter-implement-json-serialization, dart-add-unit-test, flutter-add-widget-test, flutter-fix-layout-issues, dart-run-static-analysis. Run `dart-run-static-analysis` before the PR.
 - Spine wins over skill: `flutter-implement-json-serialization` leans on freezed or code generation; this project uses hand-written `fromJson` and `toJson` (spine conventions table).
+- Story 1 left /dashboard/status as a placeholder inside the shell with no back header; the Status Statistics screen needs the DESIGN back header (chevron and title) so the merchant can return without the system back gesture.

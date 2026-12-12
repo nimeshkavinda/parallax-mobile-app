@@ -24,6 +24,7 @@ class SignedInShell extends StatelessWidget {
   /// Returns the app bar title for [location].
   static String titleFor(String location) {
     if (location.startsWith(AppRoutes.orders)) return 'My Orders';
+    if (location == AppRoutes.dashboardStatus) return 'Status Statistics';
     return 'Dashboard';
   }
 

@@ -9,9 +9,12 @@ abstract final class AppRoutes {
   /// Dashboard, the first signed-in screen.
   static const String dashboard = '/dashboard';
 
+  /// Status Statistics, opened by "show details" on the Dashboard.
+  static const String dashboardStatus = '/dashboard/status';
+
   /// My Orders.
   static const String orders = '/orders';
 
   /// Paths that need a signed-in merchant.
-  static const List<String> signedIn = [dashboard, orders];
+  static const List<String> signedIn = [dashboard, dashboardStatus, orders];
 }

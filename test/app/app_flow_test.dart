@@ -8,10 +8,12 @@ import 'package:parallax_mobile_app/app/shell/signed_in_shell.dart';
 import 'package:parallax_mobile_app/core/config/app_config.dart';
 import 'package:parallax_mobile_app/core/network/api_client.dart';
 import 'package:parallax_mobile_app/features/auth/view/login_screen.dart';
-import 'package:parallax_mobile_app/features/dashboard/view/dashboard_placeholder.dart';
+import 'package:parallax_mobile_app/core/local_store.dart';
+import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dart';
 
 import '../helpers/fake_http_adapter.dart';
 import '../helpers/memory_store.dart';
+import '../helpers/mocks.dart';
 
 const _config = AppConfig(
   mockBaseUrl: 'https://mock.test',
@@ -40,6 +42,7 @@ void main() {
       final api = ApiClient(
         baseUrl: _config.mockBaseUrl,
         adapter: FakeHttpAdapter([
+          jsonResponse(200, demoDashboardBody),
           jsonResponse(401, '{}'),
           jsonResponse(401, '{}'),
         ]),
@@ -48,7 +51,7 @@ void main() {
         ParallaxApp(config: _config, store: store, apiClient: api),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(DashboardPlaceholder), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
       final rejected = expectLater(
         api.post('/orders'),
         throwsA(isA<DioException>()),
@@ -67,7 +70,10 @@ void main() {
 
   testWidgets('delayed save blocks taps and keyboard submit', (tester) async {
     final store = MemoryStore()..write = Completer<void>();
-    final adapter = FakeHttpAdapter([jsonResponse(200, _successBody)]);
+    final adapter = FakeHttpAdapter([
+      jsonResponse(200, _successBody),
+      jsonResponse(200, demoDashboardBody),
+    ]);
     await tester.pumpWidget(
       ParallaxApp(
         config: _config,
@@ -93,14 +99,17 @@ void main() {
     store.write!.complete();
     await tester.pumpAndSettle();
     expect(store.record, isNotNull);
-    expect(find.byType(DashboardPlaceholder), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
   });
 
   testWidgets(
     'save failure warns on Dashboard and keeps the session in memory',
     (tester) async {
       final store = MemoryStore()..failSave = true;
-      final adapter = FakeHttpAdapter([jsonResponse(200, _successBody)]);
+      final adapter = FakeHttpAdapter([
+        jsonResponse(200, _successBody),
+        jsonResponse(200, demoDashboardBody),
+      ]);
       await tester.pumpWidget(
         ParallaxApp(
           config: _config,
@@ -112,7 +121,7 @@ void main() {
       await tester.tap(find.text('Remember Me'));
       await login(tester);
       await tester.pumpAndSettle();
-      expect(find.byType(DashboardPlaceholder), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
       expect(
         find.text("Couldn't save your session. Sign in again next time."),
         findsOneWidget,
@@ -152,7 +161,9 @@ void main() {
   ) async {
     final adapter = FakeHttpAdapter([
       jsonResponse(200, _successBody),
+      jsonResponse(200, demoDashboardBody),
       jsonResponse(200, _successBody),
+      jsonResponse(200, demoDashboardBody),
     ]);
     await tester.pumpWidget(
       ParallaxApp(
@@ -167,8 +178,14 @@ void main() {
     await login(tester);
     await tester.pumpAndSettle();
 
-    expect(find.byType(DashboardPlaceholder), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
     expect(find.byType(SignedInShell), findsOneWidget);
+    expect(find.text('3.1k'), findsOneWidget);
+    expect(find.text('234.1k'), findsOneWidget);
+    expect(
+      adapter.requests[1].options.headers['Authorization'],
+      'Bearer mock-token-mc-0002',
+    );
 
     await tester.tap(find.byTooltip(SignedInShell.openMenuLabel));
     await tester.pumpAndSettle();
@@ -184,11 +201,34 @@ void main() {
     await login(tester);
     await tester.pumpAndSettle();
 
-    expect(adapter.requests, hasLength(2));
-    expect(
-      adapter.requests.last.options.headers.containsKey('Authorization'),
-      isFalse,
+    final logins = adapter.requests
+        .where((request) => request.options.path == '/auth/login')
+        .toList();
+    expect(logins, hasLength(2));
+    expect(logins.last.options.headers.containsKey('Authorization'), isFalse);
+    expect(find.byType(DashboardScreen), findsOneWidget);
+  });
+
+  testWidgets('an offline relaunch shows the cached numbers as Offline', (
+    tester,
+  ) async {
+    final store = MemoryStore()
+      ..record = _successBody
+      ..cache[LocalStore.dashboard] = demoDashboardBody;
+    await tester.pumpWidget(
+      ParallaxApp(
+        config: _config,
+        store: store,
+        apiClient: ApiClient(
+          baseUrl: _config.mockBaseUrl,
+          adapter: FakeHttpAdapter([offline]),
+        ),
+      ),
     );
-    expect(find.byType(DashboardPlaceholder), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(find.text('3.1k'), findsOneWidget);
+    expect(find.text(DashboardScreen.offlineCaption), findsOneWidget);
   });
 }

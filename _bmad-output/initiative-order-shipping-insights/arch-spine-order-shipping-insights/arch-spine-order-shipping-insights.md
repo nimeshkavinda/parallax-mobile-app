@@ -230,7 +230,7 @@ Versions checked on pub.dev and npm on 2026-12-12. Stories pin with caret ranges
 | firebase-tools | 15.39.0 | Deploy, emulators |
 | Node.js runtime | 22 | Functions runtime. From memory: confirm at `firebase init functions` |
 
-Removed: `material_ui` (Material 3 ships with Flutter).
+Kept: `material_ui`. Flutter 3.50.1 deprecates importing Material from `package:flutter/material.dart`, so widgets import `package:material_ui/material_ui.dart` (user decision 2026-12-12).
 
 ## Structural seed and operations
 
