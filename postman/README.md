@@ -9,7 +9,7 @@
 | `POST /auth/login` | Log in: success | 200 with a token and the merchant profile |
 | `POST /auth/login` | Log in: wrong password | 401 with `{"error": {"code": "invalid_credentials", ...}}` |
 
-Demo credentials: `nadeesha@iphonestore.lk` / `demo1234`. The same email with the password `wrong-password` returns the 401.
+Demo credentials: `demo@example.com` / `demo1234`. The same email with the password `wrong-password` returns the 401.
 
 ## Set up the mock server
 

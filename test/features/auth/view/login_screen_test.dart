@@ -45,6 +45,7 @@ void _answerLogin(FutureOr<Result<AuthSession>> Function() result) {
 Future<LoginCubit> _pumpLogin(
   WidgetTester tester, {
   double textScale = 1,
+  bool reduceMotion = false,
 }) async {
   _auth = MockAuthRepository();
   _session = SessionCubit(MockSessionRepository());
@@ -59,8 +60,10 @@ Future<LoginCubit> _pumpLogin(
         child: MaterialApp(
           theme: buildAppTheme(),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: reduceMotion,
+            ),
             child: child!,
           ),
           home: BlocProvider.value(value: cubit, child: const LoginScreen()),
@@ -75,7 +78,7 @@ Future<void> _fillAndSubmit(
   WidgetTester tester, {
   String password = 'demo1234',
 }) async {
-  await tester.enterText(_email, 'nadeesha@iphonestore.lk');
+  await tester.enterText(_email, 'demo@example.com');
   await tester.enterText(_password, password);
   await _tapSubmit(tester);
 }
@@ -169,7 +172,7 @@ void main() {
     await _tapSubmit(tester);
     expect(find.text('Enter a valid email.'), findsOneWidget);
 
-    await tester.enterText(_email, 'nadeesha@iphonestore.lk');
+    await tester.enterText(_email, 'demo@example.com');
     await tester.pump();
 
     expect(find.text('Enter a valid email.'), findsNothing);
@@ -179,7 +182,7 @@ void main() {
     final cubit = await _pumpLogin(tester);
     _answerLogin(() => const Ok(demoSession));
 
-    await tester.enterText(_email, 'nadeesha@iphonestore.lk');
+    await tester.enterText(_email, 'demo@example.com');
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pump();
 
@@ -303,10 +306,7 @@ void main() {
       await tester.pump();
 
       expect(find.text(copy), findsOneWidget);
-      expect(
-        _field(tester, _email).controller!.text,
-        'nadeesha@iphonestore.lk',
-      );
+      expect(_field(tester, _email).controller!.text, 'demo@example.com');
       expect(find.text('Log In'), findsOneWidget);
       expect(_submitEnabled(tester), isTrue);
       expect(_session.state, const SessionSignedOut());
@@ -337,5 +337,26 @@ void main() {
     await _tapSubmit(tester);
     expect(tester.takeException(), isNull);
     expect(find.text('Enter your email.'), findsOneWidget);
+  });
+
+  /// Finds the login illustration by the asset it shows.
+  Finder illustration(String asset) => find.byWidgetPredicate(
+    (widget) =>
+        widget is Image &&
+        widget.image is AssetImage &&
+        (widget.image as AssetImage).assetName == asset,
+  );
+
+  testWidgets('shows the animated illustration by default', (tester) async {
+    await _pumpLogin(tester);
+    expect(illustration(LoginScreen.animatedIllustration), findsOneWidget);
+  });
+
+  testWidgets('shows the still illustration when motion is reduced', (
+    tester,
+  ) async {
+    await _pumpLogin(tester, reduceMotion: true);
+    expect(illustration(LoginScreen.stillIllustration), findsOneWidget);
+    expect(illustration(LoginScreen.animatedIllustration), findsNothing);
   });
 }

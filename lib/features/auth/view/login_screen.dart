@@ -34,6 +34,14 @@ class LoginScreen extends StatefulWidget {
   /// Semantic label of the spinner shown in Log In while the request runs.
   static const String submittingLabel = 'Logging in';
 
+  /// Looping delivery illustration from the design.
+  static const String animatedIllustration =
+      'assets/images/illustration-delivery-animated.gif';
+
+  /// Still frame of the illustration, shown when motion is reduced.
+  static const String stillIllustration =
+      'assets/images/illustration-delivery-640.png';
+
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -214,8 +222,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 240),
+                        // A still frame when the system asks for reduced
+                        // motion, since the GIF loops forever.
                         child: Image.asset(
-                          'assets/images/illustration-delivery-640.png',
+                          MediaQuery.disableAnimationsOf(context)
+                              ? LoginScreen.stillIllustration
+                              : LoginScreen.animatedIllustration,
                           excludeFromSemantics: true,
                         ),
                       ),

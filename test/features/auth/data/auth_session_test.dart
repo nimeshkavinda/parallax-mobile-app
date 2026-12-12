@@ -5,7 +5,7 @@ import 'package:parallax_mobile_app/features/auth/data/merchant.dart';
 const _merchantJson = {
   'id': 'MC-0002',
   'name': 'Iphone Store',
-  'email': 'nadeesha@iphonestore.lk',
+  'email': 'demo@example.com',
 };
 
 void main() {
@@ -17,7 +17,7 @@ void main() {
         const Merchant(
           id: 'MC-0002',
           name: 'Iphone Store',
-          email: 'nadeesha@iphonestore.lk',
+          email: 'demo@example.com',
         ),
       );
       expect(merchant.toJson(), _merchantJson);

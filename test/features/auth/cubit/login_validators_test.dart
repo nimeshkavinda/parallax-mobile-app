@@ -21,8 +21,8 @@ void main() {
     });
 
     test('well formed passes, ignoring outer spaces', () {
-      expect(validateEmail('nadeesha@iphonestore.lk'), isNull);
-      expect(validateEmail(' nadeesha@iphonestore.lk '), isNull);
+      expect(validateEmail('demo@example.com'), isNull);
+      expect(validateEmail(' demo@example.com '), isNull);
     });
   });
 

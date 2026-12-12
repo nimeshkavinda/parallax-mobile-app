@@ -20,13 +20,13 @@ const _config = AppConfig(
 
 const _successBody =
     '{"token":"mock-token-mc-0002","merchant":{"id":"MC-0002",'
-    '"name":"Iphone Store","email":"nadeesha@iphonestore.lk"}}';
+    '"name":"Iphone Store","email":"demo@example.com"}}';
 
 void main() {
   Future<void> login(WidgetTester tester) async {
     await tester.enterText(
       find.byKey(const Key('login-email')),
-      'nadeesha@iphonestore.lk',
+      'demo@example.com',
     );
     await tester.enterText(find.byKey(const Key('login-password')), 'demo1234');
     await tester.ensureVisible(find.byKey(const Key('login-submit')));

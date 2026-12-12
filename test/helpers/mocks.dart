@@ -12,7 +12,7 @@ class MockAuthRepository extends Mock implements AuthRepository {}
 const demoMerchant = Merchant(
   id: 'MC-0002',
   name: 'Iphone Store',
-  email: 'nadeesha@iphonestore.lk',
+  email: 'demo@example.com',
 );
 
 /// The session the mock returns for the demo credentials.
