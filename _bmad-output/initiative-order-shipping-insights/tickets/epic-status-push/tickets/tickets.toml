@@ -1,0 +1,65 @@
+# E05 status push stories in build order. 3 is cut order 3. 4 closes the initiative: README and pre-ship gate.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Status API changes an order's status"
+description = "A Postman request with the API key calls the updateOrderStatus Cloud Function, which writes the order's live status to Firestore. A person sets the secret and deploys."
+verify = "The Postman request returns 200 and the app's list shows the new chip on refresh; a wrong key returns 401 and an unknown status returns 400."
+covers = ["E05-REQ-02"]
+okrs = ["OKR-1"]
+invariants = ["INV-5"]
+context = ["_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-1-blaze-and-status-function.md", "_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md"]
+references = ["architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-6, AD-11)", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#status-vocabulary"]
+after = ["1.3", "2.2", "3.1"]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Merchant gets a status push that opens the order"
+description = "A status write sends a push to the merchant's topic, and tapping it opens that order's detail sheet from any app state, through Login when signed out."
+verify = "A Postman status change to Delivered shows 'Order CFC0060300 is now Delivered.' on the emulator; tapping it from a killed app opens that order's sheet."
+covers = ["E05-REQ-01"]
+okrs = ["OKR-1"]
+invariants = ["INV-3", "INV-4"]
+context = ["_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md"]
+references = ["design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#interaction-primitives", "architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-7, AD-8)"]
+after = [1, "1.3", "3.4"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Merchant reviews status updates in the notifications list"
+description = "The bell opens a device-stored list of received status pushes, newest first, and each row opens its order. Cut order 3."
+verify = "After two pushes, the bell shows both newest first, and tapping one opens that order's sheet."
+covers = ["E05-REQ-01"]
+okrs = ["OKR-1"]
+invariants = ["INV-3", "INV-4"]
+context = ["_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md"]
+references = ["design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#information-architecture", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns", "architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-8, AD-12)"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Reviewer sets up and runs the app from the README"
+description = "The README lets a reviewer configure the mock and Firebase and run the app, explains the approach, challenges and known limits, and lists covered and uncovered requirements; the pre-ship gate passes."
+verify = "Following only the README on a clean clone with their own Firebase project, a reviewer runs the app; flutter analyze, flutter test, the Functions tests and a secret scan all pass."
+covers = ["REQ-02", "REQ-03", "REQ-04", "REQ-05"]
+okrs = ["OKR-1"]
+invariants = ["INV-5"]
+context = ["_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md", "_bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md"]
+references = ["architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-10, section Structural seed and operations)", "parent — _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, section Done when"]
+after = [2, "2.2", "3.2", "3.4", "4.1"]
+hitl = true
+risk = "high"
+refine = true

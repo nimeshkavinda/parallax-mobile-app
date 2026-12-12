@@ -1,0 +1,49 @@
+# E01 sign-in stories in build order. 1 lays the app foundation every later story builds on.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Merchant reaches the login screen from a branded splash"
+description = "The app launches on the brand-slot splash and opens a themed login screen whose fields validate and autofill. The app shell, theme, router, config file and crash safety net land here."
+verify = "On the Android emulator the splash shows the demo wordmark, then Login; submitting empty fields shows the validation copy, and a forced widget error shows the fallback screen."
+covers = ["E01-REQ-01", "E01-REQ-02"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5"]
+context = ["_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md", "_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md"]
+references = ["design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns", "architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-2, AD-10)"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Merchant signs in against the mock backend"
+description = "A merchant's credentials go to the Postman mock through one ApiClient; success opens the signed-in shell with its drawer, and a failure shows its cause under the fields."
+verify = "With the mock running, the demo credentials open the dashboard placeholder, and a wrong password shows 'Wrong email or password.' with the email still filled."
+covers = ["E01-REQ-03", "E01-REQ-04", "REQ-01"]
+okrs = ["OKR-1"]
+invariants = ["INV-3", "INV-4", "INV-5"]
+context = ["_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-4-cubit-layering.md"]
+references = ["design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#voice-and-tone", "architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-2, AD-3)"]
+after = [1]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Merchant session persists and ends cleanly"
+description = "After login the app holds a Firebase anonymous identity and keeps the session per Remember me; logout and any 401 end it cleanly. A person creates the Firebase project and runs flutterfire configure."
+verify = "Remember me checked survives an app restart straight to the dashboard; logout returns to Login; a 401 from the mock shows 'Your session ended. Sign in again.'; git status shows no Firebase client config."
+covers = ["E01-REQ-01", "E01-REQ-03", "E01-REQ-04"]
+okrs = ["OKR-1"]
+invariants = ["INV-4", "INV-5"]
+context = ["_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-5-anonymous-firebase-auth.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-6-config-and-secrets.md"]
+references = ["design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns", "architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-5, AD-10, AD-12)"]
+after = [2]
+hitl = true
+risk = "high"
+refine = true

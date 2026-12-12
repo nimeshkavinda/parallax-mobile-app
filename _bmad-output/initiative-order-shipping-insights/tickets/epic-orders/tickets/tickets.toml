@@ -1,0 +1,81 @@
+# E03 orders stories in build order. 3 and 5 are cut-order stories (cuts 1 and 4); 2 and 4 hold their fallbacks.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Merchant browses orders by status"
+description = "My Orders shows a status tile grid, and each tile opens that status's order list with live statuses overlaid from Firestore."
+verify = "Tapping the Cancelled tile lists only cancelled orders with the cancelled chip; after writing a new orderStatus doc in Firestore, a refresh shows the new chip."
+covers = ["E03-REQ-01"]
+okrs = ["OKR-1"]
+invariants = ["INV-2", "INV-3", "INV-4"]
+context = ["_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md", "_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-2-mock-with-firestore-overlay.md"]
+references = ["design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md#components", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#information-architecture", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns", "architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-3, AD-4, AD-5, AD-11)"]
+after = ["1.3", "2.2"]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Merchant exports an order list to Excel"
+description = "The download icon saves the list currently shown as an .xlsx file in Downloads and offers to open it."
+verify = "From the Cancelled list, tapping download shows 'Orders saved to Downloads as cancelled-orders.xlsx.' and Open shows the same rows in a spreadsheet app."
+covers = ["E03-REQ-02"]
+okrs = ["OKR-1"]
+invariants = ["INV-3", "INV-4"]
+context = ["_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-3-excel-export.md"]
+references = ["design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns", "architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-9)"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Exports are archived in Cloud Storage"
+description = "Each saved export is also uploaded to Cloud Storage with a Firestore metadata document, without blocking or failing the local save. Cut order 1."
+verify = "After an export, the Firebase console shows the file under exports/<uid>/ and a matching exports document; with the network off, the local save still succeeds."
+covers = ["E03-REQ-02"]
+okrs = ["OKR-1"]
+invariants = ["INV-4", "INV-5"]
+context = ["_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-3-excel-export.md"]
+references = ["architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-5, AD-9)"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Merchant reads and adds order remarks"
+description = "An order row opens the detail sheet with its summary timeline and General Remark tab, where the merchant adds a remark that shows at the top for the session."
+verify = "Opening CF0003034 shows three remarks newest first; adding 'Customer asked for evening delivery' puts it on top with the merchant's name and the time."
+covers = ["E03-REQ-03", "E03-REQ-04"]
+okrs = ["OKR-1"]
+invariants = ["INV-2", "INV-3", "INV-4"]
+context = ["_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md", "_bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md"]
+references = ["design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md#components", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns", "design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows", "architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-4)"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Added remarks persist in Firestore"
+description = "Added remarks are written to Firestore and merged with the mock remarks, so they survive a restart. Cut order 4."
+verify = "A remark added, then the app killed and relaunched, still shows at the top of that order's remarks."
+covers = ["E03-REQ-03", "E03-REQ-04"]
+okrs = ["OKR-1"]
+invariants = ["INV-4", "INV-5"]
+context = ["_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md", "_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-2-mock-with-firestore-overlay.md"]
+references = ["architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-4, AD-5)"]
+after = [4]
+hitl = false
+risk = "low"
+refine = true
