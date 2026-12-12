@@ -18,6 +18,7 @@ Flutter take-home for the Parallax Technologies Mobile App Developer test: a mer
 ## Where things are
 
 - Find the next story with `uv run _bmad/method/scripts/tickets.py next`; build it with the `bmad-build` skill.
+- Before planning or writing code for a story, invoke every skill on the story's "Skills:" line with the Skill tool, and pass them to any subagent that plans, builds or reviews; reading the line is not loading the skills.
 - Before adding a layer, package, folder or route, read the spine: `_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md` (AD-1 to AD-12, Consistency conventions, Stack).
 
 ## Running and verifying
@@ -36,7 +37,7 @@ Flutter take-home for the Parallax Technologies Mobile App Developer test: a mer
 - Repositories return `Result` (`Ok` or `Err(AppFailure)`) and never throw; error copy lives only in `failureMessage` (AD-2). Views never import Dio or Firebase.
 - Put `///` doc comments on every public class, method and widget, plus a library doc comment on each feature's main file. The brief grades comments, so this overrides the usual why-only habit.
 - Colors, type and spacing come from `ThemeData`; no hex values in widgets.
-- When explaining Flutter to the user, compare it to React Native (Cubit to a Zustand store, `BlocBuilder` to a store hook, `BlocListener` to `useEffect`, sealed states to a TypeScript discriminated union).
+- When explaining Flutter to the user in chat, compare it to React Native (Cubit to a Zustand store, `BlocBuilder` to a store hook, `BlocListener` to `useEffect`, sealed states to a TypeScript discriminated union). Never put React Native comparisons, story numbers, planning IDs (AD-n, INV-n, REQ-nn) or future-work notes in code, comments or commit messages; reviewers read those.
 
 ## Known pitfalls
 
