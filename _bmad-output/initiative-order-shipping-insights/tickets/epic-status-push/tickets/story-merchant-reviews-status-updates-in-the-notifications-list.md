@@ -21,18 +21,18 @@ The bell opens a device-stored list of received status pushes, newest first, and
 
 ## Requirements
 
-- **E05-REQ-01 — Save push:** WHEN `PushService` receives a status push, it shall save it to the notifications list in `LocalStore`, newest first.
-- **E05-REQ-01 — Background save:** WHEN a status push arrives while the app is in the background or killed, a background message handler shall save it to the notifications list.
-- **E05-REQ-01 — Cap:** The notifications list shall keep at most 50 entries, dropping the oldest.
-- **E05-REQ-01 — Bell:** The app bar on every signed-in screen shall show a bell with a semantic label.
-- **E05-REQ-01 — Badge:** The bell shall show a badge counting pushes received since the merchant last opened the Notifications list.
-- **E05-REQ-01 — Clear badge:** WHEN the merchant opens the Notifications list, `NotificationsCubit` shall reset the badge count to zero.
-- **E05-REQ-01 — Open list:** WHEN the merchant taps the bell, the router shall open `/notifications`.
-- **E05-REQ-01 — Rows:** The Notifications list shall show each push's message and time, newest first.
-- **E05-REQ-01 — Row tap:** WHEN the merchant taps a row, the router shall open that order's detail sheet.
-- **INV-4 — Empty:** IF the list is empty, THEN the screen shall show "No status updates yet."
-- **INV-3 — Global scope:** `NotificationsCubit` shall be provided once above `MaterialApp.router`.
-- **OKR-1 — Tests:** `flutter test` shall pass with `bloc_test` cases for saving, the 50 cap, the badge count and clearing it.
+- **E05-REQ-01, Save push:** WHEN `PushService` receives a status push, it shall save it to the notifications list in `LocalStore`, newest first.
+- **E05-REQ-01, Background save:** WHEN a status push arrives while the app is in the background or killed, a background message handler shall save it to the notifications list.
+- **E05-REQ-01, Cap:** The notifications list shall keep at most 50 entries, dropping the oldest.
+- **E05-REQ-01, Bell:** The app bar on every signed-in screen shall show a bell with a semantic label.
+- **E05-REQ-01, Badge:** The bell shall show a badge counting pushes received since the merchant last opened the Notifications list.
+- **E05-REQ-01, Clear badge:** WHEN the merchant opens the Notifications list, `NotificationsCubit` shall reset the badge count to zero.
+- **E05-REQ-01, Open list:** WHEN the merchant taps the bell, the router shall open `/notifications`.
+- **E05-REQ-01, Rows:** The Notifications list shall show each push's message and time, newest first.
+- **E05-REQ-01, Row tap:** WHEN the merchant taps a row, the router shall open that order's detail sheet.
+- **INV-4, Empty:** IF the list is empty, THEN the screen shall show "No status updates yet."
+- **INV-3, Global scope:** `NotificationsCubit` shall be provided once above `MaterialApp.router`.
+- **OKR-1, Tests:** `flutter test` shall pass with `bloc_test` cases for saving, the 50 cap, the badge count and clearing it.
 
 ## Invariants & Boundaries
 
@@ -54,11 +54,11 @@ Verify: After two Postman status changes, the bell shows a badge of 2, the list 
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/tickets/epic-status-push/epic-status-push.md, section Requirements
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, section Components (app bar)
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#information-architecture
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-8, AD-12, section Cut order)
+- parent: _bmad-output/initiative-order-shipping-insights/tickets/epic-status-push/epic-status-push.md, section Requirements
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, section Components (app bar)
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#information-architecture
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-8, AD-12, section Cut order)
 
 ## Notes
 

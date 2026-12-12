@@ -36,10 +36,10 @@ A merchant finds the orders in any status, takes them away as a spreadsheet, and
 
 ## Invariants
 
-- **INV-2 — Figma:** Each screen shall follow the Figma design's layout, colors and components.
-- **INV-3 — Layering:** Business logic shall live outside UI widgets, in a BLoC, MVC or MVVM layer.
-- **INV-4 — Failures:** IF an operation fails, THEN the app shall show a user-facing error message instead of crashing.
-- **INV-5 — Secrets:** The repository shall contain no API keys, Firebase service credentials or private keys.
+- **INV-2, Figma:** Each screen shall follow the Figma design's layout, colors and components.
+- **INV-3, Layering:** Business logic shall live outside UI widgets, in a BLoC, MVC or MVVM layer.
+- **INV-4, Failures:** IF an operation fails, THEN the app shall show a user-facing error message instead of crashing.
+- **INV-5, Secrets:** The repository shall contain no API keys, Firebase service credentials or private keys.
 
 ## Requirements
 
@@ -65,21 +65,22 @@ A merchant finds the orders in any status, takes them away as a spreadsheet, and
 - An order's General Remark tab shows its remarks newest first, and an added remark appears on top (E03-REQ-03, E03-REQ-04).
 - `flutter test` passes, including plain unit tests of the `OrdersRepository` overlay merge (OKR-1 Good).
 - With S3 and S5 cut, S2 and S4 still meet E03-REQ-02 and E03-REQ-04, and the README says so (cut order).
+- Every public class, method and widget in this epic's code carries a `///` doc comment, and each feature's main file opens with a library doc comment (spine Consistency conventions, Comments; the brief asks to thoroughly comment the code).
 
 ## Boundaries
 
 - Non-goal: Order History and Invoice History tabs (stretch); they never appear empty.
 - Non-goal: the app writing order statuses; only epic-status-push's Function writes them (AD-4, AD-6).
-- Touch point: the status vocabulary map — owner: epic-dashboard.
+- Touch point: the status vocabulary map; owner: epic-dashboard.
 - Note: stories 3.3 and 3.5 both edit `firestore.rules` with no order between them; both are cut stories, so the only risk is a merge conflict.
-- Touch point: the order detail sheet route `/orders/:orderId` — epic-status-push opens it from a push tap.
+- Touch point: the order detail sheet route `/orders/:orderId`; epic-status-push opens it from a push tap.
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Capabilities and Requirements
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md#components
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-3, AD-4, AD-5, AD-9, AD-11)
+- parent: _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Capabilities and Requirements
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md#components
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-3, AD-4, AD-5, AD-9, AD-11)
 
 ## Notes
 

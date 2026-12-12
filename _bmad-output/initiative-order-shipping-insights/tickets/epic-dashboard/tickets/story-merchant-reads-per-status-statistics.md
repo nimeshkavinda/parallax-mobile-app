@@ -21,23 +21,23 @@ risk: low
 
 ## Requirements
 
-- **AD-11 — One map:** The app shall hold the nine status names from EXPERIENCE Status Vocabulary, with badge color and chip style, in one `OrderStatus` map.
-- **AD-11 — Unknown status:** IF a status name is not in the map, THEN the `OrderStatus` map shall return the neutral chip and the `status-7` badge color.
-- **AD-11 — Names test:** `flutter test` shall assert that the `OrderStatus` map holds exactly the nine EXPERIENCE status names.
-- **E02-REQ-03 — Mock data:** The collection shall hold a per-status statistics example whose first status matches Dashboard 6.
-- **E02-REQ-03 — Accordion:** The Status Statistics screen shall show one accordion item per status, with its badge, name and a chevron.
-- **E02-REQ-03 — First open:** WHEN the screen loads, the accordion shall open its first item.
-- **E02-REQ-03 — One open:** WHEN the merchant opens an accordion item, the accordion shall close the item that was open.
-- **E02-REQ-03 — Open item:** An open item shall show "No of Orders", "Delivery Charge" and a "Ratio" line with its percentage.
-- **E02-REQ-03 — Ratio ring:** An open item shall show an `fl_chart` ring filled to the same percentage as its Ratio text, in the status's legend color.
-- **E02-REQ-03 — Reduced motion:** WHILE the system asks for reduced motion, the ratio ring shall render without animation.
-- **E02-REQ-03 — See more:** WHEN the merchant taps "see more", the screen shall add the remaining statuses to the same list.
-- **INV-2 — No color alone:** Each accordion item shall show its status name beside its badge.
-- **INV-4 — First load:** WHILE the first load runs, the Status Statistics screen shall show skeleton accordion items.
-- **INV-4 — Refresh:** WHEN the merchant pulls to refresh, the Status Statistics screen shall keep its data visible until new data arrives.
-- **INV-4 — Load error:** IF the load fails, THEN the Status Statistics screen shall show "Can't load status statistics." with a Retry button.
-- **INV-3 — Route scope:** The status statistics Cubit shall be provided in the `/dashboard/status` route builder and closed when the route is popped.
-- **OKR-1 — Tests:** `flutter test` shall pass with `bloc_test` cases for load success, failure and see more.
+- **AD-11, One map:** The app shall hold the nine status names from EXPERIENCE Status Vocabulary, with badge color and chip style, in one `OrderStatus` map.
+- **AD-11, Unknown status:** IF a status name is not in the map, THEN the `OrderStatus` map shall return the neutral chip and `status-7` badge.
+- **AD-11, Names test:** `flutter test` shall assert that the `OrderStatus` map holds exactly the nine EXPERIENCE status names.
+- **E02-REQ-03, Mock data:** The collection shall hold a per-status statistics example whose first status matches Dashboard 6.
+- **E02-REQ-03, Accordion:** The Status Statistics screen shall show one accordion item per status, with its badge, name and a chevron.
+- **E02-REQ-03, First open:** WHEN the screen loads, the accordion shall open its first item.
+- **E02-REQ-03, One open:** WHEN the merchant opens an accordion item, the accordion shall close the item that was open.
+- **E02-REQ-03, Open item:** An open item shall show "No of Orders", "Delivery Charge" and a "Ratio" line with its percentage.
+- **E02-REQ-03, Ratio ring:** An open item shall show an `fl_chart` ring filled to the same percentage as its Ratio text, in the status's legend color.
+- **E02-REQ-03, Reduced motion:** WHILE the system asks for reduced motion, the ratio ring shall render without animation.
+- **E02-REQ-03, See more:** WHEN the merchant taps "see more", the screen shall add the remaining statuses to the same list.
+- **INV-2, No color alone:** Each accordion item shall show its status name beside its badge.
+- **INV-4, First load:** WHILE the first load runs, the Status Statistics screen shall show skeleton accordion items.
+- **INV-4, Refresh:** WHEN the merchant pulls to refresh, the Status Statistics screen shall keep its data visible until new data arrives.
+- **INV-4, Load error:** IF the load fails, THEN the Status Statistics screen shall show "Can't load status statistics." with a Retry button.
+- **INV-3, Route scope:** The status statistics Cubit shall be provided in the `/dashboard/status` route builder and closed when the route is popped.
+- **OKR-1, Tests:** `flutter test` shall pass with `bloc_test` cases for load success, failure and see more.
 
 ## Invariants & Boundaries
 
@@ -60,12 +60,12 @@ Verify: On the dashboard, tapping "show details" opens Status Statistics on Pick
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/tickets/epic-dashboard/epic-dashboard.md, section Requirements
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, sections Colors, Components
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#status-vocabulary
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-11)
+- parent: _bmad-output/initiative-order-shipping-insights/tickets/epic-dashboard/epic-dashboard.md, section Requirements
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, sections Colors, Components
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#status-vocabulary
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-11)
 
 ## Notes
 

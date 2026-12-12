@@ -34,10 +34,10 @@ A merchant sees where a parcel is on its route from origin to destination wareho
 
 ## Invariants
 
-- **INV-2 — Figma:** Each screen shall follow the Figma design's layout, colors and components.
-- **INV-3 — Layering:** Business logic shall live outside UI widgets, in a BLoC, MVC or MVVM layer.
-- **INV-4 — Failures:** IF an operation fails, THEN the app shall show a user-facing error message instead of crashing.
-- **INV-5 — Secrets:** The repository shall contain no API keys, Firebase service credentials or private keys.
+- **INV-2, Figma:** Each screen shall follow the Figma design's layout, colors and components.
+- **INV-3, Layering:** Business logic shall live outside UI widgets, in a BLoC, MVC or MVVM layer.
+- **INV-4, Failures:** IF an operation fails, THEN the app shall show a user-facing error message instead of crashing.
+- **INV-5, Secrets:** The repository shall contain no API keys, Firebase service credentials or private keys.
 
 ## Requirements
 
@@ -55,17 +55,18 @@ A merchant sees where a parcel is on its route from origin to destination wareho
 - An order with no route data, or a build with no Maps key, shows "Map unavailable for this order." (INV-4).
 - `flutter test` passes with `bloc_test` coverage of the tracking Cubit (OKR-1 Good).
 - The Maps key lives only in gitignored `android/local.properties` (INV-5).
+- Every public class, method and widget in this epic's code carries a `///` doc comment, and each feature's main file opens with a library doc comment (spine Consistency conventions, Comments; the brief asks to thoroughly comment the code).
 
 ## Boundaries
 
 - Non-goal: live GPS tracking.
-- Touch point: the order row menu — owner: epic-orders.
+- Touch point: the order row menu; owner: epic-orders.
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Capabilities and Boundaries
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-3, AD-10)
+- parent: _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Capabilities and Boundaries
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-3, AD-10)
 
 ## Notes
 

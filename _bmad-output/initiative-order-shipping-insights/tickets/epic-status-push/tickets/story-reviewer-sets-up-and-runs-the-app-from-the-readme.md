@@ -21,24 +21,24 @@ The README lets a reviewer configure the mock and their own Firebase project and
 
 ## Requirements
 
-- **REQ-02 — Setup:** The README shall give the steps to run the app: Flutter version, `config/dev.json` from its example, and `--dart-define-from-file`.
-- **REQ-02 — Mock:** The README shall explain importing `postman/`, creating the mock server, and the body-matching login examples.
-- **REQ-02 — Mock link:** The README shall link the Postman mock server or its public collection.
-- **REQ-02 — Firebase:** The README shall tell a reviewer to run `flutterfire configure` against their own Firebase project, using `lib/firebase_options.example.dart` as the shape.
-- **REQ-02 — Functions:** The README shall explain setting `STATUS_API_KEY`, deploying the Functions, and sending a status change from Postman.
-- **REQ-02 — Maps:** The README shall explain adding a restricted Maps key to `android/local.properties`.
-- **REQ-03 — Approach:** The README shall describe the layering, data sources and status push flow, citing the architecture decisions.
-- **REQ-03 — State sentence:** The README shall state "State management uses Cubit from `flutter_bloc`, the bloc library's lighter API".
-- **REQ-03 — Challenges:** The README shall describe the challenges faced during the build.
-- **REQ-03 — Known limits:** The README shall list: no merchant isolation in Firebase, with custom tokens carrying a `merchantId` claim as the production fix.
-- **REQ-03 — More limits:** The README shall list no App Check, a static mock token, and `updateOrderStatus` trusting the caller's merchantId.
-- **REQ-04 — Coverage:** The README shall list covered and uncovered requirements in separate lists, naming each cut taken from the cut order.
-- **INV-2 — Credit:** The README shall credit Icons8 with a link.
-- **INV-5 — Secret scan:** A `gitleaks` scan of the full git history shall report no findings.
-- **OKR-1 — Analyze:** `flutter analyze` shall report no issues.
-- **OKR-1 — Tests:** `flutter test` and the Functions tests shall pass.
-- **OKR-1 — Run-through:** EXPERIENCE Flows 1 to 5 shall run on the Android emulator against the mock, skipping only steps owned by cut stories.
-- **REQ-05 — Public repo:** The source code shall be in a public GitHub repository.
+- **REQ-02, Setup:** The README shall give the steps to run the app: Flutter version, `config/dev.json` from its example, and `--dart-define-from-file`.
+- **REQ-02, Mock:** The README shall explain importing `postman/`, creating the mock server, and the body-matching login examples.
+- **REQ-02, Mock link:** The README shall link the Postman mock server or its public collection.
+- **REQ-02, Firebase:** The README shall tell a reviewer to run `flutterfire configure` against their own Firebase project, using `lib/firebase_options.example.dart` as the shape.
+- **REQ-02, Functions:** The README shall explain setting `STATUS_API_KEY`, deploying the Functions, and sending a status change from Postman.
+- **REQ-02, Maps:** The README shall explain adding a restricted Maps key to `android/local.properties`.
+- **REQ-03, Approach:** The README shall describe the layering, data sources and status push flow, citing the architecture decisions.
+- **REQ-03, State sentence:** The README shall state "State management uses Cubit from `flutter_bloc`, the bloc library's lighter API".
+- **REQ-03, Challenges:** The README shall describe the challenges faced during the build.
+- **REQ-03, Known limits:** The README shall list: no merchant isolation in Firebase, with custom tokens carrying a `merchantId` claim as the production fix.
+- **REQ-03, More limits:** The README shall list no App Check, a static mock token, and `updateOrderStatus` trusting the caller's merchantId.
+- **REQ-04, Coverage:** The README shall list covered and uncovered requirements in separate lists, naming each cut taken from the cut order.
+- **INV-2, Credit:** The README shall credit Icons8 with a link.
+- **INV-5, Secret scan:** A `gitleaks` scan of the full git history shall report no findings.
+- **OKR-1, Analyze:** `flutter analyze` shall report no issues.
+- **OKR-1, Tests:** `flutter test` and the Functions tests shall pass.
+- **OKR-1, Run-through:** EXPERIENCE Flows 1 to 5 shall run on the Android emulator against the mock, skipping only steps owned by cut stories.
+- **REQ-05, Public repo:** The source code shall be in a public GitHub repository.
 
 ## Invariants & Boundaries
 
@@ -61,14 +61,15 @@ Verify: Following only the README on a clean clone with their own Firebase proje
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/tickets/epic-status-push/epic-status-push.md, section Requirements
-- parent — _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Done when and Boundaries
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-5, AD-6, AD-10, sections Structural seed and operations, Cut order)
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, section Components (asset map, Icons8)
+- parent: _bmad-output/initiative-order-shipping-insights/tickets/epic-status-push/epic-status-push.md, section Requirements
+- parent: _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Done when and Boundaries
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-5, AD-6, AD-10, sections Structural seed and operations, Cut order)
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, section Components (asset map, Icons8)
 
 ## Notes
 
-- The person steps: make the repository public, protect `main`, and email the link to hr@parallax.lk by end of day 2026-12-14 +0530.
+- The person step before the secret scan: install gitleaks with `brew install gitleaks`; it is not installed yet and the spine does not list it.
+- The person steps at submission: make the repository public, protect `main`, and email the link to hr@parallax.lk by end of day 2026-12-14 +0530.
 - Decision: 2026-12-12, agreed with the user before slicing. The README states the Cubit sentence word for word, lists the known limits with the custom-token fix, and credits Icons8.
 - High risk: beyond the criteria, have someone other than the builder follow the README setup once.
 - Skills: firebase-basics, dart-run-static-analysis. Run `dart-run-static-analysis` before the PR.

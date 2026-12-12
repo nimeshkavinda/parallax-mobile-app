@@ -21,18 +21,18 @@ The download icon saves the list currently shown as an `.xlsx` file in Downloads
 
 ## Requirements
 
-- **E03-REQ-02 — Download icon:** The order list's back header shall show a download icon with a semantic label.
-- **E03-REQ-02 — Disabled when empty:** WHILE the order list is empty, the download icon shall be disabled.
-- **E03-REQ-02 — Build file:** WHEN the merchant taps the download icon, `ExportRepository` shall build an `.xlsx` file with one row per order in the list shown.
-- **E03-REQ-02 — Save:** WHEN the file is built, `ExportRepository` shall save it to the device's Downloads folder as `<status>-orders.xlsx`.
-- **E03-REQ-02 — File name:** `ExportRepository` shall form `<status>` from the status name in lowercase with hyphens, or `all` for All Orders.
-- **E03-REQ-02 — Progress:** WHILE the export runs, the app shall show a progress snackbar.
-- **E03-REQ-02 — Success:** WHEN the save succeeds, the app shall show "Orders saved to Downloads as `<status>-orders.xlsx`." with an Open action.
-- **E03-REQ-02 — Open:** WHEN the merchant taps Open, the app shall hand the saved file to the device's default app for `.xlsx` files.
-- **E03-REQ-02 — No app:** IF no installed app opens `.xlsx` files, THEN the Open action shall show "No app can open this file."
-- **E03-REQ-02 — Save failure:** IF the permission or the write fails, THEN the app shall show "Couldn't save the file." with a Retry action.
-- **INV-3 — Route scope:** The export Cubit shall be provided in the order list's route builder and closed when the route is popped.
-- **OKR-1 — Tests:** `flutter test` shall pass with `bloc_test` cases for export success, save failure and an empty list.
+- **E03-REQ-02, Download icon:** The order list's back header shall show a download icon with a semantic label.
+- **E03-REQ-02, Disabled when empty:** WHILE the order list is empty, the download icon shall be disabled.
+- **E03-REQ-02, Build file:** WHEN the merchant taps the download icon, `ExportRepository` shall build an `.xlsx` file with one row per order in the list shown.
+- **E03-REQ-02, Save:** WHEN the file is built, `ExportRepository` shall save it to the device's Downloads folder as `<status>-orders.xlsx`.
+- **E03-REQ-02, File name:** `ExportRepository` shall form `<status>` from the status name in lowercase with hyphens, or `all` for All Orders.
+- **E03-REQ-02, Progress:** WHILE the export runs, the app shall show a progress snackbar.
+- **E03-REQ-02, Success:** WHEN the save succeeds, the app shall show "Orders saved to Downloads as `<status>-orders.xlsx`." with an Open action.
+- **E03-REQ-02, Open:** WHEN the merchant taps Open, the app shall hand the saved file to the device's default app for `.xlsx` files.
+- **E03-REQ-02, No app:** IF no installed app opens `.xlsx` files, THEN the Open action shall show "No app can open this file."
+- **E03-REQ-02, Save failure:** IF the permission or the write fails, THEN the app shall show "Couldn't save the file." with a Retry action.
+- **INV-3, Route scope:** The export Cubit shall be provided in the order list's route builder and closed when the route is popped.
+- **OKR-1, Tests:** `flutter test` shall pass with `bloc_test` cases for export success, save failure and an empty list.
 
 ## Invariants & Boundaries
 
@@ -55,13 +55,13 @@ Verify: From the Cancelled list, tapping download shows "Orders saved to Downloa
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/tickets/epic-orders/epic-orders.md, section Requirements
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, section Components (back header, asset map)
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-9, section Explicitly deferred decisions)
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-3-excel-export.md
+- parent: _bmad-output/initiative-order-shipping-insights/tickets/epic-orders/epic-orders.md, section Requirements
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, section Components (back header, asset map)
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-9, section Explicitly deferred decisions)
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-3-excel-export.md
 
 ## Notes
 

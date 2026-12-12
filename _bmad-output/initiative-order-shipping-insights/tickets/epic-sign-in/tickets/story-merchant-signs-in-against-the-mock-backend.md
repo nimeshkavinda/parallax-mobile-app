@@ -21,33 +21,33 @@ A merchant's credentials go to the Postman mock through one `ApiClient`, and suc
 
 ## Requirements
 
-- **REQ-01 — One client:** `ApiClient` shall send every mock request through one Dio instance whose base URL is `MOCK_BASE_URL`.
-- **REQ-01 — Collection:** The repository shall hold `postman/parallax-mock.postman_collection.json` with a login example that returns a token and the merchant profile.
-- **E01-REQ-04 — Failing example:** The collection shall hold a login example, matched on the request body, that returns 401 with an error body for a wrong password.
-- **E01-REQ-03 — Busy button:** WHILE the login request runs, the Log In button shall show a spinner in place of its label and ignore taps.
-- **E01-REQ-03 — Success:** WHEN the mock returns a successful login, the app shall open `/dashboard`.
-- **E01-REQ-03 — Bearer token:** WHEN login succeeds, `ApiClient` shall add `Authorization: Bearer <token>` to every later mock request.
-- **E01-REQ-03 — Drawer shell:** The signed-in routes shall sit in one `go_router` shell route whose app bar hamburger opens a `Drawer`.
-- **E01-REQ-03 — Drawer items:** The drawer shall show the brand slot, the merchant name, Dashboard, My Orders and Log out.
-- **Accessibility — Hamburger label:** The hamburger button shall carry a semantic label.
-- **E01-REQ-03 — Placeholders:** The `/dashboard` and `/orders` routes shall show placeholder screens until their own stories replace them.
-- **E01-REQ-03 — Guard:** WHILE no session exists, the router shall redirect any signed-in route to `/login`.
-- **E01-REQ-03 — Log out:** WHEN the merchant taps Log out, `SessionCubit` shall clear the in-memory session.
-- **E01-REQ-03 — Back to login:** WHEN the session is cleared, the router shall open `/login`.
-- **E01-REQ-04 — Wrong credentials:** IF the mock returns 401 for login, THEN the login screen shall show "Wrong email or password." under the fields.
-- **E01-REQ-04 — Email kept:** IF login fails, THEN the login form shall keep the entered email.
-- **E01-REQ-04 — Offline:** IF the login request cannot connect or times out, THEN the login screen shall show "Can't reach the server. Check your connection and try again."
-- **E01-REQ-04 — Server error:** IF the mock returns a 5xx status for login, THEN the login screen shall show the server-error copy from `failureMessage`.
-- **E01-REQ-04 — Button re-enabled:** IF login fails, THEN the Log In button shall accept taps again.
-- **INV-4 — Result:** Every public repository method shall return `Future<Result<T>>`, with `Ok(value)` or `Err(AppFailure)`.
-- **INV-4 — No rethrow:** Each repository shall catch exceptions at the source boundary and return them as an `AppFailure`.
-- **INV-4 — Failure cases:** `AppFailure` shall be a sealed class with the cases network, unauthorized, notFound, server, storage, permission and unknown.
-- **INV-4 — One copy map:** `failureMessage(AppFailure, {String? thing})` shall return the copy from EXPERIENCE Voice and Tone and State Patterns for each case.
-- **INV-3 — Cubit calls:** `LoginCubit` and `SessionCubit` shall call only `AuthRepository`.
-- **INV-3 — View calls:** The login and drawer views shall call only Cubits.
-- **INV-3 — Global session:** `SessionCubit` shall be provided once above `MaterialApp.router`, and `AuthRepository` through `RepositoryProvider` at the root.
-- **OKR-1 — Tests:** `flutter test` shall pass with `bloc_test` cases for `LoginCubit` success, 401, network and server failures.
-- **OKR-1 — Copy tests:** `flutter test` shall pass with a plain unit test asserting each `AppFailure` case's `failureMessage` copy.
+- **REQ-01, One client:** `ApiClient` shall send every mock request through one Dio instance whose base URL is `MOCK_BASE_URL`.
+- **REQ-01, Collection:** The repository shall hold `postman/parallax-mock.postman_collection.json` with a login example that returns a token and the merchant profile.
+- **E01-REQ-04, Failing example:** The collection shall hold a login example, matched on the request body, that returns 401 with an error body for a wrong password.
+- **E01-REQ-03, Busy button:** WHILE the login request runs, the Log In button shall show a spinner in place of its label and ignore taps.
+- **E01-REQ-03, Success:** WHEN the mock returns a successful login, the app shall open `/dashboard`.
+- **E01-REQ-03, Bearer token:** WHEN login succeeds, `ApiClient` shall add `Authorization: Bearer <token>` to every later mock request.
+- **E01-REQ-03, Drawer shell:** The signed-in routes shall sit in one `go_router` shell route whose app bar hamburger opens a `Drawer`.
+- **E01-REQ-03, Drawer items:** The drawer shall show the brand slot, the merchant name, Dashboard, My Orders and Log out.
+- **Accessibility, Hamburger label:** The hamburger button shall carry a semantic label.
+- **E01-REQ-03, Placeholders:** The `/dashboard` and `/orders` routes shall show placeholder screens until their own stories replace them.
+- **E01-REQ-03, Guard:** WHILE no session exists, the router shall redirect any signed-in route to `/login`.
+- **E01-REQ-03, Log out:** WHEN the merchant taps Log out, `SessionCubit` shall clear the in-memory session.
+- **E01-REQ-03, Back to login:** WHEN the session is cleared, the router shall open `/login`.
+- **E01-REQ-04, Wrong credentials:** IF the mock returns 401 for login, THEN the login screen shall show "Wrong email or password." under the fields.
+- **E01-REQ-04, Email kept:** IF login fails, THEN the login form shall keep the entered email.
+- **E01-REQ-04, Offline:** IF the login request cannot connect or times out, THEN the login screen shall show "Can't reach the server. Check your connection and try again."
+- **E01-REQ-04, Server error:** IF the mock returns a 5xx status for login, THEN the login screen shall show the server-error copy from `failureMessage`.
+- **E01-REQ-04, Button re-enabled:** IF login fails, THEN the Log In button shall accept taps again.
+- **INV-4, Result:** Every public repository method shall return `Future<Result<T>>`, with `Ok(value)` or `Err(AppFailure)`.
+- **INV-4, No rethrow:** Each repository shall catch exceptions at the source boundary and return them as an `AppFailure`.
+- **INV-4, Failure cases:** `AppFailure` shall be a sealed class with the cases network, unauthorized, notFound, server, storage, permission and unknown.
+- **INV-4, One copy map:** `failureMessage(AppFailure, {String? thing})` shall return the copy from EXPERIENCE Voice and Tone and State Patterns for each case.
+- **INV-3, Cubit calls:** `LoginCubit` and `SessionCubit` shall call only `AuthRepository`.
+- **INV-3, View calls:** The login and drawer views shall call only Cubits.
+- **INV-3, Global session:** `SessionCubit` shall be provided once above `MaterialApp.router`, and `AuthRepository` through `RepositoryProvider` at the root.
+- **OKR-1, Tests:** `flutter test` shall pass with `bloc_test` cases for `LoginCubit` success, 401, network and server failures.
+- **OKR-1, Copy tests:** `flutter test` shall pass with a plain unit test asserting each `AppFailure` case's `failureMessage` copy.
 
 ## Invariants & Boundaries
 
@@ -71,13 +71,13 @@ Verify: With the mock server running, the demo credentials open the dashboard pl
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/tickets/epic-sign-in/epic-sign-in.md, section Requirements
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#voice-and-tone
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#information-architecture
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-2, AD-3, section Contract index)
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-4-cubit-layering.md
+- parent: _bmad-output/initiative-order-shipping-insights/tickets/epic-sign-in/epic-sign-in.md, section Requirements
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#voice-and-tone
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#information-architecture
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-2, AD-3, section Contract index)
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-4-cubit-layering.md
 
 ## Notes
 

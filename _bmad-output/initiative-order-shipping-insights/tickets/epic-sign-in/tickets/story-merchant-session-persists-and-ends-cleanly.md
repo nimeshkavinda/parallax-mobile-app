@@ -21,28 +21,28 @@ After mock login the app holds a Firebase anonymous identity and keeps the sessi
 
 ## Requirements
 
-- **INV-5 — Ignore first:** `.gitignore` shall list `lib/firebase_options.dart`, `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist` before `flutterfire configure` runs.
-- **INV-5 — Wizard env:** `.gitignore` shall list `.wizard.local.env`.
-- **INV-5 — Wizard script:** The repository shall track `scripts/wizard-accounts.sh` only after a secret scan of it reports no findings.
-- **INV-5 — Example file:** The repository shall commit `lib/firebase_options.example.dart` with the generated file's shape and placeholder values.
-- **INV-5 — Nothing leaks:** WHEN `flutterfire configure` finishes, `git status` shall list none of the three Firebase client config files.
-- **AD-5 — Firebase init:** WHEN the app starts, `main.dart` shall initialize Firebase before the first frame.
-- **E01-REQ-03 — Anonymous sign-in:** WHEN mock login succeeds, `SessionCubit` shall call `signInAnonymously` on Firebase Auth.
-- **E01-REQ-03 — Anonymous failure:** IF anonymous sign-in fails, THEN `SessionCubit` shall log the failure and still open `/dashboard`.
-- **E01-REQ-03 — Remember me on:** WHEN login succeeds with Remember me checked, `SessionRepository` shall store the token and merchant profile in `flutter_secure_storage`.
-- **E01-REQ-03 — Remember me off:** WHEN login succeeds with Remember me unchecked, `SessionRepository` shall keep the token and merchant profile in memory only.
-- **E01-REQ-01 — Restore:** WHEN the app launches with a stored session, the splash shall restore it and open `/dashboard`.
-- **E01-REQ-01 — Restore Firebase:** WHEN the splash restores a stored session, `SessionCubit` shall call `signInAnonymously` again.
-- **E01-REQ-01 — No session:** WHEN the app launches without a stored session, the splash shall open `/login`.
-- **AD-12 — Local store:** One `LocalStore` shall own the `shared_preferences` keys for the notifications list and the cached dashboard.
-- **E01-REQ-03 — Logout session:** WHEN the merchant taps Log out, `SessionCubit` shall delete the stored session.
-- **E01-REQ-03 — Logout Firebase:** WHEN the merchant logs out, `SessionCubit` shall sign out of Firebase Auth.
-- **E01-REQ-03 — Logout inbox:** WHEN the merchant logs out, `SessionCubit` shall clear the notifications list in `shared_preferences`.
-- **E01-REQ-03 — Logout cache:** WHEN the merchant logs out, `SessionCubit` shall clear the cached dashboard in `shared_preferences`.
-- **E01-REQ-04 — Expired session:** IF any mock request other than login returns 401, THEN a Dio interceptor shall call `SessionCubit.logout()`.
-- **E01-REQ-04 — Expired copy:** WHEN logout follows an expired session, the login screen shall show "Your session ended. Sign in again."
-- **E01-REQ-04 — Login excluded:** The 401 interceptor shall leave the login request's 401 to story 2's "Wrong email or password." handling.
-- **OKR-1 — Tests:** `flutter test` shall pass with `bloc_test` cases for restore, Remember me on and off, logout clearing every key, anonymous failure and expired session.
+- **INV-5, Ignore first:** `.gitignore` shall list `lib/firebase_options.dart`, `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist` before `flutterfire configure` runs.
+- **INV-5, Wizard env:** `.gitignore` shall list `.wizard.local.env`.
+- **INV-5, Wizard script:** The repository shall track `scripts/wizard-accounts.sh` only after a secret scan of it reports no findings.
+- **INV-5, Example file:** The repository shall commit `lib/firebase_options.example.dart` with the generated file's shape and placeholder values.
+- **INV-5, Nothing leaks:** WHEN `flutterfire configure` finishes, `git status` shall list none of the three Firebase client config files.
+- **AD-5, Firebase init:** WHEN the app starts, `main.dart` shall initialize Firebase before the first frame.
+- **E01-REQ-03, Anonymous sign-in:** WHEN mock login succeeds, `SessionCubit` shall call `signInAnonymously` on Firebase Auth.
+- **E01-REQ-03, Anonymous failure:** IF anonymous sign-in fails, THEN `SessionCubit` shall log the failure and still open `/dashboard`.
+- **E01-REQ-03, Remember me on:** WHEN login succeeds with Remember me checked, `SessionRepository` shall store the token and merchant profile in `flutter_secure_storage`.
+- **E01-REQ-03, Remember me off:** WHEN login succeeds with Remember me unchecked, `SessionRepository` shall keep the token and merchant profile in memory only.
+- **E01-REQ-01, Restore:** WHEN the app launches with a stored session, the splash shall restore it and open `/dashboard`.
+- **E01-REQ-01, Restore Firebase:** WHEN the splash restores a stored session, `SessionCubit` shall call `signInAnonymously` again.
+- **E01-REQ-01, No session:** WHEN the app launches without a stored session, the splash shall open `/login`.
+- **AD-12, Local store:** One `LocalStore` shall own the `shared_preferences` keys for the notifications list and the cached dashboard.
+- **E01-REQ-03, Logout session:** WHEN the merchant taps Log out, `SessionCubit` shall delete the stored session.
+- **E01-REQ-03, Logout Firebase:** WHEN the merchant logs out, `SessionCubit` shall sign out of Firebase Auth.
+- **E01-REQ-03, Logout inbox:** WHEN the merchant logs out, `SessionCubit` shall clear the notifications list in `shared_preferences`.
+- **E01-REQ-03, Logout cache:** WHEN the merchant logs out, `SessionCubit` shall clear the cached dashboard in `shared_preferences`.
+- **E01-REQ-04, Expired session:** IF any mock request other than login returns 401, THEN a Dio interceptor shall call `SessionCubit.logout()`.
+- **E01-REQ-04, Expired copy:** WHEN logout follows an expired session, the login screen shall show "Your session ended. Sign in again."
+- **E01-REQ-04, Login excluded:** The 401 interceptor shall leave the login request's 401 to story 2's "Wrong email or password." handling.
+- **OKR-1, Tests:** `flutter test` shall pass with `bloc_test` cases for restore, Remember me on and off, logout clearing every key, anonymous failure and expired session.
 
 ## Invariants & Boundaries
 
@@ -66,12 +66,12 @@ Verify: With Remember me checked, an app restart goes straight to the dashboard;
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/tickets/epic-sign-in/epic-sign-in.md, section Requirements
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-5, AD-10, AD-12, section Structural seed and operations)
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-5-anonymous-firebase-auth.md
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-6-config-and-secrets.md
+- parent: _bmad-output/initiative-order-shipping-insights/tickets/epic-sign-in/epic-sign-in.md, section Requirements
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#state-patterns
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-5, AD-10, AD-12, section Structural seed and operations)
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-5-anonymous-firebase-auth.md
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-6-config-and-secrets.md
 
 ## Notes
 

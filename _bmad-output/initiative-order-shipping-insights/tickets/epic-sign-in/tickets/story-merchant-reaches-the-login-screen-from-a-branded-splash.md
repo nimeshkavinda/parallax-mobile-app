@@ -21,34 +21,34 @@ The app launches on the brand-slot splash and opens a themed login screen whose 
 
 ## Requirements
 
-- **E01-REQ-01 — Splash logo:** WHEN the app launches, the app shall show the splash screen with the brand-slot logo and the configured `MERCHANT_BRAND_NAME`.
-- **E01-REQ-01 — Splash exit:** WHEN the splash finishes its startup work, the router shall open the login screen.
-- **E01-REQ-02 — Fields:** The login screen shall show an email field, a password field, a Remember me checkbox and a Log In button.
-- **E01-REQ-02 — Email keyboard:** The email field shall use the email keyboard type and the email autofill hint.
-- **E01-REQ-02 — Password field:** The password field shall obscure its text and use the password autofill hint.
-- **E01-REQ-02 — Eye toggle:** WHEN the merchant taps the eye icon, the password field shall switch between obscured and visible text.
-- **E01-REQ-02 — Autofill group:** The login form shall wrap the email and password fields in one `AutofillGroup`.
-- **E01-REQ-02 — Next action:** WHEN the merchant presses the keyboard's next action in the email field, the login form shall move focus to the password field.
-- **E01-REQ-02 — Done action:** WHEN the merchant presses the keyboard's done action in the password field, the login form shall submit.
-- **E01-REQ-02 — Empty email:** IF the email is empty on submit, THEN the login form shall show "Enter your email." under the email field.
-- **E01-REQ-02 — Bad email:** IF the email is not a valid address on submit, THEN the login form shall show "Enter a valid email." under the email field.
-- **E01-REQ-02 — Empty password:** IF the password is empty on submit, THEN the login form shall show "Enter your password." under the password field.
-- **E01-REQ-02 — Live validation:** WHEN a submit has failed validation, the login form shall re-validate each field as the merchant types.
-- **E01-REQ-02 — Forgot password hidden:** The login screen shall not show a "Forgot password?" link.
-- **INV-3 — Validation layer:** The login form's validation rules shall live in a Cubit or plain Dart class, not in the widget.
-- **INV-2 — Theme:** The app shall take every color, text style and radius from one `ThemeData` and `ThemeExtension` built from DESIGN.md tokens.
-- **INV-2 — Inter:** The app shall render text in Inter from font files bundled as assets.
-- **INV-2 — Footer:** The splash and login screens shall show the text "Powered by curfox.lk".
-- **INV-4 — Framework errors:** IF a Flutter framework error occurs, THEN `FlutterError.onError` shall log it.
-- **INV-4 — Async errors:** IF an uncaught asynchronous error occurs, THEN `PlatformDispatcher.instance.onError` shall log it and report it handled.
-- **INV-4 — Fallback screen:** IF a widget fails to build in a release build, THEN `ErrorWidget.builder` shall show a plain fallback screen, never the red error screen.
-- **INV-5 — Config file:** The app shall read `MOCK_BASE_URL` and `MERCHANT_BRAND_NAME` only from a file passed with `--dart-define-from-file`.
-- **INV-5 — Config ignored:** The repository shall ignore `config/dev.json` and commit `config/dev.example.json` with placeholder values.
-- **AD-1 — Router:** The app shall route with `go_router`, with `/splash` as the initial location and `/login` as a route.
-- **AD-1 — No material_ui:** `pubspec.yaml` shall not list the `material_ui` package.
-- **Accessibility — Labels:** The eye icon button shall carry a semantic label.
-- **Accessibility — Targets:** Every tappable control on the login screen shall have a tap target of at least 48dp.
-- **Accessibility — Text scale:** The login screen shall render at a system text scale of 1.3 without overflow.
+- **E01-REQ-01, Splash logo:** WHEN the app launches, the app shall show the splash screen with the brand-slot logo and the configured `MERCHANT_BRAND_NAME`.
+- **E01-REQ-01, Splash exit:** WHEN the splash finishes its startup work, the router shall open the login screen.
+- **E01-REQ-02, Fields:** The login screen shall show an email field, a password field, a Remember me checkbox and a Log In button.
+- **E01-REQ-02, Email keyboard:** The email field shall use the email keyboard type and the email autofill hint.
+- **E01-REQ-02, Password field:** The password field shall obscure its text and use the password autofill hint.
+- **E01-REQ-02, Eye toggle:** WHEN the merchant taps the eye icon, the password field shall switch between obscured and visible text.
+- **E01-REQ-02, Autofill group:** The login form shall wrap the email and password fields in one `AutofillGroup`.
+- **E01-REQ-02, Next action:** WHEN the merchant presses the keyboard's next action in the email field, the login form shall move focus to the password field.
+- **E01-REQ-02, Done action:** WHEN the merchant presses the keyboard's done action in the password field, the login form shall submit.
+- **E01-REQ-02, Empty email:** IF the email is empty on submit, THEN the login form shall show "Enter your email." under the email field.
+- **E01-REQ-02, Bad email:** IF the email is not a valid address on submit, THEN the login form shall show "Enter a valid email." under the email field.
+- **E01-REQ-02, Empty password:** IF the password is empty on submit, THEN the login form shall show "Enter your password." under the password field.
+- **E01-REQ-02, Live validation:** WHEN a submit has failed validation, the login form shall re-validate each field as the merchant types.
+- **E01-REQ-02, Forgot password hidden:** The login screen shall not show a "Forgot password?" link.
+- **INV-3, Validation layer:** The login form's validation rules shall live in a Cubit or plain Dart class, not in the widget.
+- **INV-2, Theme:** The app shall take every color, text style and radius from one `ThemeData` and `ThemeExtension` built from DESIGN.md tokens.
+- **INV-2, Inter:** The app shall render text in Inter from font files bundled as assets.
+- **INV-2, Footer:** The splash and login screens shall show the text "Powered by curfox.lk".
+- **INV-4, Framework errors:** IF a Flutter framework error occurs, THEN `FlutterError.onError` shall log it.
+- **INV-4, Async errors:** IF an uncaught asynchronous error occurs, THEN `PlatformDispatcher.instance.onError` shall log it and report it handled.
+- **INV-4, Fallback screen:** IF a widget fails to build in release mode, THEN `ErrorWidget.builder` shall show a plain fallback screen, never the red error screen.
+- **INV-5, Config file:** The app shall read `MOCK_BASE_URL` and `MERCHANT_BRAND_NAME` only from a file passed with `--dart-define-from-file`.
+- **INV-5, Config ignored:** The repository shall ignore `config/dev.json` and commit `config/dev.example.json` with placeholder values.
+- **AD-1, Router:** The app shall route with `go_router`, with `/splash` as the initial location and `/login` as a route.
+- **AD-1, No material_ui:** `pubspec.yaml` shall not list the `material_ui` package.
+- **Accessibility, Labels:** The eye icon button shall carry a semantic label.
+- **Accessibility, Targets:** Every tappable control on the login screen shall have a tap target of at least 48dp.
+- **Accessibility, Text scale:** The login screen shall render at a system text scale of 1.3 without overflow.
 
 ## Invariants & Boundaries
 
@@ -73,12 +73,12 @@ Verify: On the Android emulator, the app opens on the splash with the demo wordm
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/tickets/epic-sign-in/epic-sign-in.md, section Requirements
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, sections Brand & Style, Typography, Components
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#voice-and-tone
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#accessibility-floor
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-2, AD-10, section Consistency conventions)
+- parent: _bmad-output/initiative-order-shipping-insights/tickets/epic-sign-in/epic-sign-in.md, section Requirements
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, sections Brand & Style, Typography, Components
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#voice-and-tone
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#accessibility-floor
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-2, AD-10, section Consistency conventions)
 
 ## Notes
 

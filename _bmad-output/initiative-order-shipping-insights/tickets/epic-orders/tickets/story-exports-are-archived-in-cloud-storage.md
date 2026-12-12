@@ -21,14 +21,14 @@ After story 2's local save, each export is also uploaded to Cloud Storage with a
 
 ## Requirements
 
-- **E03-REQ-02 — Upload:** WHEN the local save succeeds, `ExportRepository` shall upload the file bytes to `exports/<uid>/<timestamp>-<status>.xlsx` in Cloud Storage, with story 2's status slug.
-- **E03-REQ-02 — Metadata:** WHEN the upload succeeds, `ExportRepository` shall write `exports/{id}` with uid, merchantId, status, rowCount, storagePath and createdAt.
-- **INV-4 — Log failure:** IF the upload or the metadata write fails, THEN `ExportRepository` shall log the failure.
-- **INV-4 — Silent failure:** IF the upload or the metadata write fails, THEN the app shall show no error to the merchant.
-- **E03-REQ-02 — No wait:** The success snackbar from story 2 shall appear without waiting for the upload.
-- **AD-5 — Storage rule:** `storage.rules` shall allow writes under `exports/{uid}/` only when uid equals the caller's uid, the size is under 5 MB and the content type is `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`.
-- **AD-5 — Metadata rule:** `firestore.rules` shall allow creating an `exports` document only when its uid equals the caller's uid.
-- **OKR-1 — Tests:** `flutter test` shall pass with `bloc_test` or unit cases showing an upload failure leaves the export result successful.
+- **E03-REQ-02, Upload:** WHEN the local save succeeds, `ExportRepository` shall upload the file bytes to `exports/<uid>/<timestamp>-<status>.xlsx` in Cloud Storage, with story 2's status slug.
+- **E03-REQ-02, Metadata:** WHEN the upload succeeds, `ExportRepository` shall write `exports/{id}` with uid, merchantId, status, rowCount, storagePath and createdAt.
+- **INV-4, Log failure:** IF the upload or the metadata write fails, THEN `ExportRepository` shall log the failure.
+- **INV-4, Silent failure:** IF the upload or the metadata write fails, THEN the app shall show no error to the merchant.
+- **E03-REQ-02, No wait:** The success snackbar from story 2 shall appear without waiting for the upload.
+- **AD-5, Storage rule:** `storage.rules` shall allow writes under `exports/{uid}/` only for the caller's uid, under 5 MB, with content type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`.
+- **AD-5, Metadata rule:** `firestore.rules` shall allow creating an `exports` document only when its uid equals the caller's uid.
+- **OKR-1, Tests:** `flutter test` shall pass with `bloc_test` or unit cases showing an upload failure leaves the export result successful.
 
 ## Invariants & Boundaries
 
@@ -47,9 +47,9 @@ Verify: After an export on the emulator, the Firebase console shows the file und
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/tickets/epic-orders/epic-orders.md, section Requirements
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-5, AD-9, section Cut order)
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-3-excel-export.md
+- parent: _bmad-output/initiative-order-shipping-insights/tickets/epic-orders/epic-orders.md, section Requirements
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-5, AD-9, section Cut order)
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/decisions/dr-3-excel-export.md
 
 ## Notes
 

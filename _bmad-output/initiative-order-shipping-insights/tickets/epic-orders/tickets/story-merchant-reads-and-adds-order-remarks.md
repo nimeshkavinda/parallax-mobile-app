@@ -21,28 +21,28 @@ An order row opens the detail sheet with its summary timeline and General Remark
 
 ## Requirements
 
-- **E03-REQ-03 — Mock data:** The collection shall hold an order detail example for CF0003034 with a summary timeline and three remarks.
-- **E03-REQ-03 — Open sheet:** WHEN the merchant taps an order row, the router shall open `/orders/:orderId` as a full-height modal detail sheet.
-- **E03-REQ-03 — Row menu:** The order row's kebab menu shall offer View details and Add remark.
-- **E03-REQ-04 — Menu add:** WHEN the merchant taps Add remark in the kebab menu, the app shall open the detail sheet on the add-remark form.
-- **Accessibility — Labels:** The kebab menu button and the sheet's close button shall carry semantic labels.
-- **E03-REQ-03 — Status chip:** The detail sheet shall show the order's status chip, using the `orderStatus/{orderId}` status where that document exists.
-- **E03-REQ-03 — Summary:** The detail sheet shall show the order summary timeline, newest entry first.
-- **E03-REQ-03 — Tabs:** The detail sheet shall show only the General Remark tab below the summary.
-- **E03-REQ-03 — Scroll to tabs:** WHEN the merchant taps the double chevron, the detail sheet shall scroll to the tabs.
-- **E03-REQ-03 — Remarks:** The General Remark tab shall list the order's remarks newest first, each with its author and time.
-- **E03-REQ-03 — No remarks:** IF an order has no remarks, THEN the tab shall show "No remarks yet." with the add button visible.
-- **E03-REQ-03 — Dismiss:** WHEN the merchant taps the close X or swipes down, the app shall close the detail sheet.
-- **E03-REQ-03 — Back:** WHEN the merchant presses Android back with the sheet open, the app shall close the sheet before popping the stack.
-- **E03-REQ-04 — Add form:** WHEN the merchant taps the add button, the detail sheet shall replace its content with a multiline field and an "Add remark" button.
-- **E03-REQ-04 — No nested modal:** The add-remark form shall open inside the detail sheet, never as a second modal.
-- **E03-REQ-04 — Empty blocked:** IF the remark is empty on submit, THEN the form shall show "Write a remark first."
-- **E03-REQ-04 — Length:** The remark field shall accept 1 to 500 characters.
-- **E03-REQ-04 — Added:** WHEN the merchant submits a valid remark, the timeline shall show it at the top with the merchant's name and the current time.
-- **E03-REQ-04 — Clear:** WHEN a remark is added, the form shall clear its field.
-- **INV-4 — Load error:** IF the order detail load fails, THEN the sheet shall show "Can't load order." with a Retry button.
-- **INV-3 — Route scope:** The order detail Cubit shall be provided in the `/orders/:orderId` route builder and closed when the sheet closes.
-- **OKR-1 — Tests:** `flutter test` shall pass with `bloc_test` cases for detail load, load failure, an empty remark and an added remark.
+- **E03-REQ-03, Mock data:** The collection shall hold an order detail example for CF0003034 with a summary timeline and three remarks.
+- **E03-REQ-03, Open sheet:** WHEN the merchant taps an order row, the router shall open `/orders/:orderId` as a full-height modal detail sheet.
+- **E03-REQ-03, Row menu:** The order row's kebab menu shall offer View details and Add remark.
+- **E03-REQ-04, Menu add:** WHEN the merchant taps Add remark in the kebab menu, the app shall open the detail sheet on the add-remark form.
+- **Accessibility, Labels:** The kebab menu button and the sheet's close button shall carry semantic labels.
+- **E03-REQ-03, Status chip:** The detail sheet shall show the order's status chip, using the `orderStatus/{orderId}` status where that document exists.
+- **E03-REQ-03, Summary:** The detail sheet shall show the order summary timeline, newest entry first.
+- **E03-REQ-03, Tabs:** The detail sheet shall show only the General Remark tab below the summary.
+- **E03-REQ-03, Scroll to tabs:** WHEN the merchant taps the double chevron, the detail sheet shall scroll to the tabs.
+- **E03-REQ-03, Remarks:** The General Remark tab shall list the order's remarks newest first, each with its author and time.
+- **E03-REQ-03, No remarks:** IF an order has no remarks, THEN the tab shall show "No remarks yet." with the add button visible.
+- **E03-REQ-03, Dismiss:** WHEN the merchant taps the close X or swipes down, the app shall close the detail sheet.
+- **E03-REQ-03, Back:** WHEN the merchant presses Android back with the sheet open, the app shall close the sheet before popping the stack.
+- **E03-REQ-04, Add form:** WHEN the merchant taps the add button, the detail sheet shall replace its content with a multiline field and an "Add remark" button.
+- **E03-REQ-04, No nested modal:** The add-remark form shall open inside the detail sheet, never as a second modal.
+- **E03-REQ-04, Empty blocked:** IF the remark is empty on submit, THEN the form shall show "Write a remark first."
+- **E03-REQ-04, Length:** The remark field shall accept 1 to 500 characters.
+- **E03-REQ-04, Added:** WHEN the merchant submits a valid remark, the timeline shall show it at the top with the merchant's name and the current time.
+- **E03-REQ-04, Clear:** WHEN a remark is added, the form shall clear its field.
+- **INV-4, Load error:** IF the order detail load fails, THEN the sheet shall show "Can't load order." with a Retry button.
+- **INV-3, Route scope:** The order detail Cubit shall be provided in the `/orders/:orderId` route builder and closed when the sheet closes.
+- **OKR-1, Tests:** `flutter test` shall pass with `bloc_test` cases for detail load, load failure, an empty remark and an added remark.
 
 ## Invariants & Boundaries
 
@@ -66,13 +66,13 @@ Verify: Tapping order CF0003034 opens the sheet; General Remark shows three rema
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/tickets/epic-orders/epic-orders.md, section Requirements
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, sections Components (detail sheet, timeline, tag chip)
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#information-architecture
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#interaction-primitives
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-4)
+- parent: _bmad-output/initiative-order-shipping-insights/tickets/epic-orders/epic-orders.md, section Requirements
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md, sections Components (detail sheet, timeline, tag chip)
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#information-architecture
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#component-patterns
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#interaction-primitives
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-4)
 
 ## Notes
 

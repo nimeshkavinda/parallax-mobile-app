@@ -35,9 +35,9 @@ A merchant learns of a status change on their phone within the demo, and a revie
 
 ## Invariants
 
-- **INV-3 — Layering:** Business logic shall live outside UI widgets, in a BLoC, MVC or MVVM layer.
-- **INV-4 — Failures:** IF an operation fails, THEN the app shall show a user-facing error message instead of crashing.
-- **INV-5 — Secrets:** The repository shall contain no API keys, Firebase service credentials or private keys.
+- **INV-3, Layering:** Business logic shall live outside UI widgets, in a BLoC, MVC or MVVM layer.
+- **INV-4, Failures:** IF an operation fails, THEN the app shall show a user-facing error message instead of crashing.
+- **INV-5, Secrets:** The repository shall contain no API keys, Firebase service credentials or private keys.
 
 ## Requirements
 
@@ -63,19 +63,20 @@ A merchant learns of a status change on their phone within the demo, and a revie
 - Tapping that push opens the order's detail sheet with the new status chip.
 - Functions tests pass for 401 on a missing or wrong key and 400 on an unknown status; `flutter test` passes (OKR-1 Good).
 - The README meets REQ-02 to REQ-04, and a secret scan of the repository finds nothing (INV-5).
+- Every public class, method and widget in this epic's code carries a `///` doc comment, and each feature's main file opens with a library doc comment (spine Consistency conventions, Comments; the brief asks to thoroughly comment the code).
 
 ## Boundaries
 
 - Non-goal: iOS push; push is demoed on Android.
 - Non-goal: merchant isolation in Firebase rules; the README lists it as a known limit (AD-5).
-- Touch point: the order detail sheet route — owner: epic-orders.
-- Touch point: topic subscribe and unsubscribe at login and logout — owner here, called from epic-sign-in's `SessionCubit`.
+- Touch point: the order detail sheet route; owner: epic-orders.
+- Touch point: topic subscribe and unsubscribe at login and logout; owner here, called from epic-sign-in's `SessionCubit`.
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Capabilities, Requirements and Done when
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-6, AD-7, AD-8, AD-11)
+- parent: _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Capabilities, Requirements and Done when
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-6, AD-7, AD-8, AD-11)
 
 ## Notes
 

@@ -34,11 +34,11 @@ A merchant goes from launch to a signed-in dashboard, or sees why sign-in failed
 
 ## Invariants
 
-- **INV-1 — Flutter:** The app shall be built with Flutter.
-- **INV-2 — Figma:** Each screen shall follow the Figma design's layout, colors and components.
-- **INV-3 — Layering:** Business logic shall live outside UI widgets, in a BLoC, MVC or MVVM layer.
-- **INV-4 — Failures:** IF an operation fails, THEN the app shall show a user-facing error message instead of crashing.
-- **INV-5 — Secrets:** The repository shall contain no API keys, Firebase service credentials or private keys.
+- **INV-1, Flutter:** The app shall be built with Flutter.
+- **INV-2, Figma:** Each screen shall follow the Figma design's layout, colors and components.
+- **INV-3, Layering:** Business logic shall live outside UI widgets, in a BLoC, MVC or MVVM layer.
+- **INV-4, Failures:** IF an operation fails, THEN the app shall show a user-facing error message instead of crashing.
+- **INV-5, Secrets:** The repository shall contain no API keys, Firebase service credentials or private keys.
 
 ## Requirements
 
@@ -62,19 +62,20 @@ A merchant goes from launch to a signed-in dashboard, or sees why sign-in failed
 - The demo credentials open the dashboard, and the mock's failing-login example shows "Wrong email or password." (E01-REQ-03, E01-REQ-04).
 - `flutter test` passes with `bloc_test` coverage of `SessionCubit` and plain tests of `failureMessage` (OKR-1 Good).
 - `git status` after `flutterfire configure` shows no Firebase client config, and a secret scan finds nothing (INV-5).
+- Every public class, method and widget in this epic's code carries a `///` doc comment, and each feature's main file opens with a library doc comment (spine Consistency conventions, Comments; the brief asks to thoroughly comment the code).
 
 ## Boundaries
 
 - Non-goal: a real authentication service; login checks credentials against the mock.
 - Non-goal: the forgot password dialog (stretch); the link stays hidden.
-- Touch point: notifications list and cached dashboard keys in `shared_preferences` — logout clears them; owner: epic-status-push and epic-dashboard.
+- Touch point: notifications list and cached dashboard keys in `shared_preferences`; logout clears them; owner: epic-status-push and epic-dashboard.
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Capabilities and Requirements
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-2, AD-3, AD-5, AD-10, AD-12)
+- parent: _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Capabilities and Requirements
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#key-flows
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-1, AD-2, AD-3, AD-5, AD-10, AD-12)
 
 ## Notes
 

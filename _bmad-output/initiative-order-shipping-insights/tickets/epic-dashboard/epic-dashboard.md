@@ -34,9 +34,9 @@ A merchant sees today's order, finance and status picture on one screen, matchin
 
 ## Invariants
 
-- **INV-2 — Figma:** Each screen shall follow the Figma design's layout, colors and components.
-- **INV-3 — Layering:** Business logic shall live outside UI widgets, in a BLoC, MVC or MVVM layer.
-- **INV-4 — Failures:** IF an operation fails, THEN the app shall show a user-facing error message instead of crashing.
+- **INV-2, Figma:** Each screen shall follow the Figma design's layout, colors and components.
+- **INV-3, Layering:** Business logic shall live outside UI widgets, in a BLoC, MVC or MVVM layer.
+- **INV-4, Failures:** IF an operation fails, THEN the app shall show a user-facing error message instead of crashing.
 
 ## Requirements
 
@@ -57,18 +57,19 @@ A merchant sees today's order, finance and status picture on one screen, matchin
 - Status Statistics opens on Pickup Rider Assigned with 76 orders, LKR 50,371.50 and a 67% ring (E02-REQ-03).
 - `flutter test` passes with `bloc_test` coverage of the dashboard Cubit and a test that the status map holds the nine names (OKR-1 Good, AD-11).
 - A failed load shows "Can't load dashboard." with Retry, never a blank screen (INV-4).
+- Every public class, method and widget in this epic's code carries a `///` doc comment, and each feature's main file opens with a library doc comment (spine Consistency conventions, Comments; the brief asks to thoroughly comment the code).
 
 ## Boundaries
 
 - Non-goal: dashboard numbers that follow live Firestore statuses; they stay as the mock gives them (AD-4).
-- Touch point: the status vocabulary map — created here, reused by epic-orders and epic-status-push.
+- Touch point: the status vocabulary map; created here, reused by epic-orders and epic-status-push.
 
 ## References
 
-- parent — _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Capabilities and Requirements
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md#components
-- design — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#status-vocabulary
-- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-3, AD-4, AD-11, AD-12)
+- parent: _bmad-output/initiative-order-shipping-insights/initiative-order-shipping-insights.md, sections Capabilities and Requirements
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md#components
+- design: _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md#status-vocabulary
+- architecture: _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md (AD-3, AD-4, AD-11, AD-12)
 
 ## Notes
 
