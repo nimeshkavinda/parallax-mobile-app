@@ -11,9 +11,11 @@ import 'package:parallax_mobile_app/features/auth/cubit/session_cubit.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_state.dart';
 import 'package:parallax_mobile_app/features/auth/data/auth_repository.dart';
 import 'package:parallax_mobile_app/features/auth/view/login_screen.dart';
+import 'package:parallax_mobile_app/features/dashboard/cubit/status_statistics_cubit.dart';
 import 'package:parallax_mobile_app/features/dashboard/data/dashboard_repository.dart';
+import 'package:parallax_mobile_app/features/dashboard/data/status_statistics_repository.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dart';
-import 'package:parallax_mobile_app/features/dashboard/view/status_statistics_placeholder.dart';
+import 'package:parallax_mobile_app/features/dashboard/view/status_statistics_screen.dart';
 
 import '../helpers/mocks.dart';
 
@@ -37,6 +39,9 @@ Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
         RepositoryProvider<AuthRepository>.value(value: auth),
         RepositoryProvider<DashboardRepository>.value(
           value: MockDashboardRepository(),
+        ),
+        RepositoryProvider<StatusStatisticsRepository>.value(
+          value: MockStatusStatisticsRepository(),
         ),
       ],
       child: BlocProvider.value(
@@ -125,7 +130,7 @@ void main() {
       );
     });
 
-    testWidgets('show details opens Status Statistics over the dashboard', (
+    testWidgets('show details opens Status Statistics and back closes it', (
       tester,
     ) async {
       final (router, session) = await _pumpRouter(tester);
@@ -138,22 +143,35 @@ void main() {
       await tester.tap(find.byKey(const Key('dashboard-show-details')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(StatusStatisticsPlaceholder), findsOneWidget);
+      expect(find.byType(StatusStatisticsScreen), findsOneWidget);
       expect(
         router.routerDelegate.currentConfiguration.uri.path,
         AppRoutes.dashboardStatus,
       );
+      // The title sits in the back header, not the app bar.
       expect(
         find.descendant(
           of: find.byType(AppBar),
           matching: find.text('Status Statistics'),
         ),
-        findsOneWidget,
+        findsNothing,
+      );
+      expect(find.text(StatusStatisticsScreen.title), findsOneWidget);
+      expect(find.text('Pickup Rider Assigned'), findsOneWidget);
+      final cubit = BlocProvider.of<StatusStatisticsCubit>(
+        tester.element(find.byType(StatusStatisticsScreen)),
       );
 
-      router.pop();
+      await tester.tap(find.byKey(const Key('back-header-back')));
       await tester.pumpAndSettle();
+
       expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(find.byType(StatusStatisticsScreen), findsNothing);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.dashboard,
+      );
+      expect(cubit.isClosed, isTrue);
     });
 
     testWidgets('clearing the session opens login', (tester) async {

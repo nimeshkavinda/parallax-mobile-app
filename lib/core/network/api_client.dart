@@ -89,9 +89,13 @@ class ApiClient {
     );
   }
 
-  /// Sends a GET to [path]. The decoded JSON body is the response's `data`.
+  /// Sends a GET to [path] with optional [queryParameters]. The decoded
+  /// JSON body is the response's `data`.
   ///
   /// Throws [DioException] on a network error, a non-2xx status or a body
   /// that is not valid JSON.
-  Future<Response<Object?>> get(String path) => _dio.get<Object?>(path);
+  Future<Response<Object?>> get(
+    String path, {
+    Map<String, Object?>? queryParameters,
+  }) => _dio.get<Object?>(path, queryParameters: queryParameters);
 }

@@ -21,10 +21,11 @@ class SignedInShell extends StatelessWidget {
   /// Semantic label and tooltip of the hamburger button.
   static const String openMenuLabel = 'Open menu';
 
-  /// Returns the app bar title for [location].
+  /// Returns the app bar title for [location]. Status Statistics has none,
+  /// because its title sits in the back header under the app bar.
   static String titleFor(String location) {
     if (location.startsWith(AppRoutes.orders)) return 'My Orders';
-    if (location == AppRoutes.dashboardStatus) return 'Status Statistics';
+    if (location == AppRoutes.dashboardStatus) return '';
     return 'Dashboard';
   }
 

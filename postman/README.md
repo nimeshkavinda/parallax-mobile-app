@@ -9,6 +9,8 @@
 | `POST /auth/login` | Log in: success | 200 with a token and the merchant profile |
 | `POST /auth/login` | Log in: wrong password | 401 with `{"error": {"code": "invalid_credentials", ...}}` |
 | `GET /dashboard` | Dashboard: success | 200 with `orders` (count, delivery charge) and `finance` (invoice value, pending, paid, approved). Money is in LKR |
+| `GET /dashboard/status` | Status statistics: page 1 | 200 with the first six `statuses` (name, orders, delivery charge in LKR, ratio as a whole percent) and `hasMore: true` |
+| `GET /dashboard/status?page=2` | Status statistics: page 2 | 200 with the last three `statuses` and `hasMore: false`. The app asks for it when the merchant taps "see more" |
 
 Demo credentials: `demo@example.com` / `demo1234`. The same email with the password `wrong-password` returns the 401.
 
@@ -23,6 +25,10 @@ Demo credentials: `demo@example.com` / `demo1234`. The same email with the passw
 ## Update the live mock after changing the collection
 
 A mock server stays tied to the collection it was created from. Importing the file again creates a new collection, and the old mock stops answering. To change an existing mock, edit the collection in place: either by hand in Postman, or by sending the file to the Postman API (`PUT /collections/{uid}`) with your own Postman API key. A first-time setup needs neither: follow the steps above.
+
+## How the mock picks the status page
+
+The two status examples share the path and differ only in the `page` query parameter. Postman's matching compares query parameters, so a request with no query gets page 1 and `?page=2` gets page 2. The app sends no query for the first page.
 
 ## How the mock picks the failing example
 

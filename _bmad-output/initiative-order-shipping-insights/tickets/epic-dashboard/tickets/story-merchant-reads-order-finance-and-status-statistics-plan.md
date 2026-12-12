@@ -3,7 +3,7 @@ title: 'Merchant reads order, finance and status statistics'
 type: feature
 ticket: 1
 created: '2026-12-12'
-status: built
+status: done
 baseline_revision: '3eff9d2664fc61bf6cd60ce0c43d7e21a68cd502'
 route: full
 route_source: auto
@@ -107,7 +107,7 @@ Quick review, 2026-12-13 (lens: quick, 8 findings):
 | # | Finding | Verdict | Route |
 |---|---|---|---|
 | 1 | "Offline" caption is view text and also shows for server or bad-body failures with a cache | low: EXPERIENCE treats any load failure with a cache as Offline; the caption is a state label, not failure copy | rejected |
-| 2 | A dashboard response landing after logout can rewrite the cleared cache | low: needs logout during an in-flight request, then a failed load on the next login; single-merchant demo; fix needs a session check in the repository | rejected |
+| 2 | A dashboard response landing after logout can rewrite the cleared cache | low: needs logout during an in-flight request, then a failed load on the next login; single-merchant demo; fix needs a session check in the repository | rejected, then fixed in PR #13 after an automated security review: the repository skips the cache write when the session changed mid-request |
 | 3 | Status card is taller than 66px and the skeleton draws 66px | low: the 48dp tap target floor makes it taller; a small jump on first load | rejected |
 | 4 | No on-screen back from the Status Statistics placeholder | low: system back works; story 2.2 replaces the screen and owns its back header | rejected, note added to 2.2 |
 | 5 | Mock guide pointed at a gitignored script and wrongly credited `_postman_id` | medium | patched: guide now explains editing in place |
