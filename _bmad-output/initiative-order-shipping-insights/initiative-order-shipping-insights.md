@@ -4,7 +4,11 @@ title: "Merchants see their customers' order shipping progress in a Flutter app"
 okrs: [OKR-1]
 sources:
   - _bmad-output/notes/2026-12-11-parallax-selection-test-brief.md
-companions: []
+companions:
+  - _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/ux-system-order-shipping-insights.md
+  - _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/DESIGN.md
+  - _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md
+  - _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md
 risk: high
 ---
 
@@ -83,6 +87,9 @@ A merchant signs in, sees order, finance and status statistics, works with order
 
 - brief — _bmad-output/notes/2026-12-11-parallax-selection-test-brief.md, sections Key points and Asks and obligations
 - raw — _bmad-output/raw/2026-12-11-parallax-selection-test-brief.txt
+- ux — _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/ux-system-order-shipping-insights.md, with DESIGN.md and EXPERIENCE.md beside it
+- architecture — _bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md, AD-1 to AD-12 and Cut order
+- tickets — _bmad-output/initiative-order-shipping-insights/tickets/tickets.toml, five epics in build order
 - design — Figma "Assignment-for-App-Candidate", linked in the brief; frames Login 12, Dashboard 4, Dashboard 6, Merchant Orders 3 and 8, View Order Details 5–7
 
 ## Notes
@@ -96,3 +103,5 @@ A merchant signs in, sees order, finance and status statistics, works with order
 - Decision: 2026-12-12, user chose. The Excel file is built on the device, saved to Downloads, then uploaded to Cloud Storage with a Firestore metadata document. See [architecture spine](arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md) AD-9.
 - Decision: 2026-12-12, user chose. Postman calls the `updateOrderStatus` Cloud Function (Blaze plan), which writes Firestore; a Firestore trigger sends the FCM push to the merchant's topic. The Postman mock serves all reads, with Firestore overlaying live status and added remarks. See [architecture spine](arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md) AD-3 to AD-7.
 - Decision: 2026-12-11, user chose. The merchant logo is a brand slot (one configurable logo and name, filled with a neutral demo wordmark), and the "Powered by curfox.lk" footer stays as text. Dashboard widgets use Material 3 plus `fl_chart` for the status ratio ring; Winston may revisit the library. See [System UX](ux-system-order-shipping-insights/ux-system-order-shipping-insights.md).
+- Decision: 2026-12-12, user chose. Five epics sliced into 15 stories: E01 three (foundation first: shell, theme, router, crash net, then ApiClient and Result, then Firebase and session), E02 two, E03 five, E04 one, E05 four. The README and pre-ship gate story is the last E05 story. No per-epic UX or architecture runs. Every story detailed now.
+- Decision: 2026-12-12, Sofia's slicing call. Cut-order stories: 3.3 Storage upload (cut 1), 3.5 Firestore remarks (cut 4), 5.3 notifications list (cut 3); cut 2, live tile counts, is one marked criterion in 3.1.

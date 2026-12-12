@@ -1,0 +1,45 @@
+# The initiative's five epics in build order. Story order lives in each epic's tickets/tickets.toml.
+
+[[epic]]
+id = 1
+slug = "epic-sign-in"
+title = "Merchants sign in"
+description = "A merchant opens the app on a branded splash, signs in against the mock backend, and keeps or ends the session cleanly."
+covers = ["E01", "E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "REQ-01"]
+okrs = ["OKR-1"]
+
+[[epic]]
+id = 2
+slug = "epic-dashboard"
+title = "Merchants read their shipping statistics"
+description = "A signed-in merchant reads order, finance and per-status statistics on the dashboard."
+covers = ["E02", "E02-REQ-01", "E02-REQ-02", "E02-REQ-03"]
+okrs = ["OKR-1"]
+after = [{ epic = 1, needs = "the app shell, ApiClient, Result core and local store" }]
+
+[[epic]]
+id = 3
+slug = "epic-orders"
+title = "Merchants work with orders by status"
+description = "A merchant lists orders by status with live statuses, exports a list to Excel, and reads and adds remarks."
+covers = ["E03", "E03-REQ-01", "E03-REQ-02", "E03-REQ-03", "E03-REQ-04"]
+okrs = ["OKR-1"]
+after = [{ epic = 1, needs = "Firebase setup and anonymous sign-in" }, { epic = 2, needs = "the one status vocabulary map" }]
+
+[[epic]]
+id = 4
+slug = "epic-tracking"
+title = "Merchants track an order's route"
+description = "A merchant opens an order's transport route on a map from the order list."
+covers = ["E04", "E04-REQ-01"]
+okrs = ["OKR-1"]
+after = [{ epic = 3, needs = "the order list and its row menu" }]
+
+[[epic]]
+id = 5
+slug = "epic-status-push"
+title = "Merchants hear about status changes"
+description = "A status change sent from Postman reaches the merchant's phone as a push that opens the order, and the README lets a reviewer run it all."
+covers = ["E05", "E05-REQ-01", "E05-REQ-02", "REQ-02", "REQ-03", "REQ-04", "REQ-05"]
+okrs = ["OKR-1"]
+after = [{ epic = 1, needs = "Firebase setup" }, { epic = 2, needs = "the one status vocabulary map" }, { epic = 3, needs = "the status overlay and the order detail sheet" }, { epic = 4, needs = "the tracking map, before the README lists coverage" }]
