@@ -1,12 +1,23 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:parallax_mobile_app/app/theme/app_theme.dart';
 import 'package:parallax_mobile_app/core/config/app_config.dart';
+import 'package:parallax_mobile_app/core/errors/app_failure.dart';
+import 'package:parallax_mobile_app/core/result/result.dart';
+import 'package:parallax_mobile_app/core/widgets/gradient_button.dart';
 import 'package:parallax_mobile_app/core/widgets/powered_by_footer.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/login_cubit.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/login_state.dart';
+import 'package:parallax_mobile_app/features/auth/cubit/session_cubit.dart';
+import 'package:parallax_mobile_app/features/auth/cubit/session_state.dart';
+import 'package:parallax_mobile_app/features/auth/data/auth_session.dart';
 import 'package:parallax_mobile_app/features/auth/view/login_screen.dart';
+
+import '../../../helpers/mocks.dart';
 
 const _config = AppConfig(
   mockBaseUrl: 'https://mock.test',
@@ -17,29 +28,60 @@ final _email = find.byKey(const Key('login-email'));
 final _password = find.byKey(const Key('login-password'));
 final _submit = find.byKey(const Key('login-submit'));
 
+late MockAuthRepository _auth;
+late SessionCubit _session;
+
+/// Makes the fake repository answer every login with [result].
+void _answerLogin(FutureOr<Result<AuthSession>> Function() result) {
+  when(
+    () => _auth.login(
+      email: any(named: 'email'),
+      password: any(named: 'password'),
+    ),
+  ).thenAnswer((_) async => result());
+}
+
 /// Pumps the login screen with the real theme and returns its Cubit.
 Future<LoginCubit> _pumpLogin(
   WidgetTester tester, {
   double textScale = 1,
 }) async {
-  final cubit = LoginCubit();
+  _auth = MockAuthRepository();
+  _session = SessionCubit(authRepository: _auth);
+  final cubit = LoginCubit(authRepository: _auth);
   addTearDown(cubit.close);
+  addTearDown(_session.close);
   await tester.pumpWidget(
     RepositoryProvider<AppConfig>.value(
       value: _config,
-      child: MaterialApp(
-        theme: buildAppTheme(),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+      child: BlocProvider<SessionCubit>.value(
+        value: _session,
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+          home: BlocProvider.value(value: cubit, child: const LoginScreen()),
         ),
-        home: BlocProvider.value(value: cubit, child: const LoginScreen()),
       ),
     ),
   );
   return cubit;
 }
+
+Future<void> _fillAndSubmit(
+  WidgetTester tester, {
+  String password = 'demo1234',
+}) async {
+  await tester.enterText(_email, 'nadeesha@iphonestore.lk');
+  await tester.enterText(_password, password);
+  await _tapSubmit(tester);
+}
+
+bool _submitEnabled(WidgetTester tester) =>
+    tester.widget<GradientButton>(_submit).onPressed != null;
 
 TextField _field(WidgetTester tester, Finder finder) =>
     tester.widget<TextField>(finder);
@@ -135,6 +177,7 @@ void main() {
 
   testWidgets('Next moves focus to password, done submits', (tester) async {
     final cubit = await _pumpLogin(tester);
+    _answerLogin(() => const Ok(demoSession));
 
     await tester.enterText(_email, 'nadeesha@iphonestore.lk');
     await tester.testTextInput.receiveAction(TextInputAction.next);
@@ -153,7 +196,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
 
-    expect(cubit.state.submission, const LoginSubmitted());
+    expect(cubit.state.submission, const LoginSucceeded(demoSession));
   });
 
   testWidgets('done with empty fields runs the same submit as Log In', (
@@ -200,14 +243,74 @@ void main() {
     expect(cubit.state.rememberMe, isFalse);
   });
 
-  testWidgets('valid submit becomes submitted', (tester) async {
-    final cubit = await _pumpLogin(tester);
+  testWidgets('while submitting, Log In shows a spinner and ignores taps', (
+    tester,
+  ) async {
+    final pending = Completer<Result<AuthSession>>();
+    await _pumpLogin(tester);
+    _answerLogin(() => pending.future);
 
-    await tester.enterText(_email, 'nadeesha@iphonestore.lk');
-    await tester.enterText(_password, 'secret');
-    await _tapSubmit(tester);
+    await _fillAndSubmit(tester);
 
-    expect(cubit.state.submission, const LoginSubmitted());
+    expect(find.bySemanticsLabel(LoginScreen.submittingLabel), findsOneWidget);
+    expect(find.text('Log In'), findsNothing);
+    expect(_submitEnabled(tester), isFalse);
+
+    await tester.tap(_submit, warnIfMissed: false);
+    await tester.pump();
+    verify(
+      () => _auth.login(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).called(1);
+
+    pending.complete(const Err(UnauthorizedFailure()));
+    await tester.pump();
+  });
+
+  testWidgets('success hands the session to SessionCubit', (tester) async {
+    await _pumpLogin(tester);
+    _answerLogin(() => const Ok(demoSession));
+
+    await _fillAndSubmit(tester);
+    await tester.pump();
+
+    expect(_session.state, const SessionSignedIn(demoMerchant));
+  });
+
+  final failures = <String, (AppFailure, String)>{
+    '401': (const UnauthorizedFailure(), 'Wrong email or password.'),
+    'offline': (
+      const NetworkFailure(),
+      "Can't reach the server. Check your connection and try again.",
+    ),
+    '5xx': (
+      const ServerFailure(),
+      'Something went wrong on our side. Try again in a moment.',
+    ),
+    'bad body': (const UnknownFailure(), 'Something went wrong. Try again.'),
+  };
+  failures.forEach((name, entry) {
+    final (failure, copy) = entry;
+    testWidgets('$name shows its copy, keeps the email, re-enables Log In', (
+      tester,
+    ) async {
+      await _pumpLogin(tester);
+      _answerLogin(() => Err(failure));
+
+      await _fillAndSubmit(tester, password: 'wrong-password');
+      await tester.pump();
+
+      expect(find.text(copy), findsOneWidget);
+      expect(
+        _field(tester, _email).controller!.text,
+        'nadeesha@iphonestore.lk',
+      );
+      expect(find.text('Log In'), findsOneWidget);
+      expect(_submitEnabled(tester), isTrue);
+      expect(_session.state, const SessionSignedOut());
+    });
   });
 
   testWidgets('every tappable control is at least 48x48 and labelled', (

@@ -17,6 +17,15 @@ void main() {
       );
     });
 
+    test('rejects a mock URL without a scheme or host', () {
+      for (final url in ['mock.test', 'https://', '://']) {
+        expect(
+          parseConfig(baseUrl: url, brandName: 'Demo Courier'),
+          const ConfigMissing(['MOCK_BASE_URL']),
+        );
+      }
+    });
+
     test('lists every empty or blank key', () {
       expect(
         parseConfig(baseUrl: '', brandName: '  '),

@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/errors/app_failure.dart';
+import '../data/auth_session.dart';
 import 'login_validators.dart';
 
 /// Where the login submission is. Sealed, so a `switch` over it must handle
@@ -12,16 +14,43 @@ sealed class LoginSubmission extends Equatable {
   List<Object?> get props => [];
 }
 
-/// No valid submit has happened yet.
+/// No login request is running, and the form has not been sent since its
+/// last edit.
 final class LoginIdle extends LoginSubmission {
   /// Creates the idle case.
   const LoginIdle();
 }
 
-/// The form passed validation on submit. No network call is made yet.
-final class LoginSubmitted extends LoginSubmission {
-  /// Creates the submitted case.
-  const LoginSubmitted();
+/// The form passed validation and the login request is running. Further
+/// submits are ignored until it finishes.
+final class LoginSubmitting extends LoginSubmission {
+  /// Creates the submitting case.
+  const LoginSubmitting();
+}
+
+/// The mock accepted the credentials and returned [session].
+final class LoginSucceeded extends LoginSubmission {
+  /// Creates the success case with the new [session].
+  const LoginSucceeded(this.session);
+
+  /// The token and merchant from the mock.
+  final AuthSession session;
+
+  @override
+  List<Object?> get props => [session];
+}
+
+/// The login request failed with [failure]. The view shows its copy under
+/// the fields.
+final class LoginFailed extends LoginSubmission {
+  /// Creates the failure case with [failure].
+  const LoginFailed(this.failure);
+
+  /// Why the login failed.
+  final AppFailure failure;
+
+  @override
+  List<Object?> get props => [failure];
 }
 
 /// Immutable state of the login form, held by `LoginCubit`.

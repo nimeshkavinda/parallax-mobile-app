@@ -5,4 +5,13 @@ abstract final class AppRoutes {
 
   /// Login form.
   static const String login = '/login';
+
+  /// Dashboard, the first signed-in screen.
+  static const String dashboard = '/dashboard';
+
+  /// My Orders.
+  static const String orders = '/orders';
+
+  /// Paths that need a signed-in merchant.
+  static const List<String> signedIn = [dashboard, orders];
 }

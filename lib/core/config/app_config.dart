@@ -41,11 +41,15 @@ class AppConfig extends Equatable {
 
 /// Validates raw config values. Pure, so it is unit tested without defines.
 ///
-/// Returns [ConfigLoaded] when every key has a non-blank value, else
-/// [ConfigMissing] listing the blank keys in a stable order.
+/// Returns [ConfigLoaded] for an HTTP(S) URL and a nonblank brand name, else
+/// [ConfigMissing] listing the invalid keys in a stable order.
 ConfigResult parseConfig({required String baseUrl, required String brandName}) {
+  final url = Uri.tryParse(baseUrl.trim());
   final missing = <String>[
-    if (baseUrl.trim().isEmpty) AppConfig.mockBaseUrlKey,
+    if (url == null ||
+        url.host.isEmpty ||
+        (url.scheme != 'https' && url.scheme != 'http'))
+      AppConfig.mockBaseUrlKey,
     if (brandName.trim().isEmpty) AppConfig.merchantBrandNameKey,
   ];
   if (missing.isNotEmpty) return ConfigMissing(missing);

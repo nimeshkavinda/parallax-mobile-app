@@ -1,0 +1,24 @@
+import 'app_failure.dart';
+
+/// Returns the user-facing copy for [failure].
+///
+/// This is the only place failure copy lives, so every screen words the
+/// same failure the same way. Pass [thing] (for example "orders") when a
+/// screen failed to load something; server, not found and unknown failures
+/// then read "Can't load {thing}.".
+String failureMessage(AppFailure failure, {String? thing}) {
+  return switch (failure) {
+    NetworkFailure() =>
+      "Can't reach the server. Check your connection and try again.",
+    UnauthorizedFailure() => 'Wrong email or password.',
+    StorageFailure() => "Couldn't save the file.",
+    PermissionFailure() => "The app doesn't have permission to do that.",
+    ServerFailure() when thing != null => "Can't load $thing.",
+    NotFoundFailure() when thing != null => "Can't load $thing.",
+    UnknownFailure() when thing != null => "Can't load $thing.",
+    ServerFailure() =>
+      'Something went wrong on our side. Try again in a moment.',
+    NotFoundFailure() => "We couldn't find that.",
+    UnknownFailure() => 'Something went wrong. Try again.',
+  };
+}

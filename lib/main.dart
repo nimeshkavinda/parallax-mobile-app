@@ -11,7 +11,7 @@ import 'core/errors/crash_handlers.dart';
 /// `flutter run --dart-define-from-file=config/dev.json`.
 ///
 /// Installs the crash handlers first, so even a config failure is covered,
-/// then starts the app or, if config keys are empty, the config error app.
+/// then starts the app or, if config is invalid, the config error app.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   installCrashHandlers(isRelease: kReleaseMode);

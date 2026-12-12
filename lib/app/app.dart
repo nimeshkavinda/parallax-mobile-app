@@ -3,50 +3,77 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/config/app_config.dart';
+import '../core/network/api_client.dart';
+import '../features/auth/cubit/session_cubit.dart';
+import '../features/auth/cubit/session_state.dart';
+import '../features/auth/data/auth_repository.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 
 /// Root widget: provides app-wide dependencies above the router.
 ///
-/// Stateful so the router is built once in `initState` and survives
-/// rebuilds; rebuilding it would reset navigation.
+/// Stateful so the API client, repositories, session and router are built
+/// once in `initState` and survive rebuilds; rebuilding the router would
+/// reset navigation.
 class ParallaxApp extends StatefulWidget {
   /// Creates the app with a validated [config].
-  const ParallaxApp({super.key, required this.config});
+  const ParallaxApp({super.key, required this.config, this.apiClient});
 
   /// Validated app config, exposed through `RepositoryProvider<AppConfig>`.
   final AppConfig config;
+
+  /// Replaces the API client, so tests run the whole app against a fake
+  /// transport. Null in the real app, which builds one from [config].
+  @visibleForTesting
+  final ApiClient? apiClient;
 
   @override
   State<ParallaxApp> createState() => _ParallaxAppState();
 }
 
 class _ParallaxAppState extends State<ParallaxApp> {
+  late final AuthRepository _authRepository;
+  late final SessionCubit _session;
   late final GoRouter _router;
   late final ThemeData _theme;
 
   @override
   void initState() {
     super.initState();
-    _router = buildRouter();
+    final apiClient =
+        widget.apiClient ?? ApiClient(baseUrl: widget.config.mockBaseUrl);
+    _authRepository = AuthRepository(apiClient: apiClient);
+    _session = SessionCubit(authRepository: _authRepository);
+    _router = buildRouter(session: _session);
     _theme = buildAppTheme();
   }
 
   @override
   void dispose() {
     _router.dispose();
+    _session.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider<AppConfig>.value(
-      value: widget.config,
-      child: MaterialApp.router(
-        title: widget.config.merchantBrandName,
-        debugShowCheckedModeBanner: false,
-        theme: _theme,
-        routerConfig: _router,
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<AppConfig>.value(value: widget.config),
+        RepositoryProvider<AuthRepository>.value(value: _authRepository),
+      ],
+      child: BlocProvider<SessionCubit>.value(
+        value: _session,
+        // A login or logout re-runs the router's redirect.
+        child: BlocListener<SessionCubit, SessionState>(
+          listener: (context, state) => _router.refresh(),
+          child: MaterialApp.router(
+            title: widget.config.merchantBrandName,
+            debugShowCheckedModeBanner: false,
+            theme: _theme,
+            routerConfig: _router,
+          ),
+        ),
       ),
     );
   }
