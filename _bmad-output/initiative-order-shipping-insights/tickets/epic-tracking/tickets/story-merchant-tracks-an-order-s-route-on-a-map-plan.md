@@ -50,4 +50,4 @@ The saved Orders example gives `CF0003034` a route from Nugegoda to Colombo 01. 
 
 ## Device verification
 
-The native map still needs an Android check with the updated mock and restricted key. Open Track order on `CF0003034` and confirm the route and marker fit above the card. Check the unavailable card on `CFC0060300`.
+On a Pixel 10 Pro emulator, the restricted Android key loaded Google Maps with the local Orders example. The blue route and marker fit above the CF0003034 card. Back returned to Confirmed. CFC0060300 showed the unavailable card.
