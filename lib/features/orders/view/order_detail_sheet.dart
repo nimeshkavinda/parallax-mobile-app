@@ -1,13 +1,14 @@
 /// The order detail sheet: one order's summary timeline, its history
 /// and remarks, and the form that adds a remark.
 ///
-/// The `/orders/:orderId` route shows it as a full-height modal over the
+/// The `/orders/:orderId` route shows it as an inset modal over the
 /// order list and provides its `OrderDetailCubit`. The add-remark form
 /// replaces the sheet's content instead of opening a second modal.
 library;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
@@ -50,12 +51,49 @@ class _OrderDetailSheetState extends State<OrderDetailSheet> {
   final _remark = TextEditingController();
   final _remarkFocus = FocusNode();
   final _tabsKey = GlobalKey();
+  double? _dragStart;
 
   @override
   void dispose() {
     _remark.dispose();
     _remarkFocus.dispose();
     super.dispose();
+  }
+
+  bool _settlePages(ScrollNotification event) {
+    if (event.depth != 0 || event.metrics.axis != Axis.vertical) return false;
+    if (event is ScrollStartNotification) {
+      _dragStart = event.metrics.pixels;
+    }
+    if (event is! ScrollEndNotification) return false;
+    final start = _dragStart;
+    _dragStart = null;
+    final target = _tabsKey.currentContext;
+    if (start == null || target == null) return false;
+    final tabs = target.findRenderObject();
+    if (tabs == null) return false;
+    final top = RenderAbstractViewport.of(tabs)
+        .getOffsetToReveal(tabs, 0)
+        .offset;
+    final position = Scrollable.of(target).position;
+    // Let oversized summaries and long histories scroll within their page.
+    final summaryEnd = (top - position.viewportDimension).clamp(0.0, top);
+    final end = position.pixels;
+    if (end <= summaryEnd || end == top || (start >= top && end >= top)) {
+      return false;
+    }
+    final destination = end > start ? top : summaryEnd;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !tabs.attached || position.isScrollingNotifier.value) {
+        return;
+      }
+      position.animateTo(
+        destination,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOut,
+      );
+    });
+    return false;
   }
 
   void _showTabs() {
@@ -155,11 +193,14 @@ class _OrderDetailSheetState extends State<OrderDetailSheet> {
                       ),
                     ),
                   OrderDetailLoaded(:final detail) => _SheetFrame(
-                    child: _DetailBody(
-                      detail: detail,
-                      tabsKey: _tabsKey,
-                      onShowTabs: _showTabs,
-                      onAdd: cubit.startComposing,
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: _settlePages,
+                      child: _DetailBody(
+                        detail: detail,
+                        tabsKey: _tabsKey,
+                        onShowTabs: _showTabs,
+                        onAdd: cubit.startComposing,
+                      ),
                     ),
                   ),
                 },
@@ -259,25 +300,21 @@ class _DetailBody extends StatelessWidget {
                 constraints: viewport,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s3),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       'View Order Details',
                       style: theme.textTheme.titleSmall,
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.s4),
-                      child: Column(
-                        children: [
-                          for (final (index, block) in blocks.indexed)
-                            _TimelineEntry(
-                              first: index == 0,
-                              last: index == blocks.length - 1,
-                              child: block,
-                            ),
-                        ],
+                    const SizedBox(height: AppSpacing.s5),
+                    for (final (index, block) in blocks.indexed)
+                      _TimelineEntry(
+                        first: index == 0,
+                        last: index == blocks.length - 1,
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.s4),
+                          child: block,
+                        ),
                       ),
-                    ),
                     IconButton(
                       key: const Key('order-detail-show-remarks'),
                       tooltip: OrderDetailSheet.showRemarksLabel,
@@ -290,7 +327,11 @@ class _DetailBody extends StatelessWidget {
               ConstrainedBox(
                 key: tabsKey,
                 constraints: viewport,
-                child: _History(detail: detail, onAdd: onAdd),
+                child: _History(
+                  detail: detail,
+                  onAdd: onAdd,
+                  onShowTabs: onShowTabs,
+                ),
               ),
             ],
           ),
@@ -301,7 +342,12 @@ class _DetailBody extends StatelessWidget {
 }
 
 class _History extends StatefulWidget {
-  const _History({required this.detail, required this.onAdd});
+  const _History({
+    required this.detail,
+    required this.onAdd,
+    required this.onShowTabs,
+  });
+  final VoidCallback onShowTabs;
   final OrderDetail detail;
   final VoidCallback onAdd;
 
@@ -324,7 +370,10 @@ class _HistoryState extends State<_History> {
           initialIndex: 2,
           length: 3,
           child: TabBar(
-            onTap: (index) => setState(() => _selected = index),
+            onTap: (index) {
+              setState(() => _selected = index);
+              widget.onShowTabs();
+            },
             indicatorColor: colors.accent,
             indicatorWeight: 3,
             labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s1),
