@@ -16,6 +16,7 @@ import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dar
 import 'package:parallax_mobile_app/features/dashboard/view/dashboard_skeleton.dart';
 
 import '../../../helpers/mocks.dart';
+import '../../../helpers/skeleton.dart';
 
 const _fresh = Ok<DashboardSnapshot>(
   DashboardSnapshot(demoStats, fromCache: false),
@@ -61,6 +62,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(DashboardSkeleton), findsOneWidget);
+    expectVisibleSkeleton(tester);
     expect(find.text('3.1k'), findsNothing);
 
     pending.complete(_fresh);
