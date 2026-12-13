@@ -2,7 +2,7 @@
 
 This Flutter app lets a merchant check delivery progress, look up an order and download orders by status. It uses fictional data. Use only the demo credentials below.
 
-The [Android APK](https://github.com/nimeshkavinda/parallax-mobile-app/releases/latest/download/parallax.apk) will be available after the owner publishes the GitHub Release and makes the repository public.
+Download the signed [Android APK](https://github.com/nimeshkavinda/parallax-mobile-app/releases/latest/download/parallax.apk) from the [latest release](https://github.com/nimeshkavinda/parallax-mobile-app/releases/latest). It connects to the hosted mock and Firebase, so it runs without any setup. If a debug build of this app is already installed, uninstall it first: Android refuses to replace an app signed with a different certificate.
 
 ## Run on Android
 
@@ -26,7 +26,7 @@ Use a dedicated Firebase project. Functions and Maps require billing. Select the
 1. Use Node.js 22 and the FlutterFire CLI. Make sure the Firebase CLI is on the path for FlutterFire. Run `npx -y firebase-tools@latest login`. Replace `YOUR_PROJECT_ID` below with your project ID.
 2. Enable Anonymous sign-in in Firebase Authentication and the Firebase Cloud Messaging API. Create the default Firestore database in Standard edition in Mumbai (`asia-south1`).
 3. Run `flutterfire configure --project YOUR_PROJECT_ID --platforms=android`. Decline reuse of existing project settings if prompted. Register `com.nimeshkavinda.parallax_mobile_app`. Check that `android/app/google-services.json` points to your project. The app uses native configuration. [The example Dart file](lib/firebase_options.example.dart) shows the generated options.
-4. Run `(cd android && ./gradlew signingReport)` after the first debug build. Register the debug SHA-1 with your Firebase Android app. Repeat for the upload certificate before releasing.
+4. Run `(cd android && ./gradlew signingReport)` after the first debug build. Register the debug SHA-1 with your Firebase Android app.
 5. Enable Maps SDK for Android. Restrict the Android key to the package above and the SHA-1 for each allowed signing certificate. Restrict a dedicated Maps key to Maps SDK for Android. If Firebase and Maps share a key, retain the Firebase APIs when you add Maps or sign-in can fail. Add `MAPS_API_KEY=your-key` to `android/local.properties` without replacing the SDK paths.
 6. Review [the demo rules](firestore.rules). The deploy command below replaces your project's Firestore rules. Run the [local checks](#local-checks) before deploying. Keep `STATUS_API_KEY` in Secret Manager and a private Postman environment. Never include it in the app.
 
@@ -93,32 +93,8 @@ npx -y firebase-tools@latest emulators:exec --project demo-orders-rules --only a
 gitleaks git --log-opts="--branches --tags --remotes" --redact .
 ```
 
-## Sign and release an APK
+## Release builds
 
-Use a fresh emulator for the signed APK. Android blocks an update over a debug build signed with another certificate. Removing that debug app first also works, but clears its local data.
-
-Keep the upload keystore outside the checkout. Use alias `upload`. For a local release, set `UPLOAD_KEYSTORE_PATH` to its absolute path and supply `UPLOAD_STORE_PASSWORD` and `UPLOAD_KEY_PASSWORD` through the environment. Run `flutter build apk --release --dart-define-from-file=config/dev.json`. Missing signing inputs fail the build. The APK contains Android client keys, so verify the package and certificate restrictions before distribution.
-
-Configure these GitHub Actions secrets privately. Base64 only encodes the files. Never commit the files, encoded values or passwords.
-
-| Secret | Value |
-| --- | --- |
-| `GOOGLE_SERVICES_JSON_BASE64` | Base64 of `android/app/google-services.json` |
-| `DEV_JSON_BASE64` | Base64 of `config/dev.json` |
-| `MAPS_API_KEY` | Restricted Android key |
-| `UPLOAD_KEYSTORE_BASE64` | Base64 of the upload keystore |
-| `UPLOAD_STORE_PASSWORD` | Keystore password |
-| `UPLOAD_KEY_PASSWORD` | Upload key password |
-
-Restrict creation and modification of release tags to trusted maintainers. The [release workflow](.github/workflows/release.yml) accepts version tags such as `v1.0.0` on commits in `main`. It verifies the APK signature and compares the signer certificate with the upload certificate. A separate job publishes `parallax.apk` to GitHub Releases.
-
-### Manual checks before submission
-
-- [ ] Confirm the hosted mock matches the bundled collection, including both logins and the tracking route.
-- [ ] Send a live status change and check delivery, tap handling and refreshed counts on Android.
-- [ ] Have another reviewer follow this guide from a clean checkout with their own project.
-- [ ] Scan all Git history and review personal data, generated configuration and key restrictions before changing visibility.
-- [ ] With owner approval, protect `main`, make the repository public and open it signed out.
-- [ ] With release approval, tag the reviewed commit on `main`. Download the signed APK, check the certificate and repeat the demo.
+The APK on the Releases page is built and signed by the [release workflow](.github/workflows/release.yml) when a version tag such as `v1.0.0` is pushed on `main`. Debug builds need no signing setup.
 
 Illustrations and icons by [Icons8](https://icons8.com/).
