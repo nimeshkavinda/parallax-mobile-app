@@ -12,6 +12,7 @@
 | `GET /dashboard/status` | Status statistics: page 1 | 200 with the first six `statuses` (name, orders, delivery charge in LKR, ratio as a whole percent) and `hasMore: true` |
 | `GET /dashboard/status?page=2` | Status statistics: page 2 | 200 with the last three `statuses` and `hasMore: false`. The app asks for it when the merchant taps "see more" |
 | `GET /orders` | Orders: success | 200 with an `orders` array. Each order has a unique `id` and a `status`, including CF0003034 (Confirmed) and CFC0060300 (Cancelled). |
+| `GET /orders/{id}` | Order {id}: success | 200 with matching details for every ID in `GET /orders`. The seven orders CF0003035 through CF0003041 have fictional customer details and no remarks. |
 | `GET /orders/CF0003034` | Order CF0003034: success | 200 with the order detail: `status`, `cod` in LKR, `weight`, `createdAt`, the `summary` blocks (merchant and customer details) and three `remarks`, each with `author`, `text`, `tags`, `readBy` and `createdAt` |
 | `GET /orders/CFC0060300` | Order CFC0060300: success | 200 with the detail of the Cancelled order used in the status push demo. Its `remarks` list is empty |
 

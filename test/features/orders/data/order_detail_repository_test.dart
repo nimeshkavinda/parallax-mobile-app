@@ -11,24 +11,38 @@ import 'package:parallax_mobile_app/features/orders/data/remark.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 
-/// Returns the saved example body of `GET /orders/<id>` in the collection.
-String _example(String id) {
+/// Returns the saved order example for a GET path in the collection.
+String _example(String path) {
   final collection = jsonDecode(
     File('postman/parallax-mock.postman_collection.json').readAsStringSync(),
   );
   if (collection case {'item': List<Object?> folders}) {
-    return [
+    final bodies = [
       for (final folder in folders)
         if (folder case {'name': 'Orders', 'item': List<Object?> requests})
           for (final request in requests)
             if (request
                 case {
-                  'request': {'url': {'raw': final String raw}},
-                  'response': [{'body': final String body}],
+                  'request': {
+                    'method': 'GET',
+                    'url': {'raw': final String raw},
+                  },
+                  'response': [
+                    {
+                      'originalRequest': {
+                        'method': 'GET',
+                        'url': {'raw': final String saved},
+                      },
+                      'code': 200,
+                      'body': final String body,
+                    },
+                  ],
                 }
-                when raw == '{{baseUrl}}/orders/$id')
+                when raw == '{{baseUrl}}$path' && saved == raw)
               body,
-    ].single;
+    ];
+    expect(bodies, hasLength(1), reason: 'Expected one GET $path example');
+    return bodies.single;
   }
   throw StateError('Invalid Postman collection');
 }
@@ -53,15 +67,31 @@ void main() {
     );
   }
 
-  OrderDetail value(Result<OrderDetail> result) => switch (result) {
+  T value<T>(Result<T> result) => switch (result) {
     Ok(:final value) => value,
     Err(:final failure) => throw TestFailure('Expected Ok, got $failure'),
   };
 
+  test('every listed order has a matching detail example', () async {
+    final repository = build([jsonResponse(200, _example('/orders'))]);
+    final orders = value(await repository.fetchOrders());
+    expect(orders, isNotEmpty);
+    for (final order in orders) {
+      final path = '/orders/${order.id}';
+      final detailRepository = build([jsonResponse(200, _example(path))]);
+      final detail = value(await detailRepository.fetchOrder(order.id));
+      expect(adapter.requests.single.options.path, path);
+      expect(detail.id, order.id);
+      expect(detail.status, order.status, reason: order.id);
+    }
+  });
+
   test(
     'the CF0003034 example parses with three remarks newest first',
     () async {
-      final repository = build([jsonResponse(200, _example('CF0003034'))]);
+      final repository = build([
+        jsonResponse(200, _example('/orders/CF0003034')),
+      ]);
       final detail = value(await repository.fetchOrder('CF0003034'));
       expect(adapter.requests.single.options.path, '/orders/CF0003034');
       expect(detail.status, 'Confirmed');
@@ -78,7 +108,9 @@ void main() {
   );
 
   test('the CFC0060300 example is Cancelled with no remarks', () async {
-    final repository = build([jsonResponse(200, _example('CFC0060300'))]);
+    final repository = build([
+      jsonResponse(200, _example('/orders/CFC0060300')),
+    ]);
     final detail = value(await repository.fetchOrder('CFC0060300'));
     expect(detail.status, 'Cancelled');
     expect(detail.remarks, isEmpty);
