@@ -109,6 +109,9 @@ class _ParallaxAppState extends State<ParallaxApp> {
         child: BlocListener<SessionCubit, SessionState>(
           listener: (context, state) {
             _router.refresh();
+            if (state is SessionSignedOut) {
+              _ordersRepository.clearAddedRemarks();
+            }
             if (state case SessionSignedIn(warning: final warning?)) {
               _messenger.currentState?.showSnackBar(
                 SnackBar(content: Text(failureMessage(warning))),

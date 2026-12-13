@@ -38,16 +38,13 @@ void main() {
     if (collection case {'item': List<Object?> folders}) {
       final body = [
         for (final folder in folders)
-          if (folder case {
-            'name': 'Orders',
-            'item': [
-              {
+          if (folder case {'name': 'Orders', 'item': List<Object?> requests})
+            for (final request in requests)
+              if (request case {
                 'request': {'url': {'raw': '{{baseUrl}}/orders'}},
                 'response': [{'body': String body}],
-              },
-            ],
-          })
-            body,
+              })
+                body,
       ].single;
       final repository = build(jsonResponse(200, body), (_) async => {});
       final result = await repository.fetchOrders();

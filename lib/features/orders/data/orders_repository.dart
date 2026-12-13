@@ -7,11 +7,17 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/dio_failure.dart';
 import '../../../core/result/result.dart';
 import 'order.dart';
+import 'order_detail.dart';
+import 'remark.dart';
 
 /// Reads live status names keyed by mock order ID.
 typedef StatusReader = Future<Map<String, String>> Function(List<String> ids);
 
 /// Loads the mock orders and applies live status changes before filtering.
+///
+/// Also holds the remarks the merchant adds during this app run. They join
+/// the mock remarks of their order on every later [fetchOrder] and are lost
+/// on restart.
 class OrdersRepository {
   /// Uses Firestore unless a [readStatuses] source is supplied.
   OrdersRepository({
@@ -22,6 +28,7 @@ class OrdersRepository {
 
   final ApiClient _api;
   final StatusReader _reader;
+  final Map<String, List<Remark>> _added = {};
 
   /// Returns rows in mock order. Live status failures leave the mock usable.
   Future<Result<List<Order>>> fetchOrders() async {
@@ -53,6 +60,44 @@ class OrdersRepository {
       return const Err(UnknownFailure());
     }
   }
+
+  /// Returns the detail of order [id] with its live status and the remarks
+  /// added in this app run, remarks newest first.
+  ///
+  /// A body for another order is a [NotFoundFailure], because the mock may
+  /// answer an unknown path with its nearest example. A failed live status
+  /// read keeps the mock status.
+  Future<Result<OrderDetail>> fetchOrder(String id) async {
+    try {
+      final response = await _api.get('/orders/${Uri.encodeComponent(id)}');
+      if (response.data case final Map<String, Object?> body) {
+        final detail = OrderDetail.fromJson(body);
+        if (detail.id != id) return const Err(NotFoundFailure());
+        final statuses = await _liveStatuses([id]);
+        return Ok(
+          detail.copyWith(
+            status: statuses[id],
+            remarks: newestFirst([...detail.remarks, ...?_added[id]]),
+          ),
+        );
+      }
+      return const Err(UnknownFailure());
+    } on DioException catch (error) {
+      return Err(failureFromDio(error));
+    } catch (_) {
+      return const Err(UnknownFailure());
+    }
+  }
+
+  /// Adds [remark] to order [orderId] for the rest of this app run.
+  Future<Result<Remark>> addRemark(String orderId, Remark remark) async {
+    (_added[orderId] ??= []).add(remark);
+    return Ok(remark);
+  }
+
+  /// Forgets the remarks added in this app run, so the next merchant to
+  /// sign in on this device never sees them. Called when the session ends.
+  void clearAddedRemarks() => _added.clear();
 
   Future<Map<String, String>> _liveStatuses(List<String> ids) async {
     try {

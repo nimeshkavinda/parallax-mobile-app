@@ -1,5 +1,7 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
@@ -8,9 +10,15 @@ import '../data/order_status.dart';
 import 'orders_body.dart';
 
 /// Shows the orders selected by the route's Cubit.
+///
+/// Tapping a row opens its detail sheet. The row's kebab menu offers View
+/// details and Add remark.
 class OrderListScreen extends StatelessWidget {
   /// Creates a list for [status], or All Orders when it is null.
   const OrderListScreen({super.key, required this.status});
+
+  /// Semantic label and tooltip of each row's kebab menu button.
+  static const String orderActionsLabel = 'Order actions';
 
   /// The active status name for the back header and empty state.
   final String? status;
@@ -65,52 +73,94 @@ class _OrderRow extends StatelessWidget {
       );
     }
     final chip = OrderStatus.of(order.status).chip;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 56),
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: AppRadii.sm,
         boxShadow: colors.cardShadow,
       ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s4,
-        vertical: AppSpacing.s2,
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        runAlignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpacing.s2,
-        runSpacing: AppSpacing.s1,
-        children: [
-          Text(
-            order.id,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.inkMuted,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          Container(
-            decoration: ShapeDecoration(
-              color: colors.chipBackground(chip),
-              shape: const StadiumBorder(),
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.s3,
-              vertical: AppSpacing.s1,
-            ),
-            child: Text(
-              order.status,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.chipInk(chip),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: AppRadii.sm,
+          onTap: () => context.push(AppRoutes.orderDetail(order.id)),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: AppSpacing.s4,
+                top: AppSpacing.s1,
+                bottom: AppSpacing.s1,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      runAlignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.s2,
+                      runSpacing: AppSpacing.s1,
+                      children: [
+                        Text(
+                          order.id,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.inkMuted,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Container(
+                          decoration: ShapeDecoration(
+                            color: colors.chipBackground(chip),
+                            shape: const StadiumBorder(),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.s3,
+                            vertical: AppSpacing.s1,
+                          ),
+                          child: Text(
+                            order.status,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.chipInk(chip),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuButton<_OrderAction>(
+                    key: Key('order-actions-${order.id}'),
+                    tooltip: OrderListScreen.orderActionsLabel,
+                    icon: const Icon(Icons.more_vert),
+                    onSelected: (action) => context.push(
+                      AppRoutes.orderDetail(
+                        order.id,
+                        addRemark: action == _OrderAction.addRemark,
+                      ),
+                    ),
+                    itemBuilder: (context) => const [
+                      PopupMenuItem(
+                        value: _OrderAction.viewDetails,
+                        child: Text('View details'),
+                      ),
+                      PopupMenuItem(
+                        value: _OrderAction.addRemark,
+                        child: Text('Add remark'),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
+
+/// The choices in an order row's kebab menu.
+enum _OrderAction { viewDetails, addRemark }
 
 class _EmptyOrders extends StatelessWidget {
   const _EmptyOrders({required this.status});
