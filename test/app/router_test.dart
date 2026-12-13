@@ -28,8 +28,13 @@ import 'package:parallax_mobile_app/features/orders/data/orders_repository.dart'
 import 'package:parallax_mobile_app/features/orders/view/order_detail_sheet.dart';
 import 'package:parallax_mobile_app/features/orders/view/order_list_screen.dart';
 import 'package:parallax_mobile_app/features/orders/view/orders_screen.dart';
+import 'package:parallax_mobile_app/features/tracking/cubit/tracking_cubit.dart';
+import 'package:parallax_mobile_app/features/tracking/data/tracking_repository.dart';
+import 'package:parallax_mobile_app/features/tracking/view/tracking_screen.dart';
 
 import '../helpers/mocks.dart';
+
+class _TrackingRepository extends Mock implements TrackingRepository {}
 
 class _OrdersRepository extends Mock implements OrdersRepository {}
 
@@ -42,6 +47,14 @@ const _config = AppConfig(
 Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
   final auth = MockAuthRepository();
   final orders = _OrdersRepository();
+  final tracking = _TrackingRepository();
+  when(() => tracking.fetch('B', status: 'Partially Delivered')).thenAnswer(
+    (_) async => const Ok((
+      order: Order(id: 'B', status: 'Partially Delivered'),
+      route: null,
+      hasMapsKey: false,
+    )),
+  );
   when(orders.fetchOrders).thenAnswer(
     (_) async => const Ok([
       Order(id: 'A', status: 'Cancelled'),
@@ -72,6 +85,7 @@ Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
         RepositoryProvider<ExportRepository>.value(
           value: const ExportRepository(),
         ),
+        RepositoryProvider<TrackingRepository>.value(value: tracking),
         RepositoryProvider<OrdersRepository>.value(value: orders),
         RepositoryProvider<AppConfig>.value(value: _config),
         RepositoryProvider<AuthRepository>.value(value: auth),
@@ -132,7 +146,8 @@ void main() {
       );
     });
 
-    test('order detail paths encode the ID and the add-remark query', () {
+    test('order paths encode the ID and the add-remark query', () {
+      expect(AppRoutes.trackOrder('CF 1'), '/orders/CF%201/track');
       expect(AppRoutes.orderDetail('CF0003034'), '/orders/CF0003034');
       expect(
         AppRoutes.orderDetail('CF 1', addRemark: true),
@@ -237,6 +252,46 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(OrderListScreen), findsNothing);
     });
+
+    testWidgets('tracking requires sign-in', (tester) async {
+      final (router, _) = await _pumpRouter(tester);
+      router.go('/orders/B/track');
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+    });
+
+    testWidgets(
+      'Track order opens the selected row and Back keeps the filter',
+      (tester) async {
+        final (router, session) = await _pumpRouter(tester);
+        await session.signedIn(demoSession);
+        await tester.pumpAndSettle();
+        router.go(AppRoutes.ordersByStatus('Partially Delivered'));
+        await tester.pumpAndSettle();
+        final list = tester
+            .element(find.byType(OrderListScreen))
+            .read<OrdersCubit>();
+        await tester.tap(find.byKey(const Key('order-actions-B')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Track order'));
+        await tester.pumpAndSettle();
+        final screen = tester.element(find.byType(TrackingScreen));
+        final tracking = screen.read<TrackingCubit>();
+        expect(GoRouterState.of(screen).uri.path, '/orders/B/track');
+        expect(find.text('B'), findsOneWidget);
+        expect(find.text('Partially Delivered'), findsOneWidget);
+        expect(find.text('Map unavailable for this order.'), findsOneWidget);
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        expect(tracking.isClosed, isTrue);
+        expect(
+          tester.element(find.byType(OrderListScreen)).read<OrdersCubit>(),
+          same(list),
+        );
+        expect(find.text('B'), findsOneWidget);
+        expect(find.text('A'), findsNothing);
+      },
+    );
 
     testWidgets('tiles select the list and Back closes only its Cubit', (
       tester,
@@ -368,13 +423,16 @@ void main() {
       });
     }
 
-    testWidgets('the kebab offers View details and Add remark', (tester) async {
+    testWidgets('the kebab offers View details, Track order and Add remark', (
+      tester,
+    ) async {
       await openList(tester);
       expect(find.byTooltip('Order actions'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Order actions'));
       await tester.pumpAndSettle();
       expect(find.text('View details'), findsOneWidget);
+      expect(find.text('Track order'), findsOneWidget);
       await tester.tap(find.text('Add remark'));
       await tester.pumpAndSettle();
 

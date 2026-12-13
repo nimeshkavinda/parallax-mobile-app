@@ -18,6 +18,7 @@ import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/status_statistics_repository.dart';
 import '../features/orders/data/export_repository.dart';
 import '../features/orders/data/orders_repository.dart';
+import '../features/tracking/data/tracking_repository.dart';
 import 'order_links.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
@@ -61,6 +62,7 @@ class _ParallaxAppState extends State<ParallaxApp> {
   late final AuthRepository _authRepository;
   late final DashboardRepository _dashboardRepository;
   late final StatusStatisticsRepository _statusStatisticsRepository;
+  late final TrackingRepository _trackingRepository;
   late final OrdersRepository _ordersRepository;
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final SessionRepository _repository;
@@ -84,6 +86,7 @@ class _ParallaxAppState extends State<ParallaxApp> {
     _statusStatisticsRepository = StatusStatisticsRepository(
       apiClient: apiClient,
     );
+    _trackingRepository = TrackingRepository(apiClient);
     _ordersRepository = OrdersRepository(
       apiClient: apiClient,
       firebaseReady: () => _repository.firebaseReady,
@@ -133,6 +136,9 @@ class _ParallaxAppState extends State<ParallaxApp> {
         RepositoryProvider<AuthRepository>.value(value: _authRepository),
         RepositoryProvider<ExportRepository>.value(
           value: const ExportRepository(),
+        ),
+        RepositoryProvider<TrackingRepository>.value(
+          value: _trackingRepository,
         ),
         RepositoryProvider<OrdersRepository>.value(value: _ordersRepository),
         RepositoryProvider<DashboardRepository>.value(

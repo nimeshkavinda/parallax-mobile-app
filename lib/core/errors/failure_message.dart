@@ -38,3 +38,6 @@ String failureMessage(AppFailure failure, {String? thing}) {
 /// offline load reads "Can't load dashboard." and then says to check the
 /// connection.
 String loadFailedMessage(String thing) => "Can't load $thing.";
+
+/// Shown when the order has no route or the build has no Maps key.
+const mapUnavailableMessage = 'Map unavailable for this order.';

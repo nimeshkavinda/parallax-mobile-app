@@ -7,12 +7,13 @@ import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../data/order.dart';
 import '../data/order_status.dart';
+import 'order_status_chip.dart';
 import 'orders_body.dart';
 
 /// Shows the orders selected by the route's Cubit.
 ///
 /// Tapping a row opens its detail sheet. The row's kebab menu offers View
-/// details and Add remark.
+/// details, Track order and Add remark.
 class OrderListScreen extends StatelessWidget {
   /// Creates a list for [status], or All Orders when it is null.
   const OrderListScreen({super.key, required this.status});
@@ -72,7 +73,6 @@ class _OrderRow extends StatelessWidget {
         ),
       );
     }
-    final chip = OrderStatus.of(order.status).chip;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
@@ -109,22 +109,7 @@ class _OrderRow extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        Container(
-                          decoration: ShapeDecoration(
-                            color: colors.chipBackground(chip),
-                            shape: const StadiumBorder(),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.s3,
-                            vertical: AppSpacing.s1,
-                          ),
-                          child: Text(
-                            order.status,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.chipInk(chip),
-                            ),
-                          ),
-                        ),
+                        OrderStatusChip(order.status),
                       ],
                     ),
                   ),
@@ -132,16 +117,27 @@ class _OrderRow extends StatelessWidget {
                     key: Key('order-actions-${order.id}'),
                     tooltip: OrderListScreen.orderActionsLabel,
                     icon: const Icon(Icons.more_vert),
-                    onSelected: (action) => context.push(
-                      AppRoutes.orderDetail(
-                        order.id,
-                        addRemark: action == _OrderAction.addRemark,
+                    onSelected: (action) => switch (action) {
+                      _OrderAction.trackOrder => context.push(
+                        AppRoutes.trackOrder(order.id),
+                        extra: order.status,
                       ),
-                    ),
+                      _OrderAction.viewDetails ||
+                      _OrderAction.addRemark => context.push(
+                        AppRoutes.orderDetail(
+                          order.id,
+                          addRemark: action == _OrderAction.addRemark,
+                        ),
+                      ),
+                    },
                     itemBuilder: (context) => const [
                       PopupMenuItem(
                         value: _OrderAction.viewDetails,
                         child: Text('View details'),
+                      ),
+                      PopupMenuItem(
+                        value: _OrderAction.trackOrder,
+                        child: Text('Track order'),
                       ),
                       PopupMenuItem(
                         value: _OrderAction.addRemark,
@@ -160,7 +156,7 @@ class _OrderRow extends StatelessWidget {
 }
 
 /// The choices in an order row's kebab menu.
-enum _OrderAction { viewDetails, addRemark }
+enum _OrderAction { viewDetails, trackOrder, addRemark }
 
 class _EmptyOrders extends StatelessWidget {
   const _EmptyOrders({required this.status});

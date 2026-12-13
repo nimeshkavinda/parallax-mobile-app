@@ -24,6 +24,10 @@ abstract final class AppRoutes {
   static String orderDetail(String id, {bool addRemark = false}) =>
       '$orders/${Uri.encodeComponent(id)}${addRemark ? '?remark=new' : ''}';
 
+  /// Full-screen tracking location for a single order.
+  static String trackOrder(String id) =>
+      '$orders/${Uri.encodeComponent(id)}/track';
+
   /// Paths that need a signed-in merchant.
   static const List<String> signedIn = [dashboard, dashboardStatus, orders];
 }
