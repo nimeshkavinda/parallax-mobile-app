@@ -128,9 +128,16 @@ export async function handleUpdateOrderStatus(
       "orderId, merchantId and status must be non-empty strings.",
     );
   }
-  // A slash would make the id a path and write to a nested document.
-  if (orderId.includes("/")) {
-    return failure(400, "invalid_request", "orderId must not contain '/'.");
+  // Reject invalid Firestore document IDs before attempting a write.
+  if (
+    orderId.includes("/") ||
+    orderId === "." ||
+    orderId === ".." ||
+    /^__.*__$/s.test(orderId) ||
+    Buffer.byteLength(orderId, "utf8") > 1500 ||
+    Buffer.from(orderId, "utf8").toString("utf8") !== orderId
+  ) {
+    return failure(400, "invalid_request", "Invalid order ID.");
   }
   // The push for this change goes to the topic `merchant-<merchantId>`, and
   // FCM topic names allow only these characters.

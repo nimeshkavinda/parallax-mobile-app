@@ -178,18 +178,25 @@ describe("handleUpdateOrderStatus", () => {
     assert.equal(writes.length, 0);
   });
 
-  it("returns 400 when orderId contains a slash", async () => {
-    const { deps, writes } = fakeDeps();
-
-    const res = await handleUpdateOrderStatus(
-      request({ body: { ...VALID_BODY, orderId: "a/b" } }),
-      deps,
-    );
-
-    assert.equal(res.status, 400);
-    assert.equal(errorCode(res.body), "invalid_request");
-    assert.equal(writes.length, 0);
-  });
+  for (const [reason, orderId] of [
+    ["a path", "a/b"],
+    ["a dot", "."],
+    ["two dots", ".."],
+    ["a reserved name", "__x__"],
+    ["more than 1500 bytes", "é".repeat(751)],
+    ["invalid Unicode", "\ud800"],
+  ]) {
+    it(`returns 400 without writing when orderId is ${reason}`, async () => {
+      const { deps, writes } = fakeDeps();
+      const res = await handleUpdateOrderStatus(
+        request({ body: { ...VALID_BODY, orderId } }),
+        deps,
+      );
+      assert.equal(res.status, 400);
+      assert.equal(errorCode(res.body), "invalid_request");
+      assert.equal(writes.length, 0);
+    });
+  }
 
   it("returns 400 when merchantId cannot be part of a topic name", async () => {
     const { deps, writes } = fakeDeps();

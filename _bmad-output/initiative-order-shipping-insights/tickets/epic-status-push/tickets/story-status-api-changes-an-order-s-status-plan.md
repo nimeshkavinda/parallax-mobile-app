@@ -146,3 +146,7 @@ Status: built
 - Follow-up review recommended: false (one medium patched; no high).
 - Verification: `npm ci && npm test` 33 pass; `tsc --noEmit` clean; `flutter analyze --fatal-infos` no issues; `flutter test` 216 pass; emulator smoke 200/401/400 with the Firestore document written; gitleaks no leaks; `git status --ignored` shows the real Postman environment and `functions/.secret.local` as ignored only.
 - Residual risks: not deployed. The user sets the secret, deploys, sets the Artifact Registry cleanup policy and runs the Postman request against the live Function. `firebase.json` is one line, so a concurrent `firestore` entry conflicts textually and needs a manual merge keeping both keys.
+
+## Integration review
+
+The Firestore and Functions configuration now coexist. The collection keeps the Orders examples and the Status API request. Reopened the earlier document ID finding after five failing regression cases. Invalid IDs now return 400 without a write, including reserved names, invalid Unicode and IDs over 1,500 UTF-8 bytes.

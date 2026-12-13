@@ -47,7 +47,7 @@ The **Status API** folder holds one request, **Update order status**. It calls t
 | --- | --- | --- |
 | `POST {{STATUS_FUNCTION_URL}}` with `x-api-key` | `{"orderId": "CFC0060300", "merchantId": "MC-0002", "status": "Delivered"}` | 200 with `orderId`, `status` and `updatedAt` (ISO 8601 UTC) |
 
-Failures use `{"error": {"code", "message"}}`: 401 `unauthorized` for a missing or wrong key, 400 `invalid_request` for a body that is not a JSON object, a missing, empty or non-string field, an `orderId` containing `/`, or a `merchantId` with characters a push topic name cannot hold, 400 `invalid_status` for a status outside the nine names the app knows, 405 for anything but POST, and 500 `write_failed` when Firestore rejects the write.
+Failures use `{"error": {"code", "message"}}`: 401 `unauthorized` for a missing or wrong key, 400 `invalid_request` for a body that is not a JSON object, a missing, empty or non-string field, an `orderId` that violates [Firestore document ID limits](https://firebase.google.com/docs/firestore/quotas#collections_documents_and_fields), or a `merchantId` with characters a push topic name cannot hold, 400 `invalid_status` for a status outside the nine names the app knows, 405 for anything but POST, and 500 `write_failed` when Firestore rejects the write.
 
 To send it:
 
