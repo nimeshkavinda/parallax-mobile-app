@@ -19,10 +19,13 @@ import 'package:parallax_mobile_app/features/dashboard/data/status_statistics_re
 import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/status_statistics_screen.dart';
 import 'package:parallax_mobile_app/features/orders/cubit/export_cubit.dart';
+import 'package:parallax_mobile_app/features/orders/cubit/order_detail_cubit.dart';
 import 'package:parallax_mobile_app/features/orders/cubit/orders_cubit.dart';
-import 'package:parallax_mobile_app/features/orders/data/order.dart';
 import 'package:parallax_mobile_app/features/orders/data/export_repository.dart';
+import 'package:parallax_mobile_app/features/orders/data/order.dart';
+import 'package:parallax_mobile_app/features/orders/data/order_detail.dart';
 import 'package:parallax_mobile_app/features/orders/data/orders_repository.dart';
+import 'package:parallax_mobile_app/features/orders/view/order_detail_sheet.dart';
 import 'package:parallax_mobile_app/features/orders/view/order_list_screen.dart';
 import 'package:parallax_mobile_app/features/orders/view/orders_screen.dart';
 
@@ -44,6 +47,19 @@ Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
       Order(id: 'A', status: 'Cancelled'),
       Order(id: 'B', status: 'Partially Delivered'),
     ]),
+  );
+  when(() => orders.fetchOrder(any())).thenAnswer(
+    (call) async => Ok(
+      OrderDetail(
+        id: call.positionalArguments.first as String,
+        status: 'Cancelled',
+        cod: 250,
+        weight: '1kg',
+        createdAt: DateTime.utc(2023, 6, 2),
+        summary: const [],
+        remarks: const [],
+      ),
+    ),
   );
   final session = SessionCubit(MockSessionRepository());
   final router = buildRouter(session: session);
@@ -91,6 +107,10 @@ void main() {
       expect(sessionRedirect(signedOut, AppRoutes.dashboard), AppRoutes.login);
       expect(sessionRedirect(signedOut, AppRoutes.orders), AppRoutes.login);
       expect(
+        sessionRedirect(signedOut, AppRoutes.orderDetail('CF0003034')),
+        AppRoutes.login,
+      );
+      expect(
         sessionRedirect(signedOut, AppRoutes.dashboardStatus),
         AppRoutes.login,
       );
@@ -106,6 +126,18 @@ void main() {
       expect(sessionRedirect(signedIn, AppRoutes.splash), isNull);
       expect(sessionRedirect(signedIn, AppRoutes.dashboard), isNull);
       expect(sessionRedirect(signedIn, AppRoutes.orders), isNull);
+      expect(
+        sessionRedirect(signedIn, AppRoutes.orderDetail('CF0003034')),
+        isNull,
+      );
+    });
+
+    test('order detail paths encode the ID and the add-remark query', () {
+      expect(AppRoutes.orderDetail('CF0003034'), '/orders/CF0003034');
+      expect(
+        AppRoutes.orderDetail('CF 1', addRemark: true),
+        '/orders/CF%201?remark=new',
+      );
     });
   });
 
@@ -279,6 +311,110 @@ void main() {
       await tester.pumpAndSettle();
       expect(count('Cancelled', '0'), findsOneWidget);
       expect(count('Delivered', '1'), findsOneWidget);
+    });
+
+    Future<GoRouter> openList(WidgetTester tester) async {
+      final (router, session) = await _pumpRouter(tester);
+      await session.signedIn(demoSession);
+      await tester.pumpAndSettle();
+      router.go(AppRoutes.ordersByStatus('Cancelled'));
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    for (final (how, close) in <(String, Future<void> Function(WidgetTester))>[
+      ('Android back', (tester) => tester.binding.handlePopRoute()),
+      ('the close X', (tester) => tester.tap(find.byTooltip('Close'))),
+      (
+        'a swipe down',
+        (tester) => tester.flingFrom(
+          tester.getTopLeft(find.byType(OrderDetailSheet)) +
+              const Offset(60, 36),
+          const Offset(0, 600),
+          2000,
+        ),
+      ),
+    ]) {
+      testWidgets('a row tap opens the sheet and $how closes it', (
+        tester,
+      ) async {
+        final router = await openList(tester);
+        await tester.tap(find.text('A'));
+        await tester.pumpAndSettle();
+        expect(find.byType(OrderDetailSheet), findsOneWidget);
+        expect(
+          GoRouterState.of(tester.element(find.byType(OrderDetailSheet)))
+              .uri
+              .path,
+          '/orders/A',
+        );
+        // The shell's app bar stays above the scrim.
+        expect(find.byType(AppBar), findsOneWidget);
+        final cubit = tester
+            .element(find.byType(OrderDetailSheet))
+            .read<OrderDetailCubit>();
+        expect(cubit.author, demoMerchant.name);
+
+        await close(tester);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(OrderDetailSheet), findsNothing);
+        expect(find.byType(OrderListScreen), findsOneWidget);
+        expect(cubit.isClosed, isTrue);
+        expect(
+          router.routerDelegate.currentConfiguration.uri.path,
+          '/orders/status/Cancelled',
+        );
+      });
+    }
+
+    testWidgets('the kebab offers View details and Add remark', (tester) async {
+      await openList(tester);
+      expect(find.byTooltip('Order actions'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Order actions'));
+      await tester.pumpAndSettle();
+      expect(find.text('View details'), findsOneWidget);
+      await tester.tap(find.text('Add remark'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('order-remark-field')), findsOneWidget);
+      expect(
+        GoRouterState.of(tester.element(find.byType(OrderDetailSheet))).uri
+            .toString(),
+        '/orders/A?remark=new',
+      );
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Order actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View details'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OrderDetailSheet), findsOneWidget);
+      expect(find.byKey(const Key('order-remark-field')), findsNothing);
+      expect(find.text('No remarks yet.'), findsOneWidget);
+    });
+
+    testWidgets('a deep link opens the sheet over My Orders', (tester) async {
+      final (router, session) = await _pumpRouter(tester);
+      await session.signedIn(demoSession);
+      await tester.pumpAndSettle();
+      router.go(AppRoutes.orderDetail('CFC0060300'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OrderDetailSheet), findsOneWidget);
+      expect(find.text('CFC0060300'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OrdersScreen), findsOneWidget);
+    });
+
+    testWidgets('signed-out access to an order opens login', (tester) async {
+      final (router, _) = await _pumpRouter(tester);
+      router.go(AppRoutes.orderDetail('CF0003034'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(OrderDetailSheet), findsNothing);
     });
 
     testWidgets('clearing the session opens login', (tester) async {

@@ -39,6 +39,10 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.chipDeliveredInk,
     required this.chipNeutralBg,
     required this.chipNeutralInk,
+    required this.accent,
+    required this.scrim,
+    required this.tagBg,
+    required this.tagInk,
   });
 
   /// The only token set: DESIGN.md is light mode only.
@@ -82,6 +86,10 @@ class AppColors extends ThemeExtension<AppColors> {
     chipDeliveredInk: Color(0xFF19813C),
     chipNeutralBg: Color(0xFFF8FAFF),
     chipNeutralInk: Color(0xFF606060),
+    accent: Color(0xFF42BFEC),
+    scrim: Color(0xFFCDD4D9),
+    tagBg: Color(0xFFFEEAEA),
+    tagInk: Color(0xFFB42323),
   );
 
   /// Brand gradient, navy to cyan. Used only on primary buttons.
@@ -179,6 +187,18 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Neutral chip text.
   final Color chipNeutralInk;
 
+  /// Accent cyan for tab indicators and timeline dots and lines.
+  final Color accent;
+
+  /// Grey behind the order detail sheet.
+  final Color scrim;
+
+  /// Tag chip background, for example "No Specified Tags".
+  final Color tagBg;
+
+  /// Tag chip text.
+  final Color tagInk;
+
   /// Returns a copy with the given tokens replaced.
   @override
   AppColors copyWith({
@@ -213,6 +233,10 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? chipDeliveredInk,
     Color? chipNeutralBg,
     Color? chipNeutralInk,
+    Color? accent,
+    Color? scrim,
+    Color? tagBg,
+    Color? tagInk,
   }) {
     return AppColors(
       brandGradient: brandGradient ?? this.brandGradient,
@@ -246,6 +270,10 @@ class AppColors extends ThemeExtension<AppColors> {
       chipDeliveredInk: chipDeliveredInk ?? this.chipDeliveredInk,
       chipNeutralBg: chipNeutralBg ?? this.chipNeutralBg,
       chipNeutralInk: chipNeutralInk ?? this.chipNeutralInk,
+      accent: accent ?? this.accent,
+      scrim: scrim ?? this.scrim,
+      tagBg: tagBg ?? this.tagBg,
+      tagInk: tagInk ?? this.tagInk,
     );
   }
 

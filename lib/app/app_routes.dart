@@ -19,6 +19,11 @@ abstract final class AppRoutes {
   static String ordersByStatus(String? status) =>
       '$orders/status/${Uri.encodeComponent(status ?? 'all')}';
 
+  /// Detail sheet location for order [id]. With [addRemark] the sheet
+  /// opens on the add-remark form.
+  static String orderDetail(String id, {bool addRemark = false}) =>
+      '$orders/${Uri.encodeComponent(id)}${addRemark ? '?remark=new' : ''}';
+
   /// Paths that need a signed-in merchant.
   static const List<String> signedIn = [dashboard, dashboardStatus, orders];
 }

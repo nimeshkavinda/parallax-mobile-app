@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -16,13 +16,16 @@ import '../features/dashboard/data/status_statistics_repository.dart';
 import '../features/dashboard/view/dashboard_screen.dart';
 import '../features/dashboard/view/status_statistics_screen.dart';
 import '../features/orders/cubit/export_cubit.dart';
+import '../features/orders/cubit/order_detail_cubit.dart';
 import '../features/orders/cubit/orders_cubit.dart';
 import '../features/orders/data/export_repository.dart';
 import '../features/orders/data/orders_repository.dart';
+import '../features/orders/view/order_detail_sheet.dart';
 import '../features/orders/view/order_list_screen.dart';
 import '../features/orders/view/orders_screen.dart';
 import 'app_routes.dart';
 import 'shell/signed_in_shell.dart';
+import 'theme/app_colors.dart';
 
 /// Builds the app router. Call it once and keep the result.
 ///
@@ -107,6 +110,32 @@ GoRouter buildRouter({required SessionCubit session}) {
                   );
                 },
               ),
+              GoRoute(
+                // After status/:status, so /orders/status/<name> stays a list. A bare
+                // /orders/status reads as an order ID and fails as not found.
+                path: ':orderId',
+                pageBuilder: (context, state) {
+                  final id = state.pathParameters['orderId']!;
+                  final composing =
+                      state.uri.queryParameters['remark'] == 'new';
+                  return _SheetPage(
+                    key: state.pageKey,
+                    builder: (context) => switch (session.state) {
+                      SessionSignedIn(:final merchant) => BlocProvider(
+                        create: (context) => OrderDetailCubit(
+                          context.read<OrdersRepository>(),
+                          orderId: id,
+                          author: merchant.name,
+                          composing: composing,
+                        )..load(),
+                        child: const OrderDetailSheet(),
+                      ),
+                      // The redirect is already on its way to login.
+                      SessionSignedOut() => const SizedBox.shrink(),
+                    },
+                  );
+                },
+              ),
             ],
           ),
         ],
@@ -125,8 +154,33 @@ String? sessionRedirect(SessionState session, String location) {
   final signedIn = session is SessionSignedIn;
   final needsSession =
       AppRoutes.signedIn.contains(location) ||
-      location.startsWith('${AppRoutes.orders}/status/');
+      location.startsWith('${AppRoutes.orders}/');
   if (!signedIn && needsSession) return AppRoutes.login;
   if (signedIn && location == AppRoutes.login) return AppRoutes.dashboard;
   return null;
+}
+
+/// A router page that shows its route as a full-height modal sheet over
+/// the shell, so the app bar stays visible above the scrim. A swipe down,
+/// a tap on the scrim, the close button and Android back all pop it.
+class _SheetPage<T> extends Page<T> {
+  const _SheetPage({super.key, required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  Route<T> createRoute(BuildContext context) {
+    final theme = Theme.of(context);
+    return ModalBottomSheetRoute<T>(
+      settings: this,
+      builder: builder,
+      isScrollControlled: true,
+      enableDrag: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      modalBarrierColor: theme.extension<AppColors>()!.scrim,
+      barrierLabel: MaterialLocalizations.of(context).scrimLabel,
+    );
+  }
 }
