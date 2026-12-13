@@ -117,6 +117,80 @@ void main() {
     expect(find.text('Delivery'), findsOneWidget);
   });
 
+  testWidgets('the summary stays together on a tall phone', (tester) async {
+    await show(tester, Ok(_detail()));
+    tester.view.physicalSize = const Size(412, 960);
+    await tester.pumpAndSettle();
+    final title = tester.getBottomLeft(find.text('View Order Details'));
+    final order = tester.getTopLeft(find.text('CF0003034'));
+    final address = tester.getBottomLeft(find.text('Sri Lanka'));
+    final arrow = tester.getTopLeft(
+      find.byTooltip(OrderDetailSheet.showRemarksLabel),
+    );
+    expect(order.dy - title.dy, inInclusiveRange(16, 40));
+    expect(arrow.dy - address.dy, inInclusiveRange(12, 48));
+  });
+
+  testWidgets('a short swipe settles on history and reverses to the summary', (
+    tester,
+  ) async {
+    await show(tester, Ok(_detail(remarks: _remarks)));
+    final scroll = find.byKey(const Key('order-detail-scroll'));
+    final top = tester.getTopLeft(scroll).dy;
+    final title = find.text('View Order Details');
+    final start = tester.getTopLeft(title).dy;
+    final tabs = find.byType(TabBar);
+    expect(
+      tester.getTopLeft(tabs).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(scroll).dy),
+    );
+    await tester.drag(scroll, const Offset(0, -100));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(tabs).dy, closeTo(top, 1));
+    await tester.drag(scroll, const Offset(0, 100));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(title).dy, closeTo(start, 1));
+  });
+
+  testWidgets('switching tabs keeps the selected history at the top', (
+    tester,
+  ) async {
+    await show(tester, Ok(_detail()));
+    final scroll = find.byKey(const Key('order-detail-scroll'));
+    await tester.drag(scroll, const Offset(0, -180));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Invoice History'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byType(TabBar)).dy,
+      closeTo(tester.getTopLeft(scroll).dy, 1),
+    );
+    expect(find.text('Approved').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets(
+    'a fling from the summary stops at the tab bar before scrolling long remarks',
+    (tester) async {
+      await show(
+        tester,
+        Ok(_detail(remarks: [..._remarks, ..._remarks, ..._remarks])),
+      );
+      final scroll = find.byKey(const Key('order-detail-scroll'));
+      await tester.fling(scroll, const Offset(0, -340), 3200);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.byType(TabBar)).dy,
+        closeTo(tester.getTopLeft(scroll).dy, 1),
+      );
+      await tester.drag(scroll, const Offset(0, -120));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.byType(TabBar)).dy,
+        lessThan(tester.getTopLeft(scroll).dy),
+      );
+    },
+  );
+
   testWidgets('the last remark scrolls clear of the rounded bottom', (
     tester,
   ) async {
@@ -125,6 +199,8 @@ void main() {
       Ok(_detail(remarks: [..._remarks, ..._remarks, ..._remarks])),
     );
     final scroll = find.byKey(const Key('order-detail-scroll'));
+    await tester.tap(find.byTooltip(OrderDetailSheet.showRemarksLabel));
+    await tester.pumpAndSettle();
     await tester.drag(scroll, const Offset(0, -3000));
     await tester.pumpAndSettle();
     final last = find.text('Read By').last;
