@@ -6,6 +6,9 @@
  * `orderStatus/{orderId}`, which the app reads on top of the mock data.
  * `sendStatusPush` watches those documents and pushes each change to the
  * merchant's topic.
+ *
+ * Each Function runs at most one instance, so a flood of requests to the
+ * public URL queues instead of scaling up and billing more instances.
  */
 
 import { initializeApp } from "firebase-admin/app";
@@ -31,7 +34,7 @@ const STATUS_API_KEY = defineSecret("STATUS_API_KEY");
  * secret, Firestore, the clock and the Functions logger.
  */
 export const updateOrderStatus = onRequest(
-  { region: "asia-south1", secrets: [STATUS_API_KEY] },
+  { region: "asia-south1", maxInstances: 1, secrets: [STATUS_API_KEY] },
   async (req, res) => {
     const result = await handleUpdateOrderStatus(
       { method: req.method, apiKey: req.get("x-api-key"), body: req.body },
@@ -77,7 +80,11 @@ async function sendPush(message: StatusPushMessage): Promise<void> {
  * pure handler skips deletes and unchanged statuses and logs failed sends.
  */
 export const sendStatusPush = onDocumentWritten(
-  { document: "orderStatus/{orderId}", region: "asia-south1" },
+  {
+    document: "orderStatus/{orderId}",
+    region: "asia-south1",
+    maxInstances: 1,
+  },
   async (event) => {
     await handleStatusWrite(
       event.params.orderId,
