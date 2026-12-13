@@ -1,0 +1,12 @@
+// orderStatus/{orderId} uses the mock order ID. The server writes status
+// and merchantId as strings and updatedAt as a timestamp.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The demo has one merchant. Anonymous sign-in grants read access
+    // to every status document. Clients cannot write any document.
+    match /orderStatus/{orderId} {
+      allow read: if request.auth != null;
+    }
+  }
+}

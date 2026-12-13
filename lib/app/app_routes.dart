@@ -15,6 +15,10 @@ abstract final class AppRoutes {
   /// My Orders.
   static const String orders = '/orders';
 
+  /// List location for a status name. Null opens All Orders.
+  static String ordersByStatus(String? status) =>
+      '$orders/status/${Uri.encodeComponent(status ?? 'all')}';
+
   /// Paths that need a signed-in merchant.
   static const List<String> signedIn = [dashboard, dashboardStatus, orders];
 }

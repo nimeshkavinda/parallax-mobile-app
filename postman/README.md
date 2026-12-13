@@ -11,6 +11,9 @@
 | `GET /dashboard` | Dashboard: success | 200 with `orders` (count, delivery charge) and `finance` (invoice value, pending, paid, approved). Money is in LKR |
 | `GET /dashboard/status` | Status statistics: page 1 | 200 with the first six `statuses` (name, orders, delivery charge in LKR, ratio as a whole percent) and `hasMore: true` |
 | `GET /dashboard/status?page=2` | Status statistics: page 2 | 200 with the last three `statuses` and `hasMore: false`. The app asks for it when the merchant taps "see more" |
+| `GET /orders` | Orders: success | 200 with an `orders` array. Each order has a unique `id` and a `status`, including CF0003034 (Confirmed) and CFC0060300 (Cancelled). |
+
+My Orders uses the status in `orderStatus/{id}` when available. Refresh to see changes. Dashboard statistics stay fixed.
 
 Demo credentials: `demo@example.com` / `demo1234`. The same email with the password `wrong-password` returns the 401.
 

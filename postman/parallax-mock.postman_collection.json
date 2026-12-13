@@ -189,6 +189,60 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Get orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Orders: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"orders\": [\n    {\n      \"id\": \"CF0003034\",\n      \"status\": \"Confirmed\"\n    },\n    {\n      \"id\": \"CFC0060300\",\n      \"status\": \"Cancelled\"\n    },\n    {\n      \"id\": \"CF0003035\",\n      \"status\": \"Picked Up\"\n    },\n    {\n      \"id\": \"CF0003036\",\n      \"status\": \"Delivered\"\n    },\n    {\n      \"id\": \"CF0003037\",\n      \"status\": \"Pickup Rider Assigned\"\n    },\n    {\n      \"id\": \"CF0003038\",\n      \"status\": \"Partially Delivered\"\n    },\n    {\n      \"id\": \"CF0003039\",\n      \"status\": \"Cancelled\"\n    },\n    {\n      \"id\": \"CF0003040\",\n      \"status\": \"Draft\"\n    },\n    {\n      \"id\": \"CF0003041\",\n      \"status\": \"Failed To Deliver\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

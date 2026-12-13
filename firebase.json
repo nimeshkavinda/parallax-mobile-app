@@ -1,1 +1,33 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"parallax-mobile-app-b4163","appId":"1:744248349791:android:c5904217fbf0023bd8f7ea","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"parallax-mobile-app-b4163","appId":"1:744248349791:ios:f96bb5a54a6752aad8f7ea","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"parallax-mobile-app-b4163","configurations":{"android":"1:744248349791:android:c5904217fbf0023bd8f7ea","ios":"1:744248349791:ios:f96bb5a54a6752aad8f7ea"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "parallax-mobile-app-b4163",
+          "appId": "1:744248349791:android:c5904217fbf0023bd8f7ea",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "parallax-mobile-app-b4163",
+          "appId": "1:744248349791:ios:f96bb5a54a6752aad8f7ea",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "parallax-mobile-app-b4163",
+          "configurations": {
+            "android": "1:744248349791:android:c5904217fbf0023bd8f7ea",
+            "ios": "1:744248349791:ios:f96bb5a54a6752aad8f7ea"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}
