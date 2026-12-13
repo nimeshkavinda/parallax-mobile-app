@@ -12,6 +12,7 @@ import '../features/auth/data/auth_repository.dart';
 import '../features/auth/data/session_repository.dart';
 import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/status_statistics_repository.dart';
+import '../features/orders/data/orders_repository.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 
@@ -48,6 +49,7 @@ class _ParallaxAppState extends State<ParallaxApp> {
   late final AuthRepository _authRepository;
   late final DashboardRepository _dashboardRepository;
   late final StatusStatisticsRepository _statusStatisticsRepository;
+  late final OrdersRepository _ordersRepository;
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final SessionRepository _repository;
   late final SessionCubit _session;
@@ -68,6 +70,7 @@ class _ParallaxAppState extends State<ParallaxApp> {
     _statusStatisticsRepository = StatusStatisticsRepository(
       apiClient: apiClient,
     );
+    _ordersRepository = OrdersRepository(apiClient: apiClient);
     _session = SessionCubit(_repository);
     apiClient.onExpired = _session.expire;
     _router = buildRouter(session: _session);
@@ -88,6 +91,7 @@ class _ParallaxAppState extends State<ParallaxApp> {
         RepositoryProvider<AppConfig>.value(value: widget.config),
         RepositoryProvider<SessionRepository>.value(value: _repository),
         RepositoryProvider<AuthRepository>.value(value: _authRepository),
+        RepositoryProvider<OrdersRepository>.value(value: _ordersRepository),
         RepositoryProvider<DashboardRepository>.value(
           value: _dashboardRepository,
         ),

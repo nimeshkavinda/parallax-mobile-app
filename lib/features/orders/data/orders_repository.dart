@@ -1,0 +1,88 @@
+import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../core/errors/app_failure.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/dio_failure.dart';
+import '../../../core/result/result.dart';
+import 'order.dart';
+
+/// Reads live status names keyed by mock order ID.
+typedef StatusReader = Future<Map<String, String>> Function(List<String> ids);
+
+/// Loads the mock orders and applies live status changes before filtering.
+class OrdersRepository {
+  /// Uses Firestore unless a [readStatuses] source is supplied.
+  OrdersRepository({
+    required ApiClient apiClient,
+    StatusReader readStatuses = _readStatuses,
+  }) : _api = apiClient,
+       _reader = readStatuses;
+
+  final ApiClient _api;
+  final StatusReader _reader;
+
+  /// Returns rows in mock order. Live status failures leave the mock usable.
+  Future<Result<List<Order>>> fetchOrders() async {
+    try {
+      final response = await _api.get('/orders');
+      if (response.data case {'orders': List<Object?> rows}) {
+        final orders = <Order>[];
+        final ids = <String>{};
+        for (final row in rows) {
+          if (row is! Map<String, Object?>) throw const FormatException();
+          final order = Order.fromJson(row);
+          if (!ids.add(order.id)) throw const FormatException();
+          orders.add(order);
+        }
+        if (orders.isEmpty) return const Ok([]);
+        final statuses = await _liveStatuses(ids.toList());
+        return Ok([
+          for (final order in orders)
+            if (statuses[order.id] case final status?)
+              Order(id: order.id, status: status)
+            else
+              order,
+        ]);
+      }
+      return const Err(UnknownFailure());
+    } on DioException catch (error) {
+      return Err(failureFromDio(error));
+    } catch (_) {
+      return const Err(UnknownFailure());
+    }
+  }
+
+  Future<Map<String, String>> _liveStatuses(List<String> ids) async {
+    try {
+      return await _reader(ids).timeout(const Duration(seconds: 5));
+    } catch (error) {
+      debugPrint(
+        'Order status read failed (${error.runtimeType}). Using mock statuses.',
+      );
+      return const {};
+    }
+  }
+
+  static Future<Map<String, String>> _readStatuses(List<String> ids) async {
+    final collection = FirebaseFirestore.instance.collection('orderStatus');
+    final statuses = <String, String>{};
+    // Firestore accepts at most 30 IDs per whereIn query.
+    const batchSize = 30;
+    for (var start = 0; start < ids.length; start += batchSize) {
+      final batch = ids.skip(start).take(batchSize).toList();
+      final snapshot = await collection
+          .where(FieldPath.documentId, whereIn: batch)
+          .get(const GetOptions(source: Source.server));
+      for (final doc in snapshot.docs) {
+        if (doc.data()['status'] case String name when name.trim().isNotEmpty) {
+          statuses[doc.id] = name;
+        } else {
+          debugPrint('Ignoring an invalid order status.');
+        }
+      }
+    }
+    return statuses;
+  }
+}

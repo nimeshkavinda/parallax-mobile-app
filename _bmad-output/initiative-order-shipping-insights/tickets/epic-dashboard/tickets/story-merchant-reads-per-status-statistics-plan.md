@@ -3,7 +3,7 @@ title: 'Merchant reads per-status statistics'
 type: feature
 ticket: 2
 created: '2026-12-13'
-status: built
+status: done
 baseline_revision: '9558eb359889ef36319a4db35aac1f9671101c64'
 route: full
 route_source: auto

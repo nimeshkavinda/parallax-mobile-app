@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,7 +15,10 @@ import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/status_statistics_repository.dart';
 import '../features/dashboard/view/dashboard_screen.dart';
 import '../features/dashboard/view/status_statistics_screen.dart';
-import '../features/orders/view/orders_placeholder.dart';
+import '../features/orders/cubit/orders_cubit.dart';
+import '../features/orders/data/orders_repository.dart';
+import '../features/orders/view/order_list_screen.dart';
+import '../features/orders/view/orders_screen.dart';
 import 'app_routes.dart';
 import 'shell/signed_in_shell.dart';
 
@@ -70,7 +74,28 @@ GoRouter buildRouter({required SessionCubit session}) {
           ),
           GoRoute(
             path: AppRoutes.orders,
-            builder: (context, state) => const OrdersPlaceholder(),
+            builder: (context, state) => BlocProvider(
+              create: (context) =>
+                  OrdersCubit(context.read<OrdersRepository>())..load(),
+              child: const OrdersScreen(),
+            ),
+            routes: [
+              GoRoute(
+                path: 'status/:status',
+                builder: (context, state) {
+                  final name = state.pathParameters['status']!;
+                  final status = name == 'all' ? null : name;
+                  return BlocProvider(
+                    key: ValueKey(name),
+                    create: (context) => OrdersCubit(
+                      context.read<OrdersRepository>(),
+                      status: status,
+                    )..load(),
+                    child: OrderListScreen(status: status),
+                  );
+                },
+              ),
+            ],
           ),
         ],
       ),
@@ -86,7 +111,9 @@ GoRouter buildRouter({required SessionCubit session}) {
 /// to the dashboard. The splash is left alone.
 String? sessionRedirect(SessionState session, String location) {
   final signedIn = session is SessionSignedIn;
-  final needsSession = AppRoutes.signedIn.contains(location);
+  final needsSession =
+      AppRoutes.signedIn.contains(location) ||
+      location.startsWith('${AppRoutes.orders}/status/');
   if (!signedIn && needsSession) return AppRoutes.login;
   if (signedIn && location == AppRoutes.login) return AppRoutes.dashboard;
   return null;

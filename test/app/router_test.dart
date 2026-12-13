@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:parallax_mobile_app/app/app_routes.dart';
 import 'package:parallax_mobile_app/app/router.dart';
 import 'package:parallax_mobile_app/app/theme/app_theme.dart';
 import 'package:parallax_mobile_app/core/config/app_config.dart';
 import 'package:parallax_mobile_app/core/errors/fallback_error_screen.dart';
+import 'package:parallax_mobile_app/core/result/result.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_cubit.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_state.dart';
 import 'package:parallax_mobile_app/features/auth/data/auth_repository.dart';
@@ -16,8 +18,15 @@ import 'package:parallax_mobile_app/features/dashboard/data/dashboard_repository
 import 'package:parallax_mobile_app/features/dashboard/data/status_statistics_repository.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/status_statistics_screen.dart';
+import 'package:parallax_mobile_app/features/orders/cubit/orders_cubit.dart';
+import 'package:parallax_mobile_app/features/orders/data/order.dart';
+import 'package:parallax_mobile_app/features/orders/data/orders_repository.dart';
+import 'package:parallax_mobile_app/features/orders/view/order_list_screen.dart';
+import 'package:parallax_mobile_app/features/orders/view/orders_screen.dart';
 
 import '../helpers/mocks.dart';
+
+class _OrdersRepository extends Mock implements OrdersRepository {}
 
 const _config = AppConfig(
   mockBaseUrl: 'https://mock.test',
@@ -27,6 +36,13 @@ const _config = AppConfig(
 /// Pumps the real router with the providers and refresh wiring the app uses.
 Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
   final auth = MockAuthRepository();
+  final orders = _OrdersRepository();
+  when(orders.fetchOrders).thenAnswer(
+    (_) async => const Ok([
+      Order(id: 'A', status: 'Cancelled'),
+      Order(id: 'B', status: 'Partially Delivered'),
+    ]),
+  );
   final session = SessionCubit(MockSessionRepository());
   final router = buildRouter(session: session);
   addTearDown(router.dispose);
@@ -35,6 +51,7 @@ Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
   await tester.pumpWidget(
     MultiRepositoryProvider(
       providers: [
+        RepositoryProvider<OrdersRepository>.value(value: orders),
         RepositoryProvider<AppConfig>.value(value: _config),
         RepositoryProvider<AuthRepository>.value(value: auth),
         RepositoryProvider<DashboardRepository>.value(
@@ -172,6 +189,87 @@ void main() {
         AppRoutes.dashboard,
       );
       expect(cubit.isClosed, isTrue);
+    });
+
+    testWidgets('signed-out access to an order list opens login', (
+      tester,
+    ) async {
+      final (router, _) = await _pumpRouter(tester);
+      router.go('/orders/status/Cancelled');
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(OrderListScreen), findsNothing);
+    });
+
+    testWidgets('tiles select the list and Back closes only its Cubit', (
+      tester,
+    ) async {
+      final (router, session) = await _pumpRouter(tester);
+      await session.signedIn(demoSession);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('shell-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('drawer-orders')));
+      await tester.pumpAndSettle();
+      final grid = tester
+          .element(find.byType(OrdersScreen))
+          .read<OrdersCubit>();
+      for (final name in ['Cancelled', 'Partially Delivered', 'All Orders']) {
+        await tester.tap(find.text(name));
+        await tester.pumpAndSettle();
+        expect(
+          GoRouterState.of(tester.element(find.byType(OrderListScreen)))
+              .uri
+              .pathSegments,
+          ['orders', 'status', name == 'All Orders' ? 'all' : name],
+        );
+        expect(
+          find.text('A'),
+          name == 'Partially Delivered' ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.text('B'),
+          name == 'Cancelled' ? findsNothing : findsOneWidget,
+        );
+        final list = tester
+            .element(find.byType(OrderListScreen))
+            .read<OrdersCubit>();
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        expect(list.isClosed, isTrue);
+        expect(grid.isClosed, isFalse);
+        expect(find.byType(OrdersScreen), findsOneWidget);
+      }
+    });
+
+    testWidgets('Back reflects a delivery seen on the order list', (
+      tester,
+    ) async {
+      final (router, session) = await _pumpRouter(tester);
+      await session.signedIn(demoSession);
+      await tester.pumpAndSettle();
+      router.go(AppRoutes.orders);
+      await tester.pumpAndSettle();
+      final repository = tester
+          .element(find.byType(OrdersScreen))
+          .read<OrdersRepository>();
+      Finder count(String name, String value) => find.descendant(
+        of: find.widgetWithText(InkWell, name),
+        matching: find.text(value),
+      );
+      expect(count('Cancelled', '1'), findsOneWidget);
+      await tester.tap(find.text('All Orders'));
+      await tester.pumpAndSettle();
+      when(repository.fetchOrders).thenAnswer(
+        (_) async => const Ok([Order(id: 'A', status: 'Delivered')]),
+      );
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
+      await tester.pumpAndSettle();
+      expect(find.text('Delivered'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(count('Cancelled', '0'), findsOneWidget);
+      expect(count('Delivered', '1'), findsOneWidget);
     });
 
     testWidgets('clearing the session opens login', (tester) async {
