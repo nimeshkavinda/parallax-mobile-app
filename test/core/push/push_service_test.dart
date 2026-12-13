@@ -181,8 +181,8 @@ void main() {
     test('subscribe and unsubscribe use the merchant topic', () async {
       final push = service();
 
-      await push.subscribe('MC-0002');
-      await push.unsubscribe('MC-0002');
+      await push.setMerchant('MC-0002');
+      await push.setMerchant(null);
 
       verifyInOrder([
         () => messaging.subscribeToTopic('merchant-MC-0002'),
@@ -190,11 +190,41 @@ void main() {
       ]);
     });
 
+    test('a signed-out restart clears a memory-only subscription', () async {
+      await service().setMerchant('MC-0002');
+      await store.clearCache();
+      await service().setMerchant(null);
+      await service().setMerchant(null);
+
+      verify(() => messaging.unsubscribeFromTopic('merchant-MC-0002'))
+          .called(1);
+    });
+
+    test(
+      'a failed logout is retried before joining a different topic',
+      () async {
+        await service().setMerchant('MC-0002');
+        when(() => messaging.unsubscribeFromTopic(any()))
+            .thenThrow(Exception('offline'));
+        await service().setMerchant(null);
+
+        when(() => messaging.unsubscribeFromTopic(any()))
+            .thenAnswer((_) async {});
+        await service().setMerchant('MC-0003');
+
+        verifyInOrder([
+          () => messaging.unsubscribeFromTopic('merchant-MC-0002'),
+          () => messaging.unsubscribeFromTopic('merchant-MC-0002'),
+          () => messaging.subscribeToTopic('merchant-MC-0003'),
+        ]);
+      },
+    );
+
     test('a failed subscribe is swallowed', () async {
       when(() => messaging.subscribeToTopic(any()))
           .thenThrow(Exception('subscribe failed'));
 
-      await expectLater(service().subscribe('MC-0002'), completes);
+      await expectLater(service().setMerchant('MC-0002'), completes);
     });
   });
 
@@ -209,6 +239,26 @@ void main() {
       verify(() => messaging.requestPermission()).called(1);
     });
 
+    test('a permanent denial reports once across launches', () async {
+      when(() => messaging.requestPermission()).thenAnswer(
+        (_) async => _settings(AuthorizationStatus.deniedPermanently),
+      );
+
+      expect(await service().requestPermissionOnce(), isTrue);
+      expect(await service().requestPermissionOnce(), isFalse);
+      verify(() => messaging.requestPermission()).called(1);
+    });
+
+    test('a failed request can retry on the next login', () async {
+      when(() => messaging.requestPermission()).thenThrow(Exception('busy'));
+      expect(await service().requestPermissionOnce(), isFalse);
+
+      when(() => messaging.requestPermission())
+          .thenAnswer((_) async => _settings(AuthorizationStatus.denied));
+      expect(await service().requestPermissionOnce(), isTrue);
+      verify(() => messaging.requestPermission()).called(2);
+    });
+
     test('a grant reports nothing', () async {
       when(() => messaging.requestPermission())
           .thenAnswer((_) async => _settings(AuthorizationStatus.authorized));
@@ -221,7 +271,7 @@ void main() {
     final push = service(available: false);
 
     await push.start(onOpenOrder: openedOrders.add);
-    await push.subscribe('MC-0002');
+    await push.setMerchant('MC-0002');
     expect(await push.requestPermissionOnce(), isFalse);
 
     verifyZeroInteractions(messaging);

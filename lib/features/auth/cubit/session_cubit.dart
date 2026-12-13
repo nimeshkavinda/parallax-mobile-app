@@ -29,8 +29,10 @@ class SessionCubit extends Cubit<SessionState> {
     if (isClosed) return;
     switch (result) {
       case Ok(:final value):
-        if (value != null) _open(value);
+        if (value != null) return _open(value);
+        unawaited(_push?.setMerchant(null));
       case Err(:final failure):
+        unawaited(_push?.setMerchant(null));
         emit(SessionSignedOut(failure: failure));
     }
   }
@@ -52,7 +54,7 @@ class SessionCubit extends Cubit<SessionState> {
   void _open(AuthSession session, {AppFailure? warning}) {
     unawaited(_repository.signInAnonymously());
     // A failed subscribe only costs pushes; the merchant stays signed in.
-    if (_push case final push?) unawaited(push.subscribe(session.merchant.id));
+    unawaited(_push?.setMerchant(session.merchant.id));
     emit(SessionSignedIn(session.merchant, warning: warning));
   }
 
@@ -71,9 +73,7 @@ class SessionCubit extends Cubit<SessionState> {
   /// Removes access before waiting for disk or Firebase.
   Future<void> logout({bool expired = false}) async {
     if (state case SessionSignedOut(cleaning: true)) return;
-    if ((state, _push) case (SessionSignedIn(:final merchant), final push?)) {
-      unawaited(push.unsubscribe(merchant.id));
-    }
+    if (state is SessionSignedIn) unawaited(_push?.setMerchant(null));
     final message = expired ? const SessionExpired() : null;
     emit(SessionSignedOut(cleaning: true, failure: message));
     final result = await _repository.logout();

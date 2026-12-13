@@ -84,8 +84,7 @@ void main() {
 
     setUp(() {
       push = _Push();
-      when(() => push.subscribe(any())).thenAnswer((_) async {});
-      when(() => push.unsubscribe(any())).thenAnswer((_) async {});
+      when(() => push.setMerchant(any())).thenAnswer((_) async {});
     });
 
     SessionCubit withPush() => SessionCubit(auth, push: push);
@@ -95,7 +94,7 @@ void main() {
       build: withPush,
       act: (cubit) => cubit.signedIn(demoSession),
       expect: () => [const SessionSignedIn(demoMerchant)],
-      verify: (_) => verify(() => push.subscribe('MC-0002')).called(1),
+      verify: (_) => verify(() => push.setMerchant('MC-0002')).called(1),
     );
 
     blocTest<SessionCubit, SessionState>(
@@ -107,8 +106,23 @@ void main() {
       },
       act: (cubit) => cubit.restore(),
       expect: () => [const SessionSignedIn(demoMerchant)],
-      verify: (_) => verify(() => push.subscribe('MC-0002')).called(1),
+      verify: (_) => verify(() => push.setMerchant('MC-0002')).called(1),
     );
+
+    for (final result in [
+      const Ok<AuthSession?>(null),
+      const Err<AuthSession?>(SessionReadFailure()),
+    ]) {
+      blocTest<SessionCubit, SessionState>(
+        'restore clears the previous topic when it returns $result',
+        build: () {
+          when(auth.restore).thenAnswer((_) async => result);
+          return withPush();
+        },
+        act: (cubit) => cubit.restore(),
+        verify: (_) => verify(() => push.setMerchant(null)).called(1),
+      );
+    }
 
     blocTest<SessionCubit, SessionState>(
       'logout unsubscribes from the merchant topic',
@@ -119,14 +133,14 @@ void main() {
         const SessionSignedOut(cleaning: true),
         const SessionSignedOut(),
       ],
-      verify: (_) => verify(() => push.unsubscribe('MC-0002')).called(1),
+      verify: (_) => verify(() => push.setMerchant(null)).called(1),
     );
 
     blocTest<SessionCubit, SessionState>(
       'logout while signed out makes no topic call',
       build: withPush,
       act: (cubit) => cubit.logout(),
-      verify: (_) => verifyNever(() => push.unsubscribe(any())),
+      verify: (_) => verifyNever(() => push.setMerchant(any())),
     );
   });
 }

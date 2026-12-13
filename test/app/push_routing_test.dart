@@ -51,8 +51,7 @@ void main() {
           // A killed app replays its launch push from start, before restore.
           if (launchOrder case final orderId?) openOrder(orderId);
         });
-    when(() => push.subscribe(any())).thenAnswer((_) async {});
-    when(() => push.unsubscribe(any())).thenAnswer((_) async {});
+    when(() => push.setMerchant(any())).thenAnswer((_) async {});
     when(() => push.requestPermissionOnce()).thenAnswer((_) async => false);
     when(() => push.openNotificationSettings()).thenAnswer((_) async {});
     when(() => push.dispose()).thenAnswer((_) async {});
@@ -126,7 +125,7 @@ void main() {
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginScreen), findsOneWidget);
-    verify(() => push.unsubscribe('MC-0002')).called(1);
+    verify(() => push.setMerchant(null)).called(1);
 
     openOrder('CFC0060300');
     await tester.pumpAndSettle();
@@ -143,7 +142,7 @@ void main() {
     await pumpApp(tester, savedSession: _loginBody);
 
     expect(location(tester), _orderLocation);
-    verify(() => push.subscribe('MC-0002')).called(1);
+    verify(() => push.setMerchant('MC-0002')).called(1);
   });
 
   testWidgets('the launch push of a killed, signed-out app waits for login', (

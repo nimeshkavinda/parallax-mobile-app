@@ -132,33 +132,28 @@ class PushService {
     }
   }
 
-  /// Subscribes this device to [merchantId]'s topic.
+  static const _topicKey = 'pushMerchantTopic';
+
+  /// Keeps only [merchantId]'s topic, or removes it when signed out.
   ///
-  /// Topic calls run one after another, so a quick logout can't land before
-  /// the subscribe it undoes.
-  Future<void> subscribe(String merchantId) =>
-      _queueTopic(merchantId, subscribe: true);
-
-  /// Unsubscribes this device from [merchantId]'s topic.
-  Future<void> unsubscribe(String merchantId) =>
-      _queueTopic(merchantId, subscribe: false);
-
-  Future<void> _queueTopic(String merchantId, {required bool subscribe}) {
+  /// Serialize changes so a quick logout cannot overtake a pending login.
+  /// Record the topic before subscribing because FCM can finish the operation
+  /// after the app exits. A failed removal stays on disk for the next launch.
+  Future<void> setMerchant(String? merchantId) {
     if (!_isAvailable()) return Future.value();
-    final topic = StatusPush.topicFor(merchantId);
+    final topic = merchantId == null ? '' : StatusPush.topicFor(merchantId);
     return _topicWork = _topicWork.then((_) async {
       try {
-        if (subscribe) {
-          await _messaging.subscribeToTopic(topic);
-        } else {
-          await _messaging.unsubscribeFromTopic(topic);
+        final previous = await _store.readCache(_topicKey) ?? '';
+        if (previous != topic) {
+          if (previous.isNotEmpty) {
+            await _messaging.unsubscribeFromTopic(previous);
+          }
+          await _store.writeCache(_topicKey, topic);
         }
-      } catch (_) {
-        debugPrint(
-          subscribe
-              ? 'Push topic subscribe failed.'
-              : 'Push topic unsubscribe failed.',
-        );
+        if (topic.isNotEmpty) await _messaging.subscribeToTopic(topic);
+      } catch (error) {
+        debugPrint('Push topic update failed (${error.runtimeType}).');
       }
     });
   }
@@ -173,9 +168,13 @@ class PushService {
     if (!_isAvailable()) return false;
     try {
       if (await _store.readCache(permissionAskedKey) != null) return false;
-      await _store.writeCache(permissionAskedKey, 'true');
       final settings = await _messaging.requestPermission();
-      return settings.authorizationStatus == AuthorizationStatus.denied;
+      if (settings.authorizationStatus == AuthorizationStatus.notDetermined) {
+        return false;
+      }
+      await _store.writeCache(permissionAskedKey, 'true');
+      return settings.authorizationStatus == AuthorizationStatus.denied ||
+          settings.authorizationStatus == AuthorizationStatus.deniedPermanently;
     } catch (_) {
       debugPrint('Notification permission request failed.');
       return false;
