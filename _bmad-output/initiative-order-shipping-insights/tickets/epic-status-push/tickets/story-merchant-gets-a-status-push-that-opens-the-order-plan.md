@@ -18,10 +18,9 @@ context:
   - _bmad-output/initiative-order-shipping-insights/ux-system-order-shipping-insights/EXPERIENCE.md
   - AGENTS.md
 warnings:
-  - Built in parallel with the order detail sheet. The push tap routes to `/orders/<orderId>` by that work's contract; until it merges, that path shows the fallback screen.
   - The ticket's "log out, send, tap" check conflicts with unsubscribe on logout, which stops that push arriving. The signed-out path still applies to a push received before logout or after a killed memory-only session, and the routing tests cover it.
   - Topics follow the merchant ID, so any device that knows an ID can subscribe, and an unsubscribe that fails offline leaves the old topic on the device. Both are demo limits for the README.
-  - No emulator run yet. The run-through of Flow 5 waits for the detail sheet, a deploy and the user's Postman call.
+  - The integrated app opened on Android and requested notification permission. Live delivery and tap checks still need deployment and a Postman call.
 deferred:
   - Saving pushes to the Notifications list (cut).
 ---
