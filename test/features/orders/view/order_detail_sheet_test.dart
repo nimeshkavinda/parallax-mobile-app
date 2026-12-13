@@ -29,6 +29,12 @@ OrderDetail _detail({List<Remark> remarks = const []}) => OrderDetail(
       lines: ['Mr. John Deo', '12 Galle Road', 'Colombo 03', 'Sri Lanka'],
     ),
   ],
+  orderHistory: const [
+    OrderSummaryBlock(title: 'Collected', lines: ['Colombo']),
+  ],
+  invoiceHistory: const [
+    OrderSummaryBlock(title: 'Approved', lines: ['LKR 250']),
+  ],
   remarks: remarks,
 );
 
@@ -95,10 +101,10 @@ void main() {
     expect(find.text('COD: Rs. 250.00'), findsOneWidget);
     expect(find.text('Created on: 02/06/2023 09:19'), findsOneWidget);
     expect(find.text('Customer Details'), findsOneWidget);
-    expect(find.byType(Tab), findsOneWidget);
+    expect(find.byType(Tab), findsNWidgets(3));
     expect(find.text('General Remark'), findsOneWidget);
-    expect(find.text('Order History'), findsNothing);
-    expect(find.text('Invoice History'), findsNothing);
+    expect(find.text('Order History'), findsOneWidget);
+    expect(find.text('Invoice History'), findsOneWidget);
     expect(find.byTooltip(OrderDetailSheet.closeLabel), findsOneWidget);
 
     await tester.tap(find.byTooltip(OrderDetailSheet.showRemarksLabel));
@@ -119,6 +125,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(tab).dy, lessThan(before));
     expect(tester.getTopLeft(tab).dy, lessThan(812));
+  });
+
+  testWidgets('tabs show only events for the selected history', (tester) async {
+    await show(tester, Ok(_detail(remarks: _remarks)));
+    await tester.tap(find.byTooltip(OrderDetailSheet.showRemarksLabel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Order History'));
+    await tester.pumpAndSettle();
+    expect(find.text('Collected'), findsOneWidget);
+    expect(find.text('Stock sold out'), findsNothing);
+    await tester.tap(find.text('Invoice History'));
+    await tester.pumpAndSettle();
+    expect(find.text('LKR 250'), findsOneWidget);
+    expect(find.text('Collected'), findsNothing);
+    await tester.tap(find.text('General Remark'));
+    await tester.pumpAndSettle();
+    expect(find.text('Stock sold out'), findsOneWidget);
   });
 
   testWidgets('no remarks shows the empty copy and the add button', (
@@ -168,6 +191,8 @@ void main() {
 
   testWidgets('a blank remark is blocked and keeps focus', (tester) async {
     await show(tester, Ok(_detail()));
+    await tester.ensureVisible(find.byTooltip(OrderDetailSheet.addRemarkLabel));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(OrderDetailSheet.addRemarkLabel));
     await tester.pumpAndSettle();
     final field = find.byKey(const Key('order-remark-field'));
@@ -191,6 +216,8 @@ void main() {
     tester,
   ) async {
     await show(tester, Ok(_detail(remarks: _remarks)));
+    await tester.ensureVisible(find.byTooltip(OrderDetailSheet.addRemarkLabel));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(OrderDetailSheet.addRemarkLabel));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -211,6 +238,8 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Stock sold out')).dy),
     );
 
+    await tester.ensureVisible(find.byTooltip(OrderDetailSheet.addRemarkLabel));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(OrderDetailSheet.addRemarkLabel));
     await tester.pumpAndSettle();
     expect(

@@ -379,6 +379,10 @@ void main() {
 
     for (final (how, close) in <(String, Future<void> Function(WidgetTester))>[
       ('Android back', (tester) => tester.binding.handlePopRoute()),
+      (
+        'a tap over the app bar',
+        (tester) => tester.tapAt(tester.getCenter(find.byType(AppBar))),
+      ),
       ('the close X', (tester) => tester.tap(find.byTooltip('Close'))),
       (
         'a swipe down',
@@ -403,7 +407,7 @@ void main() {
               .path,
           '/orders/A',
         );
-        // The shell's app bar stays above the scrim.
+        // The app bar remains visible behind the barrier.
         expect(find.byType(AppBar), findsOneWidget);
         final cubit = tester
             .element(find.byType(OrderDetailSheet))
