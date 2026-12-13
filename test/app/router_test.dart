@@ -377,8 +377,34 @@ void main() {
       return router;
     }
 
+    for (final inset in [24.0, 48.0]) {
+      testWidgets('order modal clears a $inset navigation bar', (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(375, 812);
+        tester.view.padding = FakeViewPadding(bottom: inset);
+        tester.view.viewPadding = FakeViewPadding(bottom: inset);
+        addTearDown(tester.view.reset);
+        await openList(tester);
+        await tester.tap(find.text('A'));
+        await tester.pumpAndSettle();
+        final card = find.descendant(
+          of: find.byType(OrderDetailSheet),
+          matching: find.byType(Scaffold),
+        );
+        final bottom = tester.getBottomLeft(card).dy;
+        expect(812 - bottom, greaterThanOrEqualTo(inset + 12));
+        if (inset == 24) expect(812 - bottom, closeTo(50, 3));
+        final scroll = find.byKey(const Key('order-detail-scroll'));
+        expect(tester.getBottomLeft(scroll).dy, lessThanOrEqualTo(bottom - 16));
+      });
+    }
+
     for (final (how, close) in <(String, Future<void> Function(WidgetTester))>[
       ('Android back', (tester) => tester.binding.handlePopRoute()),
+      (
+        'a tap over the app bar',
+        (tester) => tester.tapAt(tester.getCenter(find.byType(AppBar))),
+      ),
       ('the close X', (tester) => tester.tap(find.byTooltip('Close'))),
       (
         'a swipe down',
@@ -403,7 +429,7 @@ void main() {
               .path,
           '/orders/A',
         );
-        // The shell's app bar stays above the scrim.
+        // The app bar remains visible behind the barrier.
         expect(find.byType(AppBar), findsOneWidget);
         final cubit = tester
             .element(find.byType(OrderDetailSheet))
