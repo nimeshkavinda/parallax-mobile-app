@@ -16,6 +16,8 @@ import '../features/auth/data/auth_repository.dart';
 import '../features/auth/data/session_repository.dart';
 import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/status_statistics_repository.dart';
+import '../features/notifications/cubit/notifications_cubit.dart';
+import '../features/notifications/data/notifications_repository.dart';
 import '../features/orders/data/export_repository.dart';
 import '../features/orders/data/orders_repository.dart';
 import '../features/tracking/data/tracking_repository.dart';
@@ -68,6 +70,9 @@ class _ParallaxAppState extends State<ParallaxApp> {
   late final SessionRepository _repository;
   late final SessionCubit _session;
   late final PushService _push;
+  late final NotificationsRepository _inbox;
+  late final NotificationsCubit _notifications;
+  late final AppLifecycleListener _lifecycle;
   final _links = OrderLinks();
   late final GoRouter _router;
   late final ThemeData _theme;
@@ -91,7 +96,12 @@ class _ParallaxAppState extends State<ParallaxApp> {
       apiClient: apiClient,
       firebaseReady: () => _repository.firebaseReady,
     );
-    _push = widget.push ?? PushService(store: widget.store);
+    _inbox = NotificationsRepository(widget.store);
+    _notifications = NotificationsCubit(_inbox);
+    _lifecycle = AppLifecycleListener(onResume: _notifications.refresh);
+    _push =
+        widget.push ??
+        PushService(store: widget.store, onUpdate: _notifications.receive);
     _session = SessionCubit(_repository, push: _push);
     apiClient.onExpired = _session.expire;
     _router = buildRouter(session: _session, links: _links);
@@ -121,6 +131,8 @@ class _ParallaxAppState extends State<ParallaxApp> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _notifications.close();
     unawaited(_push.dispose());
     _router.dispose();
     _session.close();
@@ -131,6 +143,7 @@ class _ParallaxAppState extends State<ParallaxApp> {
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
+        RepositoryProvider<NotificationsRepository>.value(value: _inbox),
         RepositoryProvider<AppConfig>.value(value: widget.config),
         RepositoryProvider<SessionRepository>.value(value: _repository),
         RepositoryProvider<AuthRepository>.value(value: _authRepository),
@@ -148,13 +161,21 @@ class _ParallaxAppState extends State<ParallaxApp> {
           value: _statusStatisticsRepository,
         ),
       ],
-      child: BlocProvider<SessionCubit>.value(
-        value: _session,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: _session),
+          BlocProvider.value(value: _notifications),
+        ],
         child: MultiBlocListener(
           listeners: [
             // A login or logout re-runs the router's redirect.
             BlocListener<SessionCubit, SessionState>(
               listener: (context, state) {
+                unawaited(
+                  _notifications.setMerchant(
+                    state is SessionSignedIn ? state.merchant.id : null,
+                  ),
+                );
                 _router.refresh();
                 if (state is SessionSignedOut) {
                   _ordersRepository.clearAddedRemarks();

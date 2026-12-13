@@ -15,6 +15,7 @@ import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/status_statistics_repository.dart';
 import '../features/dashboard/view/dashboard_screen.dart';
 import '../features/dashboard/view/status_statistics_screen.dart';
+import '../features/notifications/view/notifications_screen.dart';
 import '../features/orders/cubit/export_cubit.dart';
 import '../features/orders/cubit/order_detail_cubit.dart';
 import '../features/orders/cubit/orders_cubit.dart';
@@ -77,6 +78,10 @@ GoRouter buildRouter({required SessionCubit session, OrderLinks? links}) {
             child: const TrackingScreen(),
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (context, state) => const NotificationsScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) =>

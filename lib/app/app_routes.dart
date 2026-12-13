@@ -12,6 +12,9 @@ abstract final class AppRoutes {
   /// Status Statistics, opened by "show details" on the Dashboard.
   static const String dashboardStatus = '/dashboard/status';
 
+  /// Status changes received on this device.
+  static const String notifications = '/notifications';
+
   /// My Orders.
   static const String orders = '/orders';
 
@@ -29,5 +32,10 @@ abstract final class AppRoutes {
       '$orders/${Uri.encodeComponent(id)}/track';
 
   /// Paths that need a signed-in merchant.
-  static const List<String> signedIn = [dashboard, dashboardStatus, orders];
+  static const List<String> signedIn = [
+    dashboard,
+    dashboardStatus,
+    orders,
+    notifications,
+  ];
 }

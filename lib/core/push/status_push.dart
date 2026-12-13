@@ -23,7 +23,9 @@ final class StatusPush extends Equatable {
         'status': final String status,
         'merchantId': final String merchantId,
       }
-          when orderId.isNotEmpty =>
+          when orderId.isNotEmpty &&
+              status.isNotEmpty &&
+              merchantId.isNotEmpty =>
         StatusPush(orderId: orderId, status: status, merchantId: merchantId),
       _ => null,
     };

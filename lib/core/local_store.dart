@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:ui';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
@@ -36,9 +38,39 @@ class LocalStore {
   Future<void> writeCache(String key, String value) =>
       SharedPreferencesAsync().setString(key, value);
 
+  // Preferences has no atomic read-modify-write. The FCM engine shares
+  // the VM's name server with the UI, but not its Dart static fields.
+  static Future<void> _pending = Future.value();
+
+  /// Serializes inbox changes with other deliveries and logout.
+  static Future<T> withInboxLock<T>(Future<T> Function() action) {
+    final next = _pending.then((_) async {
+      const name = 'parallax.inbox.lock';
+      final port = ReceivePort();
+      try {
+        for (var attempt = 0; attempt < 100; attempt++) {
+          if (IsolateNameServer.registerPortWithName(port.sendPort, name)) {
+            try {
+              return await action();
+            } finally {
+              IsolateNameServer.removePortNameMapping(name);
+            }
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        throw StateError('Inbox busy');
+      } finally {
+        port.close();
+      }
+    });
+    _pending = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
+  }
+
   /// Removes only this merchant's cached data.
-  Future<void> clearCache() =>
-      SharedPreferencesAsync().clear(allowList: {inbox, dashboard});
+  Future<void> clearCache() => withInboxLock(
+    () => SharedPreferencesAsync().clear(allowList: {inbox, dashboard}),
+  );
 
   Future<File> _marker() async {
     final directory = await getApplicationSupportDirectory();
