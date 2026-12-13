@@ -60,3 +60,11 @@ app.*.map.json
 /lib/firebase_options.dart
 /android/app/google-services.json
 /ios/Runner/GoogleService-Info.plist
+
+# Cloud Functions build output, dependencies and local secrets
+/functions/node_modules/
+/functions/lib/
+/functions/.secret.local
+
+# Real Postman environment with the status API key. Commit postman/environment.example instead.
+/postman/parallax.postman_environment.json

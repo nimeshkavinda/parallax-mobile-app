@@ -21,18 +21,33 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "x-mock-match-request-body", "value": "true" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-match-request-body",
+                "value": "true"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"email\":\"demo@example.com\",\"password\":\"demo1234\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             },
             "description": "Checks the merchant's email and password. Returns a token and the merchant profile, or 401 for a wrong password. The x-mock-match-request-body header makes the mock pick the example whose body matches the request."
           },
@@ -42,24 +57,39 @@
               "originalRequest": {
                 "method": "POST",
                 "header": [
-                  { "key": "Content-Type", "value": "application/json" }
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
                 ],
                 "body": {
                   "mode": "raw",
                   "raw": "{\"email\":\"demo@example.com\",\"password\":\"demo1234\"}",
-                  "options": { "raw": { "language": "json" } }
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 },
                 "url": {
                   "raw": "{{baseUrl}}/auth/login",
-                  "host": ["{{baseUrl}}"],
-                  "path": ["auth", "login"]
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
                 }
               },
               "status": "OK",
               "code": 200,
               "_postman_previewlanguage": "json",
               "header": [
-                { "key": "Content-Type", "value": "application/json" }
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
               ],
               "body": "{\n  \"token\": \"mock-token-mc-0002\",\n  \"merchant\": {\n    \"id\": \"MC-0002\",\n    \"name\": \"Iphone Store\",\n    \"email\": \"demo@example.com\"\n  }\n}"
             },
@@ -68,24 +98,39 @@
               "originalRequest": {
                 "method": "POST",
                 "header": [
-                  { "key": "Content-Type", "value": "application/json" }
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
                 ],
                 "body": {
                   "mode": "raw",
                   "raw": "{\"email\":\"demo@example.com\",\"password\":\"wrong-password\"}",
-                  "options": { "raw": { "language": "json" } }
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 },
                 "url": {
                   "raw": "{{baseUrl}}/auth/login",
-                  "host": ["{{baseUrl}}"],
-                  "path": ["auth", "login"]
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
                 }
               },
               "status": "Unauthorized",
               "code": 401,
               "_postman_previewlanguage": "json",
               "header": [
-                { "key": "Content-Type", "value": "application/json" }
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
               ],
               "body": "{\n  \"error\": {\n    \"code\": \"invalid_credentials\",\n    \"message\": \"Wrong email or password.\"\n  }\n}"
             }
@@ -101,12 +146,19 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Authorization", "value": "Bearer mock-token-mc-0002" }
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
             ],
             "url": {
               "raw": "{{baseUrl}}/dashboard",
-              "host": ["{{baseUrl}}"],
-              "path": ["dashboard"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
             },
             "description": "Numbers for the Dashboard's Orders and Finance Statistics cards. Money values are in LKR. The app shortens them for display, so 3124 shows as 3.1k."
           },
@@ -118,15 +170,22 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/dashboard",
-                  "host": ["{{baseUrl}}"],
-                  "path": ["dashboard"]
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "dashboard"
+                  ]
                 }
               },
               "status": "OK",
               "code": 200,
               "_postman_previewlanguage": "json",
               "header": [
-                { "key": "Content-Type", "value": "application/json" }
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
               ],
               "body": "{\n  \"orders\": {\n    \"count\": 3124,\n    \"deliveryCharge\": 4812.5\n  },\n  \"finance\": {\n    \"invoiceValue\": 234112.75,\n    \"pendingInvoice\": 122318.0,\n    \"paidInvoiceValue\": 678742.25,\n    \"approvedInvoice\": 101095.5\n  }\n}"
             }
@@ -137,12 +196,20 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Authorization", "value": "Bearer mock-token-mc-0002" }
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
             ],
             "url": {
               "raw": "{{baseUrl}}/dashboard/status",
-              "host": ["{{baseUrl}}"],
-              "path": ["dashboard", "status"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "status"
+              ]
             },
             "description": "Per-status numbers for the Status Statistics screen, one page at a time. With no query it returns the first six statuses and hasMore true; ?page=2 returns the last three and hasMore false. Delivery charges are in LKR and ratio is a whole percent, shown as given."
           },
@@ -154,15 +221,23 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/dashboard/status",
-                  "host": ["{{baseUrl}}"],
-                  "path": ["dashboard", "status"]
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "dashboard",
+                    "status"
+                  ]
                 }
               },
               "status": "OK",
               "code": 200,
               "_postman_previewlanguage": "json",
               "header": [
-                { "key": "Content-Type", "value": "application/json" }
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
               ],
               "body": "{\n  \"statuses\": [\n    {\n      \"status\": \"Pickup Rider Assigned\",\n      \"orders\": 76,\n      \"deliveryCharge\": 50371.5,\n      \"ratio\": 67\n    },\n    {\n      \"status\": \"Picked Up\",\n      \"orders\": 14,\n      \"deliveryCharge\": 9278.0,\n      \"ratio\": 12\n    },\n    {\n      \"status\": \"Confirmed\",\n      \"orders\": 9,\n      \"deliveryCharge\": 5964.25,\n      \"ratio\": 8\n    },\n    {\n      \"status\": \"Cancelled\",\n      \"orders\": 5,\n      \"deliveryCharge\": 3313.5,\n      \"ratio\": 4\n    },\n    {\n      \"status\": \"Delivered\",\n      \"orders\": 3,\n      \"deliveryCharge\": 1988.0,\n      \"ratio\": 3\n    },\n    {\n      \"status\": \"Partially Delivered\",\n      \"orders\": 2,\n      \"deliveryCharge\": 1325.75,\n      \"ratio\": 2\n    }\n  ],\n  \"hasMore\": true\n}"
             },
@@ -173,16 +248,29 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/dashboard/status?page=2",
-                  "host": ["{{baseUrl}}"],
-                  "path": ["dashboard", "status"],
-                  "query": [{ "key": "page", "value": "2" }]
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "dashboard",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "2"
+                    }
+                  ]
                 }
               },
               "status": "OK",
               "code": 200,
               "_postman_previewlanguage": "json",
               "header": [
-                { "key": "Content-Type", "value": "application/json" }
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
               ],
               "body": "{\n  \"statuses\": [\n    {\n      \"status\": \"Draft\",\n      \"orders\": 2,\n      \"deliveryCharge\": 1325.5,\n      \"ratio\": 2\n    },\n    {\n      \"status\": \"Rescheduled\",\n      \"orders\": 1,\n      \"deliveryCharge\": 662.75,\n      \"ratio\": 1\n    },\n    {\n      \"status\": \"Failed To Deliver\",\n      \"orders\": 1,\n      \"deliveryCharge\": 662.75,\n      \"ratio\": 1\n    }\n  ],\n  \"hasMore\": false\n}"
             }
@@ -241,6 +329,45 @@
               "body": "{\n  \"orders\": [\n    {\n      \"id\": \"CF0003034\",\n      \"status\": \"Confirmed\"\n    },\n    {\n      \"id\": \"CFC0060300\",\n      \"status\": \"Cancelled\"\n    },\n    {\n      \"id\": \"CF0003035\",\n      \"status\": \"Picked Up\"\n    },\n    {\n      \"id\": \"CF0003036\",\n      \"status\": \"Delivered\"\n    },\n    {\n      \"id\": \"CF0003037\",\n      \"status\": \"Pickup Rider Assigned\"\n    },\n    {\n      \"id\": \"CF0003038\",\n      \"status\": \"Partially Delivered\"\n    },\n    {\n      \"id\": \"CF0003039\",\n      \"status\": \"Cancelled\"\n    },\n    {\n      \"id\": \"CF0003040\",\n      \"status\": \"Draft\"\n    },\n    {\n      \"id\": \"CF0003041\",\n      \"status\": \"Failed To Deliver\"\n    }\n  ]\n}"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "Status API",
+      "description": "Calls the updateOrderStatus Cloud Function, not the mock. Needs the environment from postman/environment.example with STATUS_FUNCTION_URL and STATUS_API_KEY set. See postman/README.md.",
+      "item": [
+        {
+          "name": "Update order status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{STATUS_API_KEY}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"CFC0060300\",\n  \"merchantId\": \"MC-0002\",\n  \"status\": \"Delivered\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{STATUS_FUNCTION_URL}}",
+              "host": [
+                "{{STATUS_FUNCTION_URL}}"
+              ]
+            },
+            "description": "Sets an order's live status. Returns 200 with orderId, status and updatedAt; 401 for a missing or wrong x-api-key; 400 for a bad body or an unknown status; 405 for any method but POST; 500 when the write fails. Errors are {error: {code, message}}."
+          },
+          "response": []
         }
       ]
     }

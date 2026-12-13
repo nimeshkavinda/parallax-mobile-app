@@ -1,0 +1,18 @@
+{
+  "name": "Parallax status API",
+  "values": [
+    {
+      "key": "STATUS_FUNCTION_URL",
+      "value": "https://asia-south1-your-project-id.cloudfunctions.net/updateOrderStatus",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "STATUS_API_KEY",
+      "value": "paste-the-status-api-key-here",
+      "type": "secret",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}
