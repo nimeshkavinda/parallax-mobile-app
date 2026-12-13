@@ -57,8 +57,10 @@ void main() {
   late StreamController<RemoteMessage> opened;
   late MemoryStore store;
   late List<String> openedOrders;
+  late List<String> deliveries;
 
   PushService service({bool available = true}) => PushService(
+    onUpdate: (update) async => deliveries.add(update.id),
     messaging: messaging,
     notifications: notifications,
     foregroundMessages: foreground.stream,
@@ -74,6 +76,7 @@ void main() {
     opened = StreamController<RemoteMessage>();
     store = MemoryStore();
     openedOrders = [];
+    deliveries = [];
     when(
       () => notifications.initialize(
         settings: any(named: 'settings'),
@@ -103,6 +106,27 @@ void main() {
     unawaited(foreground.close());
     unawaited(opened.close());
   });
+
+  test(
+    'launch, foreground and background taps forward the FCM delivery ID',
+    () async {
+      const message = RemoteMessage(messageId: 'delivery', data: _statusData);
+      when(() => messaging.getInitialMessage())
+          .thenAnswer((_) async => message);
+      final push = service();
+      await push.start(onOpenOrder: openedOrders.add);
+      expect(deliveries, ['delivery']);
+      foreground.add(message);
+      await pumpEventQueue();
+      expect(deliveries, ['delivery', 'delivery']);
+      opened.add(message);
+      opened.add(const RemoteMessage(data: {'type': 'promo'}));
+      await pumpEventQueue();
+      expect(deliveries, ['delivery', 'delivery', 'delivery']);
+      expect(openedOrders, ['CFC0060300', 'CFC0060300']);
+      await push.dispose();
+    },
+  );
 
   group('tap routing', () {
     test('a tap on a background push opens its order', () async {

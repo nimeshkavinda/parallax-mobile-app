@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:parallax_mobile_app/app/app_routes.dart';
 import 'package:parallax_mobile_app/app/router.dart';
@@ -18,6 +18,8 @@ import 'package:parallax_mobile_app/features/dashboard/data/dashboard_repository
 import 'package:parallax_mobile_app/features/dashboard/data/status_statistics_repository.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/status_statistics_screen.dart';
+import 'package:parallax_mobile_app/features/notifications/cubit/notifications_cubit.dart';
+import 'package:parallax_mobile_app/features/notifications/data/notifications_repository.dart';
 import 'package:parallax_mobile_app/features/orders/cubit/export_cubit.dart';
 import 'package:parallax_mobile_app/features/orders/cubit/order_detail_cubit.dart';
 import 'package:parallax_mobile_app/features/orders/cubit/orders_cubit.dart';
@@ -32,6 +34,7 @@ import 'package:parallax_mobile_app/features/tracking/cubit/tracking_cubit.dart'
 import 'package:parallax_mobile_app/features/tracking/data/tracking_repository.dart';
 import 'package:parallax_mobile_app/features/tracking/view/tracking_screen.dart';
 
+import '../helpers/memory_store.dart';
 import '../helpers/mocks.dart';
 
 class _TrackingRepository extends Mock implements TrackingRepository {}
@@ -96,8 +99,14 @@ Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
           value: MockStatusStatisticsRepository(),
         ),
       ],
-      child: BlocProvider.value(
-        value: session,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) =>
+                NotificationsCubit(NotificationsRepository(MemoryStore())),
+          ),
+          BlocProvider.value(value: session),
+        ],
         child: BlocListener<SessionCubit, SessionState>(
           listener: (_, _) => router.refresh(),
           child: MaterialApp.router(

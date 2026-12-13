@@ -82,18 +82,20 @@ After mock login, the full build signs in to Firebase anonymously and subscribes
 
 - Merchant splash, login, session restore, logout and error messages.
 - Order, finance and status statistics from the Postman mock.
-- Orders by status, live tile counts on refresh, local Excel downloads and session remarks.
+- Orders by status, live tile counts on refresh, local Excel downloads, order and invoice history tabs, and session remarks.
 - A simulated route for `CF0003034`, the status API and Android push handling. A live Postman update delivered a notification that opened the updated order on Android.
+- The bell shows the unread count. Open Notifications to clear it and review the latest 50 status updates on this device. Tap a row to open its order. Logout clears the list.
 - Reviewer setup, implementation notes and automated tests.
 
 ### Not built in the time frame
 
 - No Cloud Storage archive or Firestore export metadata. The workbook stays in Downloads.
-- No in-app notification history. Android notifications still open orders.
 - No Firestore remark persistence. Added remarks disappear on logout or restart.
-- Real merchant authentication, live GPS, iOS push, password recovery and invoice and order history tabs fall outside the demo.
+- Real merchant authentication, live GPS, iOS push and password recovery fall outside the demo.
 
 ## Demo limits
+
+Android can show a tray alert without running the background handler. Tapping the alert also saves the update for an active session. Dismissed alerts can be missing from the inbox.
 
 The mock returns a static token. Firebase has no merchant isolation. Any signed-in client can read every status, and clients cannot write statuses. App Check is disabled. The `updateOrderStatus` endpoint trusts the caller's `merchantId`. Anyone with the key can change any order. A client that knows a merchant ID can subscribe to its notification topic. If logout happens offline, the device may keep receiving alerts until the app retries removal on a later session change. For production, verify order ownership on the server, issue custom tokens with a `merchantId` claim, enforce that claim in Firestore rules and restrict notification recipients.
 

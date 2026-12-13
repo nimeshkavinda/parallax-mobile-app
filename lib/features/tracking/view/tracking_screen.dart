@@ -10,6 +10,7 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../core/widgets/skeleton_block.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../dashboard/view/dashboard_error_card.dart';
+import '../../notifications/view/notifications_screen.dart';
 import '../../orders/view/order_status_chip.dart';
 import '../cubit/tracking_cubit.dart';
 import 'parcel_map.dart';
@@ -23,6 +24,7 @@ class TrackingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        actions: const [NotificationBell()],
         leading: BackButton(
           onPressed: () {
             if (context.canPop()) {

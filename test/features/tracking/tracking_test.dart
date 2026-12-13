@@ -13,6 +13,8 @@ import 'package:parallax_mobile_app/app/theme/app_theme.dart';
 import 'package:parallax_mobile_app/core/errors/app_failure.dart';
 import 'package:parallax_mobile_app/core/network/api_client.dart';
 import 'package:parallax_mobile_app/core/result/result.dart';
+import 'package:parallax_mobile_app/features/notifications/cubit/notifications_cubit.dart';
+import 'package:parallax_mobile_app/features/notifications/data/notifications_repository.dart';
 import 'package:parallax_mobile_app/features/orders/data/order.dart';
 import 'package:parallax_mobile_app/features/tracking/cubit/tracking_cubit.dart';
 import 'package:parallax_mobile_app/features/tracking/data/parcel_route.dart';
@@ -21,6 +23,7 @@ import 'package:parallax_mobile_app/features/tracking/view/parcel_map.dart';
 import 'package:parallax_mobile_app/features/tracking/view/tracking_screen.dart';
 
 import '../../helpers/fake_http_adapter.dart';
+import '../../helpers/memory_store.dart';
 import '../../helpers/skeleton.dart';
 
 class _Repository extends Mock implements TrackingRepository {}
@@ -213,8 +216,14 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: BlocProvider(
-          create: (_) => TrackingCubit(repository, 'A')..load(),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  NotificationsCubit(NotificationsRepository(MemoryStore())),
+            ),
+            BlocProvider(create: (_) => TrackingCubit(repository, 'A')..load()),
+          ],
           child: const TrackingScreen(),
         ),
       ),

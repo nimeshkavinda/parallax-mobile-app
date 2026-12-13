@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:parallax_mobile_app/app/app_routes.dart';
 import 'package:parallax_mobile_app/app/shell/signed_in_shell.dart';
@@ -9,7 +9,10 @@ import 'package:parallax_mobile_app/app/theme/app_theme.dart';
 import 'package:parallax_mobile_app/core/config/app_config.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_cubit.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_state.dart';
+import 'package:parallax_mobile_app/features/notifications/cubit/notifications_cubit.dart';
+import 'package:parallax_mobile_app/features/notifications/data/notifications_repository.dart';
 
+import '../../helpers/memory_store.dart';
 import '../../helpers/mocks.dart';
 
 const _config = AppConfig(
@@ -51,8 +54,14 @@ Future<(GoRouter, SessionCubit, MockSessionRepository)> _pumpShell(
   await tester.pumpWidget(
     RepositoryProvider<AppConfig>.value(
       value: _config,
-      child: BlocProvider.value(
-        value: session,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) =>
+                NotificationsCubit(NotificationsRepository(MemoryStore())),
+          ),
+          BlocProvider.value(value: session),
+        ],
         child: MaterialApp.router(theme: buildAppTheme(), routerConfig: router),
       ),
     ),
