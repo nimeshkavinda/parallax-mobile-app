@@ -49,13 +49,13 @@ Save the deployed `updateOrderStatus` URL. Rebuild the app, sign in and allow no
 
 ## How the app works
 
-State management uses Cubit from `flutter_bloc`, the bloc library's lighter API. Views render Cubit state. Repositories call Dio, Firebase and device storage, then return a result. A shared failure mapper gives each screen consistent error text. See the [architecture decisions](_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md) on layers and failures (AD-1 and AD-2).
+State management uses Cubit from `flutter_bloc`, the bloc library's lighter API. Views render Cubit state. Repositories call Dio, Firebase and device storage, then return a result. A shared failure mapper gives each screen consistent error text. Views never call Dio or Firebase directly, and repositories never throw: each returns either a value or a typed failure. The [architecture decisions](_bmad-output/initiative-order-shipping-insights/arch-spine-order-shipping-insights/arch-spine-order-shipping-insights.md) explain each choice.
 
-Postman replays fixed examples. To keep changes visible across refreshes, the orders repository applies Firestore statuses by order ID before it counts or filters rows (AD-3 and AD-4). If the live read fails, merchants can still browse mock orders. Dashboard statistics use a separate fixed example, so totals can differ from My Orders.
+Postman replays fixed examples. To keep changes visible across refreshes, the orders repository applies Firestore statuses by order ID before it counts or filters rows. The mock stays the source of every read, and Firestore only overlays the statuses changed through the status API. If the live read fails, merchants can still browse mock orders. Dashboard statistics use a separate fixed example, so totals can differ from My Orders.
 
 A slow second page could undo a refresh. Status Statistics discards stale responses. Returning from an order list also refreshes the grid even when an older request is still running.
 
-After mock login, the app signs in to Firebase anonymously and subscribes to the merchant topic. The `updateOrderStatus` Function checks the key and status, then writes `orderStatus/{orderId}`. On creation or a status change, `sendStatusPush` sends a Firebase Cloud Messaging notification to `merchant-<merchantId>`. Foreground, background and launch taps all open the same detail sheet (AD-5 through AD-8).
+After mock login, the app signs in to Firebase anonymously and subscribes to the merchant topic. The `updateOrderStatus` Function checks the key and status, then writes `orderStatus/{orderId}`. On creation or a status change, `sendStatusPush` sends a Firebase Cloud Messaging notification to `merchant-<merchantId>`. Foreground, background and launch taps all open the same detail sheet.
 
 ## Coverage
 
