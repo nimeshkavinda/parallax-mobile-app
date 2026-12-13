@@ -121,7 +121,8 @@ GoRouter buildRouter({required SessionCubit session, OrderLinks? links}) {
                   final composing =
                       state.uri.queryParameters['remark'] == 'new';
                   return _SheetPage(
-                    key: state.pageKey,
+                    // The route template alone would reuse the open sheet.
+                    key: ValueKey((state.pageKey, id, state.extra)),
                     builder: (context) => switch (session.state) {
                       SessionSignedIn(:final merchant) => BlocProvider(
                         create: (context) => OrderDetailCubit(

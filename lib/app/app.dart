@@ -84,7 +84,10 @@ class _ParallaxAppState extends State<ParallaxApp> {
     _statusStatisticsRepository = StatusStatisticsRepository(
       apiClient: apiClient,
     );
-    _ordersRepository = OrdersRepository(apiClient: apiClient);
+    _ordersRepository = OrdersRepository(
+      apiClient: apiClient,
+      firebaseReady: () => _repository.firebaseReady,
+    );
     _push = widget.push ?? PushService(store: widget.store);
     _session = SessionCubit(_repository, push: _push);
     apiClient.onExpired = _session.expire;
@@ -147,7 +150,9 @@ class _ParallaxAppState extends State<ParallaxApp> {
             BlocListener<SessionCubit, SessionState>(
               listener: (context, state) {
                 _router.refresh();
-                if (state is SessionSignedOut) _ordersRepository.clearAddedRemarks();
+                if (state is SessionSignedOut) {
+                  _ordersRepository.clearAddedRemarks();
+                }
                 if (state case SessionSignedIn(warning: final warning?)) {
                   _messenger.currentState?.showSnackBar(
                     SnackBar(content: Text(failureMessage(warning))),

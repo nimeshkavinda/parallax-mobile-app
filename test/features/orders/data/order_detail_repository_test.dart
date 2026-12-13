@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -71,6 +72,35 @@ void main() {
     Ok(:final value) => value,
     Err(:final failure) => throw TestFailure('Expected Ok, got $failure'),
   };
+
+  test(
+    'a fast order response waits for sign-in before reading live status',
+    () async {
+      final ready = Completer<Result<void>>();
+      final waiting = Completer<void>();
+      var reads = 0;
+      final repository = OrdersRepository(
+        apiClient: ApiClient(
+          baseUrl: 'https://mock.test',
+          adapter: FakeHttpAdapter([jsonResponse(200, _body)]),
+        ),
+        firebaseReady: () {
+          waiting.complete();
+          return ready.future;
+        },
+        readStatuses: (ids) async {
+          reads++;
+          return {ids.single: 'Delivered'};
+        },
+      );
+      final pending = repository.fetchOrder('A');
+      await waiting.future;
+      expect(reads, 0);
+      ready.complete(const Ok(null));
+      expect(value(await pending).status, 'Delivered');
+      expect(reads, 1);
+    },
+  );
 
   test('every listed order has a matching detail example', () async {
     final repository = build([jsonResponse(200, _example('/orders'))]);

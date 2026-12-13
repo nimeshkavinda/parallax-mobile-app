@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +11,7 @@ import 'package:parallax_mobile_app/core/push/push_service.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_cubit.dart';
 import 'package:parallax_mobile_app/features/auth/view/login_screen.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dart';
+import 'package:parallax_mobile_app/features/orders/view/order_detail_sheet.dart';
 
 import '../helpers/fake_http_adapter.dart';
 import '../helpers/memory_store.dart';
@@ -30,21 +30,29 @@ const _loginBody =
 
 const _orderLocation = '/orders/CFC0060300';
 
-/// Answers the mock's login and dashboard calls by path.
-ResponseBody _mock(RequestOptions options) => switch (options.path) {
-  '/auth/login' => jsonResponse(200, _loginBody)(options) as ResponseBody,
-  '/dashboard' => jsonResponse(200, demoDashboardBody)(options) as ResponseBody,
-  _ => jsonResponse(404, '{}')(options) as ResponseBody,
-};
-
 void main() {
   late _Push push;
   late OpenOrder openOrder;
   String? launchOrder;
+  late String status;
+
+  FakeHandler responseFor(Uri uri) => switch (uri.path) {
+    '/auth/login' => jsonResponse(200, _loginBody),
+    '/dashboard' => jsonResponse(200, demoDashboardBody),
+    '/orders' => jsonResponse(200, '{"orders":[]}'),
+    _orderLocation || '/orders/CF0003034' => jsonResponse(
+      200,
+      '{"id":"${uri.pathSegments.last}","status":"$status",'
+      '"cod":200,"weight":"1kg","createdAt":"2026-12-13T10:00:00Z",'
+      '"summary":[],"remarks":[]}',
+    ),
+    _ => jsonResponse(404, '{}'),
+  };
 
   setUp(() {
     push = _Push();
     launchOrder = null;
+    status = 'Delivered';
     when(() => push.start(onOpenOrder: any(named: 'onOpenOrder')))
         .thenAnswer((invocation) async {
           openOrder = invocation.namedArguments[#onOpenOrder] as OpenOrder;
@@ -66,7 +74,9 @@ void main() {
         push: push,
         apiClient: ApiClient(
           baseUrl: _config.mockBaseUrl,
-          adapter: FakeHttpAdapter(List.filled(20, _mock)),
+          adapter: FakeHttpAdapter(
+            List.filled(20, (options) => responseFor(options.uri)(options)),
+          ),
         ),
       ),
     );
@@ -91,14 +101,41 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a tap while signed in opens the order', (tester) async {
+  void expectOrder(WidgetTester tester, {String id = 'CFC0060300'}) {
+    expect(location(tester), '/orders/$id');
+    final sheet = find.byType(OrderDetailSheet);
+    expect(sheet, findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text(id)), findsOneWidget);
+    expect(
+      find.descendant(of: sheet, matching: find.text(status)),
+      findsOneWidget,
+    );
+  }
+
+  testWidgets('a tap replaces an open sheet and reloads the same order', (
+    tester,
+  ) async {
     await pumpApp(tester, savedSession: _loginBody);
     expect(find.byType(DashboardScreen), findsOneWidget);
 
     openOrder('CFC0060300');
     await tester.pumpAndSettle();
+    expectOrder(tester);
 
-    expect(location(tester), _orderLocation);
+    status = 'Confirmed';
+    openOrder('CF0003034');
+    await tester.pumpAndSettle();
+    expectOrder(tester, id: 'CF0003034');
+
+    status = 'Delivered';
+    openOrder('CF0003034');
+    await tester.pumpAndSettle();
+    expectOrder(tester, id: 'CF0003034');
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(OrderDetailSheet), findsNothing);
+    expect(location(tester), AppRoutes.orders);
   });
 
   testWidgets('a tap while signed out opens login, then the order', (
@@ -113,7 +150,7 @@ void main() {
 
     await login(tester);
 
-    expect(location(tester), _orderLocation);
+    expectOrder(tester);
   });
 
   testWidgets('a tap after logout goes through login to the order', (
@@ -131,7 +168,7 @@ void main() {
     await tester.pumpAndSettle();
     await login(tester);
 
-    expect(location(tester), _orderLocation);
+    expectOrder(tester);
   });
 
   testWidgets('the launch push of a killed, remembered app opens the order', (
@@ -141,7 +178,7 @@ void main() {
 
     await pumpApp(tester, savedSession: _loginBody);
 
-    expect(location(tester), _orderLocation);
+    expectOrder(tester);
     verify(() => push.setMerchant('MC-0002')).called(1);
   });
 
@@ -155,7 +192,7 @@ void main() {
 
     await login(tester);
 
-    expect(location(tester), _orderLocation);
+    expectOrder(tester);
   });
 
   testWidgets('a held order opens once: the next login goes to Dashboard', (
@@ -165,7 +202,7 @@ void main() {
     openOrder('CFC0060300');
     await tester.pumpAndSettle();
     await login(tester);
-    expect(location(tester), _orderLocation);
+    expectOrder(tester);
 
     await BlocProvider.of<SessionCubit>(
       tester.element(find.byType(Navigator).first),

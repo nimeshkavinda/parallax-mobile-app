@@ -23,9 +23,11 @@ class OrdersRepository {
   OrdersRepository({
     required ApiClient apiClient,
     StatusReader readStatuses = _readStatuses,
+    this._firebaseReady,
   }) : _api = apiClient,
        _reader = readStatuses;
 
+  final Future<Result<void>> Function()? _firebaseReady;
   final ApiClient _api;
   final StatusReader _reader;
   final Map<String, List<Remark>> _added = {};
@@ -99,9 +101,14 @@ class OrdersRepository {
   /// sign in on this device never sees them. Called when the session ends.
   void clearAddedRemarks() => _added.clear();
 
+  Future<Map<String, String>> _afterSignIn(List<String> ids) async {
+    if (await _firebaseReady?.call() is Err) return const {};
+    return _reader(ids);
+  }
+
   Future<Map<String, String>> _liveStatuses(List<String> ids) async {
     try {
-      return await _reader(ids).timeout(const Duration(seconds: 5));
+      return await _afterSignIn(ids).timeout(const Duration(seconds: 5));
     } catch (error) {
       debugPrint(
         'Order status read failed (${error.runtimeType}). Using mock statuses.',

@@ -14,10 +14,7 @@ import 'app_routes.dart';
 class OrderLinks {
   String? _pending;
   bool _delivered = false;
-
-  /// Detail sheet location for order [orderId].
-  static String location(String orderId) =>
-      '${AppRoutes.orders}/${Uri.encodeComponent(orderId)}';
+  int _tap = 0;
 
   /// The order location waiting for a sign-in, if any.
   String? get pending => _pending;
@@ -47,11 +44,12 @@ class OrderLinks {
     required GoRouter router,
     required SessionState session,
   }) {
-    final target = location(orderId);
+    final target = AppRoutes.orderDetail(orderId);
     _delivered = false;
     if (session is SessionSignedIn) {
       _pending = null;
-      router.go(target);
+      // Even a second tap on the same order needs a fresh status read.
+      router.go(target, extra: ++_tap);
       return;
     }
     _pending = target;

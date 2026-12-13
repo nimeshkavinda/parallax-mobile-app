@@ -75,6 +75,9 @@ class SessionRepository {
     }
   }
 
+  /// Lets protected reads wait for the current sign-in without delaying login.
+  Future<Result<void>> get firebaseReady => _firebaseWork;
+
   /// Queues sign-in so a late completion cannot reverse a sign-out.
   Future<Result<void>> signInAnonymously() => _queueFirebase(true);
 
