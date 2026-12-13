@@ -49,3 +49,22 @@ app.*.map.json
 
 # Design screenshots copied from the assignment Figma (reference only)
 /figma/
+
+# Local app config with real values, never committed. Commit config/dev.example.json instead.
+/config/dev.json
+
+!/scripts/
+/scripts/*
+!/scripts/wizard-accounts.sh
+/.wizard.local.env
+/lib/firebase_options.dart
+/android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist
+
+# Cloud Functions build output, dependencies and local secrets
+/functions/node_modules/
+/functions/lib/
+/functions/.secret.local
+
+# Real Postman environment with the status API key. Commit postman/environment.example instead.
+/postman/parallax.postman_environment.json

@@ -1,0 +1,736 @@
+{
+  "info": {
+    "_postman_id": "5f0c2a8e-3b1d-4d6e-9a47-2c8f1e6b9d30",
+    "name": "Parallax merchant mock",
+    "description": "Mock backend for the merchant app. Create a Postman Mock Server from this collection and put its URL in config/dev.json as MOCK_BASE_URL. See postman/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://your-mock-id.mock.pstmn.io",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Log in",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-mock-match-request-body", "value": "true" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"demo@example.com\",\"password\":\"demo1234\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Checks the merchant's email and password. Returns a token and the merchant profile, or 401 for a wrong password. The x-mock-match-request-body header makes the mock pick the example whose body matches the request."
+          },
+          "response": [
+            {
+              "name": "Log in: success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\":\"demo@example.com\",\"password\":\"demo1234\"}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "login"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"token\": \"mock-token-mc-0002\",\n  \"merchant\": {\n    \"id\": \"MC-0002\",\n    \"name\": \"Iphone Store\",\n    \"email\": \"demo@example.com\"\n  }\n}"
+            },
+            {
+              "name": "Log in: wrong password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\":\"demo@example.com\",\"password\":\"wrong-password\"}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "login"]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_credentials\",\n    \"message\": \"Wrong email or password.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get dashboard statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer mock-token-mc-0002" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard"]
+            },
+            "description": "Numbers for the Dashboard's Orders and Finance Statistics cards. Money values are in LKR. The app shortens them for display, so 3124 shows as 3.1k."
+          },
+          "response": [
+            {
+              "name": "Dashboard: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/dashboard",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dashboard"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"orders\": {\n    \"count\": 3124,\n    \"deliveryCharge\": 4812.5\n  },\n  \"finance\": {\n    \"invoiceValue\": 234112.75,\n    \"pendingInvoice\": 122318.0,\n    \"paidInvoiceValue\": 678742.25,\n    \"approvedInvoice\": 101095.5\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get status statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer mock-token-mc-0002" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard", "status"]
+            },
+            "description": "Per-status numbers for the Status Statistics screen, one page at a time. With no query it returns the first six statuses and hasMore true; ?page=2 returns the last three and hasMore false. Delivery charges are in LKR and ratio is a whole percent, shown as given."
+          },
+          "response": [
+            {
+              "name": "Status statistics: page 1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/dashboard/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dashboard", "status"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"statuses\": [\n    {\n      \"status\": \"Pickup Rider Assigned\",\n      \"orders\": 76,\n      \"deliveryCharge\": 50371.5,\n      \"ratio\": 67\n    },\n    {\n      \"status\": \"Picked Up\",\n      \"orders\": 14,\n      \"deliveryCharge\": 9278.0,\n      \"ratio\": 12\n    },\n    {\n      \"status\": \"Confirmed\",\n      \"orders\": 9,\n      \"deliveryCharge\": 5964.25,\n      \"ratio\": 8\n    },\n    {\n      \"status\": \"Cancelled\",\n      \"orders\": 5,\n      \"deliveryCharge\": 3313.5,\n      \"ratio\": 4\n    },\n    {\n      \"status\": \"Delivered\",\n      \"orders\": 3,\n      \"deliveryCharge\": 1988.0,\n      \"ratio\": 3\n    },\n    {\n      \"status\": \"Partially Delivered\",\n      \"orders\": 2,\n      \"deliveryCharge\": 1325.75,\n      \"ratio\": 2\n    }\n  ],\n  \"hasMore\": true\n}"
+            },
+            {
+              "name": "Status statistics: page 2",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/dashboard/status?page=2",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dashboard", "status"],
+                  "query": [{ "key": "page", "value": "2" }]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"statuses\": [\n    {\n      \"status\": \"Draft\",\n      \"orders\": 2,\n      \"deliveryCharge\": 1325.5,\n      \"ratio\": 2\n    },\n    {\n      \"status\": \"Rescheduled\",\n      \"orders\": 1,\n      \"deliveryCharge\": 662.75,\n      \"ratio\": 1\n    },\n    {\n      \"status\": \"Failed To Deliver\",\n      \"orders\": 1,\n      \"deliveryCharge\": 662.75,\n      \"ratio\": 1\n    }\n  ],\n  \"hasMore\": false\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Get orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Orders: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"orders\": [\n    {\n      \"id\": \"CF0003034\",\n      \"status\": \"Confirmed\",\n      \"route\": {\n        \"origin\": \"Nugegoda\",\n        \"destination\": \"Colombo 01\",\n        \"points\": [\n          [\n            6.8649,\n            79.8997\n          ],\n          [\n            6.875,\n            79.889\n          ],\n          [\n            6.885,\n            79.875\n          ],\n          [\n            6.899,\n            79.865\n          ],\n          [\n            6.914,\n            79.856\n          ],\n          [\n            6.934,\n            79.844\n          ]\n        ],\n        \"currentIndex\": 3\n      }\n    },\n    {\n      \"id\": \"CFC0060300\",\n      \"status\": \"Cancelled\"\n    },\n    {\n      \"id\": \"CF0003035\",\n      \"status\": \"Picked Up\"\n    },\n    {\n      \"id\": \"CF0003036\",\n      \"status\": \"Delivered\"\n    },\n    {\n      \"id\": \"CF0003037\",\n      \"status\": \"Pickup Rider Assigned\"\n    },\n    {\n      \"id\": \"CF0003038\",\n      \"status\": \"Partially Delivered\"\n    },\n    {\n      \"id\": \"CF0003039\",\n      \"status\": \"Cancelled\"\n    },\n    {\n      \"id\": \"CF0003040\",\n      \"status\": \"Draft\"\n    },\n    {\n      \"id\": \"CF0003041\",\n      \"status\": \"Failed To Deliver\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get order CF0003034",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/CF0003034",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "CF0003034"
+              ]
+            },
+            "description": "Detail for the order detail sheet: the order block (status, COD in LKR, weight, creation time), the summary blocks in display order, and three remarks. The app shows remarks newest first and applies the live status from orderStatus/CF0003034."
+          },
+          "response": [
+            {
+              "name": "Order CF0003034: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/CF0003034",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "CF0003034"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"CF0003034\",\n  \"status\": \"Confirmed\",\n  \"cod\": 250.0,\n  \"weight\": \"1kg\",\n  \"createdAt\": \"2023-06-02T09:19:00Z\",\n  \"summary\": [\n    {\n      \"title\": \"Merchant Details\",\n      \"lines\": [\n        \"Iphone Store\",\n        \"MC-0002\",\n        \"store@example.com\",\n        \"+94 70 000 0002\"\n      ]\n    },\n    {\n      \"title\": \"Customer Details\",\n      \"lines\": [\n        \"Mr. John Deo\",\n        \"12 Galle Road, Colombo 03\",\n        \"john.deo@example.com\",\n        \"+94 70 000 1234\"\n      ]\n    }\n  ],\n  \"remarks\": [\n    {\n      \"author\": \"Iphone Store\",\n      \"text\": \"Please call the customer before delivery.\",\n      \"tags\": [],\n      \"readBy\": 2,\n      \"createdAt\": \"2023-06-03T08:05:00Z\"\n    },\n    {\n      \"author\": \"Mr. John Deo\",\n      \"text\": \"Stock sold out\",\n      \"tags\": [],\n      \"readBy\": 1,\n      \"createdAt\": \"2023-06-08T14:58:00Z\"\n    },\n    {\n      \"author\": \"Pickup Rider\",\n      \"text\": \"Customer not reachable. Will try again tomorrow.\",\n      \"tags\": [\n        \"Delivery\"\n      ],\n      \"readBy\": 3,\n      \"createdAt\": \"2023-06-05T11:20:00Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get order CFC0060300",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/CFC0060300",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "CFC0060300"
+              ]
+            },
+            "description": "Detail of the cancelled order used in the status push demo. It has no remarks, so the sheet shows \"No remarks yet.\""
+          },
+          "response": [
+            {
+              "name": "Order CFC0060300: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/CFC0060300",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "CFC0060300"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"CFC0060300\",\n  \"status\": \"Cancelled\",\n  \"cod\": 1200.0,\n  \"weight\": \"500g\",\n  \"createdAt\": \"2023-06-04T10:30:00Z\",\n  \"summary\": [\n    {\n      \"title\": \"Merchant Details\",\n      \"lines\": [\n        \"Iphone Store\",\n        \"MC-0002\",\n        \"store@example.com\",\n        \"+94 70 000 0002\"\n      ]\n    },\n    {\n      \"title\": \"Customer Details\",\n      \"lines\": [\n        \"Ms. Jane Perera\",\n        \"45 Kandy Road, Kadawatha\",\n        \"jane.perera@example.com\",\n        \"+94 70 000 5678\"\n      ]\n    }\n  ],\n  \"remarks\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get order CF0003035",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/CF0003035",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "CF0003035"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Order CF0003035: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/CF0003035",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "CF0003035"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"CF0003035\",\n  \"status\": \"Picked Up\",\n  \"cod\": 850.0,\n  \"weight\": \"250g\",\n  \"createdAt\": \"2023-06-05T08:45:00Z\",\n  \"summary\": [\n    {\n      \"title\": \"Merchant Details\",\n      \"lines\": [\n        \"Iphone Store\",\n        \"MC-0002\",\n        \"store@example.com\",\n        \"+94 70 000 0002\"\n      ]\n    },\n    {\n      \"title\": \"Customer Details\",\n      \"lines\": [\n        \"Ravi Silva\",\n        \"16 Lotus Lane, Kandy\",\n        \"ravi.silva@example.com\",\n        \"+94 70 000 3035\"\n      ]\n    }\n  ],\n  \"remarks\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get order CF0003036",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/CF0003036",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "CF0003036"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Order CF0003036: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/CF0003036",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "CF0003036"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"CF0003036\",\n  \"status\": \"Delivered\",\n  \"cod\": 3400.0,\n  \"weight\": \"1kg\",\n  \"createdAt\": \"2023-06-05T09:05:00Z\",\n  \"summary\": [\n    {\n      \"title\": \"Merchant Details\",\n      \"lines\": [\n        \"Iphone Store\",\n        \"MC-0002\",\n        \"store@example.com\",\n        \"+94 70 000 0002\"\n      ]\n    },\n    {\n      \"title\": \"Customer Details\",\n      \"lines\": [\n        \"Anu Fernando\",\n        \"27 River Road, Galle\",\n        \"anu.fernando@example.com\",\n        \"+94 70 000 3036\"\n      ]\n    }\n  ],\n  \"remarks\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get order CF0003037",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/CF0003037",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "CF0003037"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Order CF0003037: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/CF0003037",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "CF0003037"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"CF0003037\",\n  \"status\": \"Pickup Rider Assigned\",\n  \"cod\": 1600.0,\n  \"weight\": \"500g\",\n  \"createdAt\": \"2023-06-05T10:20:00Z\",\n  \"summary\": [\n    {\n      \"title\": \"Merchant Details\",\n      \"lines\": [\n        \"Iphone Store\",\n        \"MC-0002\",\n        \"store@example.com\",\n        \"+94 70 000 0002\"\n      ]\n    },\n    {\n      \"title\": \"Customer Details\",\n      \"lines\": [\n        \"Mila Dias\",\n        \"8 Garden Place, Negombo\",\n        \"mila.dias@example.com\",\n        \"+94 70 000 3037\"\n      ]\n    }\n  ],\n  \"remarks\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get order CF0003038",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/CF0003038",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "CF0003038"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Order CF0003038: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/CF0003038",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "CF0003038"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"CF0003038\",\n  \"status\": \"Partially Delivered\",\n  \"cod\": 5600.0,\n  \"weight\": \"2kg\",\n  \"createdAt\": \"2023-06-05T11:15:00Z\",\n  \"summary\": [\n    {\n      \"title\": \"Merchant Details\",\n      \"lines\": [\n        \"Iphone Store\",\n        \"MC-0002\",\n        \"store@example.com\",\n        \"+94 70 000 0002\"\n      ]\n    },\n    {\n      \"title\": \"Customer Details\",\n      \"lines\": [\n        \"Dev Rajan\",\n        \"31 Lake View, Jaffna\",\n        \"dev.rajan@example.com\",\n        \"+94 70 000 3038\"\n      ]\n    }\n  ],\n  \"remarks\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get order CF0003039",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/CF0003039",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "CF0003039"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Order CF0003039: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/CF0003039",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "CF0003039"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"CF0003039\",\n  \"status\": \"Cancelled\",\n  \"cod\": 950.0,\n  \"weight\": \"300g\",\n  \"createdAt\": \"2023-06-05T12:25:00Z\",\n  \"summary\": [\n    {\n      \"title\": \"Merchant Details\",\n      \"lines\": [\n        \"Iphone Store\",\n        \"MC-0002\",\n        \"store@example.com\",\n        \"+94 70 000 0002\"\n      ]\n    },\n    {\n      \"title\": \"Customer Details\",\n      \"lines\": [\n        \"Isha Perera\",\n        \"53 Palm Lane, Matara\",\n        \"isha.perera@example.com\",\n        \"+94 70 000 3039\"\n      ]\n    }\n  ],\n  \"remarks\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get order CF0003040",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/CF0003040",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "CF0003040"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Order CF0003040: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/CF0003040",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "CF0003040"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"CF0003040\",\n  \"status\": \"Draft\",\n  \"cod\": 2300.0,\n  \"weight\": \"750g\",\n  \"createdAt\": \"2023-06-05T13:40:00Z\",\n  \"summary\": [\n    {\n      \"title\": \"Merchant Details\",\n      \"lines\": [\n        \"Iphone Store\",\n        \"MC-0002\",\n        \"store@example.com\",\n        \"+94 70 000 0002\"\n      ]\n    },\n    {\n      \"title\": \"Customer Details\",\n      \"lines\": [\n        \"Nila Kumar\",\n        \"42 Park Road, Kurunegala\",\n        \"nila.kumar@example.com\",\n        \"+94 70 000 3040\"\n      ]\n    }\n  ],\n  \"remarks\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get order CF0003041",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer mock-token-mc-0002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/CF0003041",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "CF0003041"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Order CF0003041: success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/CF0003041",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "CF0003041"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"CF0003041\",\n  \"status\": \"Failed To Deliver\",\n  \"cod\": 4200.0,\n  \"weight\": \"1.5kg\",\n  \"createdAt\": \"2023-06-05T14:10:00Z\",\n  \"summary\": [\n    {\n      \"title\": \"Merchant Details\",\n      \"lines\": [\n        \"Iphone Store\",\n        \"MC-0002\",\n        \"store@example.com\",\n        \"+94 70 000 0002\"\n      ]\n    },\n    {\n      \"title\": \"Customer Details\",\n      \"lines\": [\n        \"Sahan Ellis\",\n        \"22 Hill Street, Badulla\",\n        \"sahan.ellis@example.com\",\n        \"+94 70 000 3041\"\n      ]\n    }\n  ],\n  \"remarks\": []\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Status API",
+      "description": "Calls the updateOrderStatus Cloud Function, not the mock. Needs the environment from postman/environment.example with STATUS_FUNCTION_URL and STATUS_API_KEY set. See postman/README.md.",
+      "item": [
+        {
+          "name": "Update order status",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-api-key", "value": "{{STATUS_API_KEY}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"CFC0060300\",\n  \"merchantId\": \"MC-0002\",\n  \"status\": \"Delivered\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{STATUS_FUNCTION_URL}}",
+              "host": ["{{STATUS_FUNCTION_URL}}"]
+            },
+            "description": "Sets an order's live status. Returns 200 with orderId, status and updatedAt; 401 for a missing or wrong x-api-key; 400 for a bad body or an unknown status; 405 for any method but POST; 500 when the write fails. Errors are {error: {code, message}}."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

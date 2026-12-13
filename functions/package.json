@@ -1,0 +1,21 @@
+{
+  "name": "parallax-functions",
+  "description": "Cloud Functions for the Parallax merchant app.",
+  "private": true,
+  "main": "lib/src/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('lib', {recursive: true, force: true})\" && tsc",
+    "test": "npm run build && node --test \"lib/test/**/*.test.js\""
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "~5.9.3"
+  }
+}
