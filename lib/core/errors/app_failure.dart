@@ -84,3 +84,10 @@ final class MissingViewerFailure extends AppFailure {
   /// Creates the missing viewer failure.
   const MissingViewerFailure();
 }
+
+/// The merchant denied the notification permission, so status pushes
+/// won't show. The app keeps working.
+final class PushPermissionDenied extends AppFailure {
+  /// Creates the push permission failure.
+  const PushPermissionDenied();
+}

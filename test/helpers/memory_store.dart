@@ -32,7 +32,10 @@ class MemoryStore implements LocalStore {
   bool failCacheWrite = false;
 
   @override
-  Future<void> clearCache() async => cache.clear();
+  Future<void> clearCache() async {
+    cache.remove(LocalStore.inbox);
+    cache.remove(LocalStore.dashboard);
+  }
 
   @override
   Future<String?> readCache(String key) async => cache[key];

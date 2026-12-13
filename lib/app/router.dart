@@ -24,6 +24,7 @@ import '../features/orders/view/order_detail_sheet.dart';
 import '../features/orders/view/order_list_screen.dart';
 import '../features/orders/view/orders_screen.dart';
 import 'app_routes.dart';
+import 'order_links.dart';
 import 'shell/signed_in_shell.dart';
 import 'theme/app_colors.dart';
 
@@ -34,12 +35,13 @@ import 'theme/app_colors.dart';
 /// in a shell route with the drawer. The redirect reads [session]; the app
 /// calls `refresh` on the router whenever the session changes, so a login
 /// or logout re-runs it. An unknown path shows the plain fallback screen
-/// instead of go_router's default error page.
-GoRouter buildRouter({required SessionCubit session}) {
-  return GoRouter(
+/// instead of go_router's default error page. An order held in [links]
+/// opens once the merchant is signed in.
+GoRouter buildRouter({required SessionCubit session, OrderLinks? links}) {
+  final router = GoRouter(
     initialLocation: AppRoutes.splash,
     redirect: (context, state) =>
-        sessionRedirect(session.state, state.matchedLocation),
+        sessionRedirect(session.state, state.matchedLocation, links: links),
     routes: [
       GoRoute(
         path: AppRoutes.splash,
@@ -119,7 +121,8 @@ GoRouter buildRouter({required SessionCubit session}) {
                   final composing =
                       state.uri.queryParameters['remark'] == 'new';
                   return _SheetPage(
-                    key: state.pageKey,
+                    // The route template alone would reuse the open sheet.
+                    key: ValueKey((state.pageKey, id, state.extra)),
                     builder: (context) => switch (session.state) {
                       SessionSignedIn(:final merchant) => BlocProvider(
                         create: (context) => OrderDetailCubit(
@@ -143,20 +146,29 @@ GoRouter buildRouter({required SessionCubit session}) {
     ],
     errorBuilder: (context, state) => const FallbackErrorScreen(),
   );
+  links?.attach(router);
+  return router;
 }
 
 /// Where the router should send a merchant in [session] who asked for
 /// [location], or null to let them stay.
 ///
 /// Signed out on a signed-in screen goes to login; signed in on login goes
-/// to the dashboard. The splash is left alone.
-String? sessionRedirect(SessionState session, String location) {
+/// to the order held in [links], if any, else to the dashboard. The splash
+/// is left alone.
+String? sessionRedirect(
+  SessionState session,
+  String location, {
+  OrderLinks? links,
+}) {
   final signedIn = session is SessionSignedIn;
   final needsSession =
       AppRoutes.signedIn.contains(location) ||
       location.startsWith('${AppRoutes.orders}/');
   if (!signedIn && needsSession) return AppRoutes.login;
-  if (signedIn && location == AppRoutes.login) return AppRoutes.dashboard;
+  if (signedIn && location == AppRoutes.login) {
+    return links?.pending ?? AppRoutes.dashboard;
+  }
   return null;
 }
 
