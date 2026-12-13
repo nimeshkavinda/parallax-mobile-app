@@ -78,3 +78,9 @@ final class SessionCleanupFailure extends AppFailure {
   /// Creates the session failure.
   const SessionCleanupFailure();
 }
+
+/// Android could not open the downloaded workbook.
+final class MissingViewerFailure extends AppFailure {
+  /// Creates the missing viewer failure.
+  const MissingViewerFailure();
+}

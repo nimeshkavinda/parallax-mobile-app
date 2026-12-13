@@ -12,6 +12,7 @@ import '../features/auth/data/auth_repository.dart';
 import '../features/auth/data/session_repository.dart';
 import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/status_statistics_repository.dart';
+import '../features/orders/data/export_repository.dart';
 import '../features/orders/data/orders_repository.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
@@ -91,6 +92,9 @@ class _ParallaxAppState extends State<ParallaxApp> {
         RepositoryProvider<AppConfig>.value(value: widget.config),
         RepositoryProvider<SessionRepository>.value(value: _repository),
         RepositoryProvider<AuthRepository>.value(value: _authRepository),
+        RepositoryProvider<ExportRepository>.value(
+          value: const ExportRepository(),
+        ),
         RepositoryProvider<OrdersRepository>.value(value: _ordersRepository),
         RepositoryProvider<DashboardRepository>.value(
           value: _dashboardRepository,

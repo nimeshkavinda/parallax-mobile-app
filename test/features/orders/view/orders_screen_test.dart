@@ -7,12 +7,16 @@ import 'package:mocktail/mocktail.dart';
 import 'package:parallax_mobile_app/app/theme/app_theme.dart';
 import 'package:parallax_mobile_app/core/errors/app_failure.dart';
 import 'package:parallax_mobile_app/core/result/result.dart';
+import 'package:parallax_mobile_app/features/orders/cubit/export_cubit.dart';
 import 'package:parallax_mobile_app/features/orders/cubit/orders_cubit.dart';
 import 'package:parallax_mobile_app/features/orders/data/order.dart';
 import 'package:parallax_mobile_app/features/orders/data/order_status.dart';
+import 'package:parallax_mobile_app/features/orders/data/export_repository.dart';
 import 'package:parallax_mobile_app/features/orders/data/orders_repository.dart';
 import 'package:parallax_mobile_app/features/orders/view/order_list_screen.dart';
 import 'package:parallax_mobile_app/features/orders/view/orders_screen.dart';
+
+class _Exports extends Mock implements ExportRepository {}
 
 class _Repository extends Mock implements OrdersRepository {}
 
@@ -23,6 +27,8 @@ const _orders = Ok([
 ]);
 
 void main() {
+  late _Exports exports;
+  setUp(() => exports = _Exports());
   late _Repository repository;
   setUp(() => repository = _Repository());
 
@@ -44,7 +50,10 @@ void main() {
             create: (_) => OrdersCubit(repository, status: status)..load(),
             child: grid
                 ? const OrdersScreen()
-                : OrderListScreen(status: status),
+                : BlocProvider(
+                    create: (_) => ExportCubit(exports, status: status),
+                    child: OrderListScreen(status: status),
+                  ),
           ),
         ),
       ),
@@ -110,6 +119,7 @@ void main() {
       tester.getTopLeft(find.widgetWithText(InkWell, 'All Orders')).dy,
       tester.getTopLeft(find.widgetWithText(InkWell, 'Draft')).dy,
     );
+    expect(find.byTooltip('Download orders as Excel'), findsNothing);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('0'), findsWidgets);
     Iterable<String> visible() => OrderStatus.all.keys.where(
@@ -151,6 +161,13 @@ void main() {
     await show(tester, status: 'Cancelled');
     await tester.pumpAndSettle();
     expect(find.byTooltip('Back'), findsOneWidget);
+    final button = find.ancestor(
+      of: find.byTooltip('Download orders as Excel'),
+      matching: find.byType(IconButton),
+    );
+    expect(tester.widget<IconButton>(button).onPressed, isNull);
+    await tester.tap(button);
+    verifyZeroInteractions(exports);
     expect(find.text('No cancelled orders.'), findsOneWidget);
     expect(find.byIcon(OrderStatus.of('Cancelled').icon), findsOneWidget);
     when(repository.fetchOrders).thenAnswer((_) async => _orders);
@@ -179,5 +196,114 @@ void main() {
     expect(find.text('CFC0060300'), findsOneWidget);
     expect(find.text('Delivered'), findsOneWidget);
     expect(find.text('Cancelled'), findsNothing);
+  });
+
+  testWidgets(
+    'downloads the active filter, retries and reports a missing viewer',
+    (tester) async {
+      const file = (
+        name: 'cancelled-orders.xlsx',
+        uri: 'content://media/external/downloads/10',
+      );
+      final pending = Completer<Result<SavedExport>>();
+      final visible = [_orders.value[1]];
+      when(repository.fetchOrders).thenAnswer((_) async => _orders);
+      when(() => exports.save(visible, status: 'Cancelled'))
+          .thenAnswer((_) => pending.future);
+      await show(tester, status: 'Cancelled');
+      await tester.pumpAndSettle();
+      final button = find.ancestor(
+        of: find.byTooltip('Download orders as Excel'),
+        matching: find.byType(IconButton),
+      );
+      expect(find.bySemanticsLabel('Download orders as Excel'), findsOneWidget);
+      expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('Saving orders...'), findsOneWidget);
+      expect(tester.widget<IconButton>(button).onPressed, isNull);
+      pending.complete(const Err(StorageFailure()));
+      await tester.pumpAndSettle();
+      expect(find.text("Couldn't save the file."), findsOneWidget);
+      when(() => exports.save(visible, status: 'Cancelled'))
+          .thenAnswer((_) async => const Ok(file));
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Orders saved to Downloads as cancelled-orders.xlsx.'),
+        findsOneWidget,
+      );
+      when(() => exports.open(file.uri))
+          .thenAnswer((_) async => const Err(MissingViewerFailure()));
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.text('No app can open this file.'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(find.text('CFC0060300'), findsOneWidget);
+      verify(repository.fetchOrders).called(1);
+    },
+  );
+
+  testWidgets('refresh errors wait for save progress and Open', (tester) async {
+    const file = (
+      name: 'all-orders.xlsx',
+      uri: 'content://media/external/downloads/1',
+    );
+    final pending = Completer<Result<SavedExport>>();
+    when(repository.fetchOrders).thenAnswer((_) async => _orders);
+    when(() => exports.save(_orders.value)).thenAnswer((_) => pending.future);
+    when(() => exports.open(file.uri)).thenAnswer((_) async => const Ok(null));
+    await show(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Download orders as Excel'));
+    await tester.pumpAndSettle();
+    when(repository.fetchOrders)
+        .thenAnswer((_) async => const Err(ServerFailure()));
+    await pull(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Saving orders...'), findsOneWidget);
+    pending.complete(const Ok(file));
+    await tester.pumpAndSettle();
+    expect(find.text('Open'), findsOneWidget);
+    when(repository.fetchOrders).thenAnswer((_) async => _orders);
+    await pull(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Open'), findsOneWidget);
+    when(repository.fetchOrders)
+        .thenAnswer((_) async => const Err(ServerFailure()));
+    await pull(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    verify(() => exports.open(file.uri)).called(1);
+    expect(find.text("Can't load orders."), findsOneWidget);
+  });
+
+  testWidgets('save Retry survives refresh errors until the list empties', (
+    tester,
+  ) async {
+    when(repository.fetchOrders).thenAnswer((_) async => _orders);
+    when(() => exports.save(_orders.value))
+        .thenAnswer((_) async => const Err(StorageFailure()));
+    await show(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Download orders as Excel'));
+    await tester.pumpAndSettle();
+    when(repository.fetchOrders)
+        .thenAnswer((_) async => const Err(ServerFailure()));
+    await pull(tester);
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't save the file."), findsOneWidget);
+    when(repository.fetchOrders).thenAnswer((_) async => _orders);
+    await pull(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Retry'), findsOneWidget);
+    when(repository.fetchOrders).thenAnswer((_) async => const Ok([]));
+    await pull(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('No orders.'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+    expect(find.text("Couldn't save the file."), findsNothing);
+    verify(() => exports.save(_orders.value)).called(1);
   });
 }

@@ -18,6 +18,7 @@ String failureMessage(AppFailure failure, {String? thing}) {
     SessionCleanupFailure() =>
       "Couldn't finish signing out. Retry to clear your data.",
     StorageFailure() => "Couldn't save the file.",
+    MissingViewerFailure() => "No app can open this file.",
     PermissionFailure() => "The app doesn't have permission to do that.",
     ServerFailure() when thing != null => loadFailedMessage(thing),
     NotFoundFailure() when thing != null => loadFailedMessage(thing),
