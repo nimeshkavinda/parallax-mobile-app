@@ -12,15 +12,15 @@
 | `GET /dashboard/status` | Status statistics: page 1 | 200 with the first six `statuses` (name, orders, delivery charge in LKR, ratio as a whole percent) and `hasMore: true` |
 | `GET /dashboard/status?page=2` | Status statistics: page 2 | 200 with the last three `statuses` and `hasMore: false`. The app asks for it when the merchant taps "see more" |
 | `GET /orders` | Orders: success | 200 with an `orders` array. Each order has a unique `id` and a `status`, including CF0003034 (Confirmed) and CFC0060300 (Cancelled). |
-| `GET /orders/{id}` | Order {id}: success | 200 with matching details for every ID in `GET /orders`. The seven orders CF0003035 through CF0003041 have fictional customer details and no remarks. |
+| `GET /orders/{id}` | Order {id}: success | 200 with matching details for every ID in `GET /orders`. Each detail includes order and invoice history. The seven orders CF0003035 through CF0003041 have fictional customer details and no saved remarks. |
 | `GET /orders/CF0003034` | Order CF0003034: success | 200 with the order detail: `status`, `cod` in LKR, `weight`, `createdAt`, the `summary` blocks (merchant and customer details) and three `remarks`, each with `author`, `text`, `tags`, `readBy` and `createdAt` |
 | `GET /orders/CFC0060300` | Order CFC0060300: success | 200 with the detail of the Cancelled order used in the status push demo. Its `remarks` list is empty |
 
 My Orders uses the status in `orderStatus/{id}` when available. Refresh to see changes. Dashboard statistics stay fixed.
 
-The order detail sheet also uses `orderStatus/{id}` when available. Remarks added in the app stay in memory until the app restarts. The app checks that the detail body's `id` matches the order it asked for, because the mock may answer an unknown order ID with the nearest saved example; a mismatch shows "Can't load order.".
+The order detail sheet also uses `orderStatus/{id}` when available. Remarks added in the app stay in memory until logout or restart. The two history tabs show saved examples and do not change when a live status changes. The app checks that the detail body's `id` matches the order it asked for, because the mock may answer an unknown order ID with the nearest saved example; a mismatch shows "Can't load order.".
 
-Demo credentials: `demo@example.com` / `demo1234`. The same email with the password `wrong-password` returns the 401.
+Demo credentials: `demo@example.com` / `demo1234`.
 
 ## Set up the mock server
 
@@ -38,11 +38,9 @@ A mock server stays tied to the collection it was created from. Importing the fi
 
 The two status examples share the path and differ only in the `page` query parameter. Postman's matching compares query parameters, so a request with no query gets page 1 and `?page=2` gets page 2. The app sends no query for the first page.
 
-## How the mock picks the failing example
+## Login request matching
 
-Both examples share the method and path, so the mock needs the request body to tell them apart. The app sends the header `x-mock-match-request-body: true` on the login request. Postman then filters out every example whose saved request body does not match the incoming body. The header takes precedence over the mock server's own matching settings, so no extra configuration is needed. See Postman's [matching algorithm](https://learning.postman.com/docs/design-apis/mock-apis/matching-algorithm/) docs.
-
-Keep `Content-Type: application/json` on the request and both saved examples. Use `wrong-password` for the 401 demo. In the live mock check, a password outside the two saved examples returned 404 and the app showed "We couldn't find that."
+The login request sends `x-mock-match-request-body: true` so Postman selects the saved response by email and password. Keep `Content-Type: application/json` on the request and both saved examples.
 
 ## Status API
 
@@ -54,9 +52,9 @@ The **Status API** folder holds one request, **Update order status**. It calls t
 
 Failures use `{"error": {"code", "message"}}`: 401 `unauthorized` for a missing or wrong key, 400 `invalid_request` for a body that is not a JSON object, a missing, empty or non-string field, an `orderId` that violates [Firestore document ID limits](https://firebase.google.com/docs/firestore/quotas#collections_documents_and_fields), or a `merchantId` with characters a push topic name cannot hold, 400 `invalid_status` for a status outside the nine names the app knows, 405 for anything but POST, and 500 `write_failed` when Firestore rejects the write.
 
-To send it:
+To update an order, follow these steps.
 
-1. Copy `postman/environment.example` to `postman/parallax.postman_environment.json`. That file is gitignored, so the key never reaches git.
+1. Copy `postman/environment.example` to `postman/parallax.postman_environment.json`. Keep this ignored file private.
 2. In the copy, set `STATUS_FUNCTION_URL` to the deployed function's URL (`firebase deploy --only functions` prints it) and `STATUS_API_KEY` to the value you stored with `firebase functions:secrets:set STATUS_API_KEY`.
 3. In Postman, choose **Import**, pick the copy, and select the **Parallax status API** environment.
 4. Send **Update order status**. The function writes `orderStatus/{orderId}`, which the app reads on top of the mock status.
