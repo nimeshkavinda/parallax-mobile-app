@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/config/app_config.dart';
+import '../core/errors/app_failure.dart';
 import '../core/errors/failure_message.dart';
 import '../core/local_store.dart';
 import '../core/network/api_client.dart';
+import '../core/push/push_service.dart';
 import '../features/auth/cubit/session_cubit.dart';
 import '../features/auth/cubit/session_state.dart';
 import '../features/auth/data/auth_repository.dart';
@@ -14,6 +18,7 @@ import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/status_statistics_repository.dart';
 import '../features/orders/data/export_repository.dart';
 import '../features/orders/data/orders_repository.dart';
+import 'order_links.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 
@@ -29,6 +34,7 @@ class ParallaxApp extends StatefulWidget {
     required this.config,
     this.apiClient,
     this.store = const LocalStore(),
+    this.push,
   });
 
   /// Device storage shared by login, restore and logout.
@@ -42,6 +48,11 @@ class ParallaxApp extends StatefulWidget {
   @visibleForTesting
   final ApiClient? apiClient;
 
+  /// Replaces the push service, so tests can deliver taps without Firebase.
+  /// Null in the real app, which builds one on [store].
+  @visibleForTesting
+  final PushService? push;
+
   @override
   State<ParallaxApp> createState() => _ParallaxAppState();
 }
@@ -54,6 +65,8 @@ class _ParallaxAppState extends State<ParallaxApp> {
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final SessionRepository _repository;
   late final SessionCubit _session;
+  late final PushService _push;
+  final _links = OrderLinks();
   late final GoRouter _router;
   late final ThemeData _theme;
 
@@ -72,14 +85,37 @@ class _ParallaxAppState extends State<ParallaxApp> {
       apiClient: apiClient,
     );
     _ordersRepository = OrdersRepository(apiClient: apiClient);
-    _session = SessionCubit(_repository);
+    _push = widget.push ?? PushService(store: widget.store);
+    _session = SessionCubit(_repository, push: _push);
     apiClient.onExpired = _session.expire;
-    _router = buildRouter(session: _session);
+    _router = buildRouter(session: _session, links: _links);
     _theme = buildAppTheme();
+    unawaited(
+      _push.start(
+        onOpenOrder: (orderId) =>
+            _links.open(orderId, router: _router, session: _session.state),
+      ),
+    );
+  }
+
+  /// Asks for the notification permission on the first sign-in, and on a
+  /// denial says once that status alerts are off.
+  Future<void> _askForPushPermission() async {
+    if (!await _push.requestPermissionOnce() || !mounted) return;
+    _messenger.currentState?.showSnackBar(
+      SnackBar(
+        content: Text(failureMessage(const PushPermissionDenied())),
+        action: SnackBarAction(
+          label: 'Settings',
+          onPressed: _push.openNotificationSettings,
+        ),
+      ),
+    );
   }
 
   @override
   void dispose() {
+    unawaited(_push.dispose());
     _router.dispose();
     _session.close();
     super.dispose();
@@ -105,19 +141,26 @@ class _ParallaxAppState extends State<ParallaxApp> {
       ],
       child: BlocProvider<SessionCubit>.value(
         value: _session,
-        // A login or logout re-runs the router's redirect.
-        child: BlocListener<SessionCubit, SessionState>(
-          listener: (context, state) {
-            _router.refresh();
-            if (state is SessionSignedOut) {
-              _ordersRepository.clearAddedRemarks();
-            }
-            if (state case SessionSignedIn(warning: final warning?)) {
-              _messenger.currentState?.showSnackBar(
-                SnackBar(content: Text(failureMessage(warning))),
-              );
-            }
-          },
+        child: MultiBlocListener(
+          listeners: [
+            // A login or logout re-runs the router's redirect.
+            BlocListener<SessionCubit, SessionState>(
+              listener: (context, state) {
+                _router.refresh();
+                if (state is SessionSignedOut) _ordersRepository.clearAddedRemarks();
+                if (state case SessionSignedIn(warning: final warning?)) {
+                  _messenger.currentState?.showSnackBar(
+                    SnackBar(content: Text(failureMessage(warning))),
+                  );
+                }
+              },
+            ),
+            BlocListener<SessionCubit, SessionState>(
+              listenWhen: (previous, current) =>
+                  previous is! SessionSignedIn && current is SessionSignedIn,
+              listener: (context, state) => _askForPushPermission(),
+            ),
+          ],
           child: MaterialApp.router(
             scaffoldMessengerKey: _messenger,
             title: widget.config.merchantBrandName,

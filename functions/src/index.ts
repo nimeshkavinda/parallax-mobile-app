@@ -4,14 +4,19 @@
  * `updateOrderStatus` is the only way an order's live status changes. It
  * takes `{orderId, merchantId, status}` with an `x-api-key` header and writes
  * `orderStatus/{orderId}`, which the app reads on top of the mock data.
+ * `sendStatusPush` watches those documents and pushes each change to the
+ * merchant's topic.
  */
 
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
+import { getMessaging } from "firebase-admin/messaging";
 import { defineSecret } from "firebase-functions/params";
+import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { onRequest } from "firebase-functions/v2/https";
 
+import { handleStatusWrite, StatusPushMessage } from "./send_status_push";
 import { handleUpdateOrderStatus } from "./update_order_status";
 
 initializeApp();
@@ -47,5 +52,42 @@ export const updateOrderStatus = onRequest(
       },
     );
     res.status(result.status).json(result.body);
+  },
+);
+
+/**
+ * Sends the FCM message, or only logs it in the local emulator.
+ *
+ * The emulator suite has no FCM, so a send there would reach the real
+ * service with demo credentials and fail. Logging keeps local runs free and
+ * shows the exact message a deploy would send.
+ */
+async function sendPush(message: StatusPushMessage): Promise<void> {
+  if (process.env.FUNCTIONS_EMULATOR === "true") {
+    logger.info("Emulator: status push not sent", message);
+    return;
+  }
+  await getMessaging().send(message);
+}
+
+/**
+ * Pushes an order's new status to its merchant's devices.
+ *
+ * Runs on every write to `orderStatus/{orderId}`, including the first. The
+ * pure handler skips deletes and unchanged statuses and logs failed sends.
+ */
+export const sendStatusPush = onDocumentWritten(
+  { document: "orderStatus/{orderId}", region: "asia-south1" },
+  async (event) => {
+    await handleStatusWrite(
+      event.params.orderId,
+      event.data?.before.data(),
+      event.data?.after.data(),
+      {
+        send: sendPush,
+        logInfo: (message) => logger.info(message),
+        logError: (message, error) => logger.error(message, error),
+      },
+    );
   },
 );

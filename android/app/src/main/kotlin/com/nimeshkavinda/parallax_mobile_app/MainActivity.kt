@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.Settings
 import android.provider.MediaStore.MediaColumns
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -18,6 +19,7 @@ import kotlin.concurrent.thread
 private const val XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 private const val WRITE_REQUEST = 701
 
+/** Hosts the Flutter app, saves exports to Downloads and opens notification settings. */
 class MainActivity : FlutterActivity() {
     private var pendingWrite: ((Boolean) -> Unit)? = null
 
@@ -74,7 +76,27 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "parallax/notification_settings")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "open") {
+                    startActivity(notificationSettingsIntent())
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
+
+    // Android 8 added a screen for an app's notifications; older versions
+    // only have the app details screen.
+    private fun notificationSettingsIntent(): Intent =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.fromParts("package", packageName, null))
+        }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, grants: IntArray) {
         if (code == WRITE_REQUEST) {

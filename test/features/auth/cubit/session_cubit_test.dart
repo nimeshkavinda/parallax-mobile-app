@@ -3,12 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:parallax_mobile_app/core/errors/app_failure.dart';
+import 'package:parallax_mobile_app/core/push/push_service.dart';
 import 'package:parallax_mobile_app/core/result/result.dart';
 import 'package:parallax_mobile_app/features/auth/data/auth_session.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_cubit.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_state.dart';
 
 import '../../../helpers/mocks.dart';
+
+class _Push extends Mock implements PushService {}
 
 void main() {
   late MockSessionRepository auth;
@@ -73,6 +76,57 @@ void main() {
         const SessionSignedOut(),
       ],
       verify: (_) => verify(() => auth.logout()).called(1),
+    );
+  });
+
+  group('SessionCubit push topic', () {
+    late _Push push;
+
+    setUp(() {
+      push = _Push();
+      when(() => push.subscribe(any())).thenAnswer((_) async {});
+      when(() => push.unsubscribe(any())).thenAnswer((_) async {});
+    });
+
+    SessionCubit withPush() => SessionCubit(auth, push: push);
+
+    blocTest<SessionCubit, SessionState>(
+      'login subscribes to the merchant topic',
+      build: withPush,
+      act: (cubit) => cubit.signedIn(demoSession),
+      expect: () => [const SessionSignedIn(demoMerchant)],
+      verify: (_) => verify(() => push.subscribe('MC-0002')).called(1),
+    );
+
+    blocTest<SessionCubit, SessionState>(
+      'restore subscribes to the merchant topic',
+      build: () {
+        when(auth.restore)
+            .thenAnswer((_) async => const Ok<AuthSession?>(demoSession));
+        return withPush();
+      },
+      act: (cubit) => cubit.restore(),
+      expect: () => [const SessionSignedIn(demoMerchant)],
+      verify: (_) => verify(() => push.subscribe('MC-0002')).called(1),
+    );
+
+    blocTest<SessionCubit, SessionState>(
+      'logout unsubscribes from the merchant topic',
+      build: withPush,
+      seed: () => const SessionSignedIn(demoMerchant),
+      act: (cubit) => cubit.logout(),
+      expect: () => [
+        const SessionSignedOut(cleaning: true),
+        const SessionSignedOut(),
+      ],
+      verify: (_) => verify(() => push.unsubscribe('MC-0002')).called(1),
+    );
+
+    blocTest<SessionCubit, SessionState>(
+      'logout while signed out makes no topic call',
+      build: withPush,
+      act: (cubit) => cubit.logout(),
+      verify: (_) => verifyNever(() => push.unsubscribe(any())),
     );
   });
 }

@@ -3,17 +3,24 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/app_failure.dart';
+import '../../../core/push/push_service.dart';
 import '../../../core/result/result.dart';
 import '../data/auth_session.dart';
 import '../data/session_repository.dart';
 import 'session_state.dart';
 
 /// Controls access to merchant screens across launches and session changes.
+///
+/// Also keeps the device on the signed-in merchant's push topic: subscribed
+/// on login and restore, unsubscribed on logout and expiry.
 class SessionCubit extends Cubit<SessionState> {
-  /// Starts signed out until the splash checks secure storage.
-  SessionCubit(this._repository) : super(const SessionSignedOut());
+  /// Starts signed out until the splash checks secure storage. Without
+  /// [push] the session works the same and no topic calls are made.
+  SessionCubit(this._repository, {this._push})
+    : super(const SessionSignedOut());
 
   final SessionRepository _repository;
+  final PushService? _push;
 
   /// Restores the merchant before the splash leaves.
   Future<void> restore() async {
@@ -44,6 +51,8 @@ class SessionCubit extends Cubit<SessionState> {
 
   void _open(AuthSession session, {AppFailure? warning}) {
     unawaited(_repository.signInAnonymously());
+    // A failed subscribe only costs pushes; the merchant stays signed in.
+    if (_push case final push?) unawaited(push.subscribe(session.merchant.id));
     emit(SessionSignedIn(session.merchant, warning: warning));
   }
 
@@ -62,6 +71,9 @@ class SessionCubit extends Cubit<SessionState> {
   /// Removes access before waiting for disk or Firebase.
   Future<void> logout({bool expired = false}) async {
     if (state case SessionSignedOut(cleaning: true)) return;
+    if ((state, _push) case (SessionSignedIn(:final merchant), final push?)) {
+      unawaited(push.unsubscribe(merchant.id));
+    }
     final message = expired ? const SessionExpired() : null;
     emit(SessionSignedOut(cleaning: true, failure: message));
     final result = await _repository.logout();
