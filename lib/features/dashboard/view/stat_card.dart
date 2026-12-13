@@ -23,11 +23,7 @@ class StatItem {
   final String label;
 }
 
-/// A flat white statistics card: a centered title over a grid of
-/// [StatItem]s, two per row.
-///
-/// Used for the Dashboard's Orders and Finance Statistics cards: radius 8,
-/// no shadow.
+/// The Orders and Finance cards show two [StatItem]s per row under a centered title.
 class StatCard extends StatelessWidget {
   /// Creates the card titled [title] showing [items].
   const StatCard({
@@ -74,6 +70,7 @@ class StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: AppRadii.sm,
+        boxShadow: theme.extension<AppColors>()!.cardShadow,
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s4),

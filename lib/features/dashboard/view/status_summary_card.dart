@@ -5,11 +5,7 @@ import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
 import 'stat_card.dart';
 
-/// The Dashboard's Status Statistics card: icon, title and a
-/// "show details" link.
-///
-/// Raised, unlike the flat Orders and Finance cards: radius 16 with the
-/// card shadow.
+/// The Status Statistics card links to the detailed breakdown.
 class StatusSummaryCard extends StatelessWidget {
   /// Creates the card. [onShowDetails] runs when "show details" is tapped.
   const StatusSummaryCard({super.key, required this.onShowDetails});

@@ -37,7 +37,7 @@ Decisions, 2026-12-11, made with the user:
 - **Merchant logo:** a brand slot. One logo asset and one display name live in one config file, filled with a neutral demo wordmark. The "Powered by curfox.lk" footer stays as text. The real Curfox logo stays out of the public repo.
 - **Dashboard widget library:** Material 3 widgets themed from DESIGN.md, plus `fl_chart` (MIT license) for the status ratio ring. Winston may revisit this in architecture.
 - **Screens missing from the Figma** (splash, drawer, add remark, tracking map, error states) are specified from existing Figma patterns, with no new mockups.
-- **Dashboard cards** copy Dashboard 4 exactly: Orders and Finance cards at radius 8 with no shadow, the Status Statistics card at radius 16 with a shadow.
+- **Dashboard cards** share the same shadow in Dashboard 4. Orders and Finance use radius 8. Status Statistics uses radius 16.
 - **Status colors** for Draft, Rescheduled and Failed To Deliver use the unused legend colors.
 - **Low-contrast Figma colors** (soft link, hint) stay as drawn.
 - **The bell** opens a Notifications list of status-change pushes.

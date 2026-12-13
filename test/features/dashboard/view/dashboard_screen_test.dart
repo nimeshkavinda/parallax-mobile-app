@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:parallax_mobile_app/app/app_routes.dart';
+import 'package:parallax_mobile_app/app/theme/app_colors.dart';
 import 'package:parallax_mobile_app/app/theme/app_theme.dart';
 import 'package:parallax_mobile_app/core/errors/app_failure.dart';
 import 'package:parallax_mobile_app/core/result/result.dart';
@@ -14,6 +16,8 @@ import 'package:parallax_mobile_app/features/dashboard/cubit/dashboard_cubit.dar
 import 'package:parallax_mobile_app/features/dashboard/data/dashboard_snapshot.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/dashboard_skeleton.dart';
+import 'package:parallax_mobile_app/features/dashboard/view/stat_card.dart';
+import 'package:parallax_mobile_app/features/dashboard/view/status_summary_card.dart';
 
 import '../../../helpers/mocks.dart';
 
@@ -36,9 +40,14 @@ void main() {
       routes: [
         GoRoute(
           path: AppRoutes.dashboard,
-          builder: (_, _) => BlocProvider(
+          builder: (context, _) => BlocProvider(
             create: (_) => DashboardCubit(repository)..load(),
-            child: const Scaffold(body: DashboardScreen()),
+            child: Scaffold(
+              backgroundColor: Theme.of(context)
+                  .extension<AppColors>()!
+                  .surfacePage,
+              body: const DashboardScreen(),
+            ),
           ),
           routes: [
             GoRoute(path: 'status', builder: (_, _) => const Text('status')),
@@ -51,6 +60,52 @@ void main() {
       MaterialApp.router(theme: buildAppTheme(), routerConfig: router),
     );
   }
+
+  testWidgets('all three dashboard shadows fade into the page', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(376, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    answer(_fresh);
+    final disabled = debugDisableShadows;
+    debugDisableShadows = false;
+    try {
+      await pumpScreen(tester);
+      await tester.pumpAndSettle();
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find
+            .ancestor(
+              of: find.byType(Scaffold),
+              matching: find.byType(RepaintBoundary),
+            )
+            .first,
+      );
+      final pixels = await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        try {
+          return await image.toByteData();
+        } finally {
+          image.dispose();
+        }
+      });
+      for (final card in [
+        find.byType(StatCard).first,
+        find.byType(StatCard).last,
+        find.byType(StatusSummaryCard),
+      ]) {
+        final edge = boundary.globalToLocal(tester.getRect(card).bottomCenter);
+        int red(int dy) => pixels!.getUint8(
+          ((edge.dy.round() + dy) * boundary.size.width.round() +
+                  edge.dx.round()) *
+              4,
+        );
+        // Red channel below each card in dashboard.png. Allow for blur rounding.
+        expect(red(0), closeTo(225, 5), reason: card.toString());
+        expect(red(4), closeTo(239, 5), reason: card.toString());
+        expect(red(10), closeTo(249, 2), reason: card.toString());
+      }
+    } finally {
+      debugDisableShadows = disabled;
+    }
+  });
 
   testWidgets('first load shows the skeleton, then the three cards', (
     tester,
