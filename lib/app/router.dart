@@ -196,7 +196,7 @@ String? sessionRedirect(
   return null;
 }
 
-/// A router page that shows its route as a full-height modal sheet over
+/// A router page that shows its route as an inset modal sheet over
 /// the shell, including its app bar. A swipe down,
 /// a tap on the scrim, the close button and Android back all pop it.
 class _SheetPage<T> extends Page<T> {
@@ -211,8 +211,9 @@ class _SheetPage<T> extends Page<T> {
       settings: this,
       builder: (context) => FractionallySizedBox(
         heightFactor: 0.89,
-        child: Padding(
-          padding: EdgeInsets.only(
+        child: SafeArea(
+          top: false,
+          minimum: EdgeInsets.only(
             bottom: MediaQuery.sizeOf(context).height * 0.05,
           ),
           child: builder(context),
@@ -220,7 +221,6 @@ class _SheetPage<T> extends Page<T> {
       ),
       isScrollControlled: true,
       enableDrag: true,
-
       backgroundColor: Colors.transparent,
       elevation: 0,
       modalBarrierColor: theme.extension<AppColors>()!.scrim.withValues(

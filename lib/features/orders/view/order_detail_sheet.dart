@@ -215,7 +215,12 @@ class _SheetFrame extends StatelessWidget {
             ],
           ),
         ),
-        Expanded(child: child),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s4),
+            child: child,
+          ),
+        ),
       ],
     );
   }

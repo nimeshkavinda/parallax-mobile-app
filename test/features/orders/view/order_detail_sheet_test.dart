@@ -117,6 +117,22 @@ void main() {
     expect(find.text('Delivery'), findsOneWidget);
   });
 
+  testWidgets('the last remark scrolls clear of the rounded bottom', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      Ok(_detail(remarks: [..._remarks, ..._remarks, ..._remarks])),
+    );
+    final scroll = find.byKey(const Key('order-detail-scroll'));
+    await tester.drag(scroll, const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    final last = find.text('Read By').last;
+    expect(last.hitTestable(), findsOneWidget);
+    final bottom = tester.getBottomLeft(find.byType(Scaffold)).dy;
+    expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(bottom - 32));
+  });
+
   testWidgets('the double chevron scrolls the tab into view', (tester) async {
     await show(tester, Ok(_detail(remarks: _remarks)));
     final tab = find.text('General Remark');
