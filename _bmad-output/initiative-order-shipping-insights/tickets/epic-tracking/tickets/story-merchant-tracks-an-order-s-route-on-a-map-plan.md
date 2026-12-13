@@ -1,9 +1,9 @@
 ---
 title: Track an order on a map
 type: feature
-ticket: '4.1'
+ticket: 1
 created: '2026-12-13'
-status: in-review
+status: done
 baseline_revision: '335b2993be9b7bfa4557128b38403c30ad199a75'
 route: full
 route_source: auto

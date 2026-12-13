@@ -3,7 +3,7 @@ title: Merchant browses orders by status
 type: feature
 ticket: 1
 created: '2026-12-13'
-status: built
+status: done
 baseline_revision: '02e3d9386e2f54e84219155777aee56d29598c51'
 route: full
 route_source: auto

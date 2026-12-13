@@ -1,0 +1,89 @@
+name: Android release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a version tag on main
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git merge-base --is-ancestor HEAD origin/main
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+      - run: flutter pub get
+      - name: Restore Android configuration
+        env:
+          SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          CONFIG: ${{ secrets.DEV_JSON_BASE64 }}
+          MAPS: ${{ secrets.MAPS_API_KEY }}
+          KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${SERVICES:?}" "${CONFIG:?}" "${MAPS:?}" "${KEYSTORE:?}"
+          printf '%s' "$SERVICES" | base64 --decode > android/app/google-services.json
+          printf '%s' "$CONFIG" | base64 --decode > config/dev.json
+          printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          test -s android/app/google-services.json
+          jq -e '
+            (.MOCK_BASE_URL | type == "string" and test("^https://[a-zA-Z0-9-]+[.]mock[.]pstmn[.]io/?$") and (contains("your-mock-id") | not)) and
+            (.MERCHANT_BRAND_NAME | type == "string" and test("[^[:space:]]"))
+          ' config/dev.json >/dev/null
+          test -s "$RUNNER_TEMP/upload.jks"
+          [[ "$MAPS" =~ ^[A-Za-z0-9_-]+$ ]]
+          printf '\nMAPS_API_KEY=%s\n' "$MAPS" >> android/local.properties
+      - name: Build signed APK
+        env:
+          UPLOAD_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${UPLOAD_STORE_PASSWORD:?}" "${UPLOAD_KEY_PASSWORD:?}"
+          flutter build apk --release --dart-define-from-file=config/dev.json
+          cp build/app/outputs/flutter-apk/app-release.apk parallax.apk
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs parallax.apk > "$RUNNER_TEMP/cert.txt"
+          expected=$(keytool -exportcert -alias upload -keystore "$UPLOAD_KEYSTORE_PATH" -storepass:env UPLOAD_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          grep -Fiq "certificate SHA-256 digest: $expected" "$RUNNER_TEMP/cert.txt"
+      - name: Remove restored files
+        if: always()
+        run: rm -f android/app/google-services.json config/dev.json android/local.properties "$RUNNER_TEMP/upload.jks" "$RUNNER_TEMP/cert.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: parallax.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+      - name: Attach the APK to the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" parallax.apk --verify-tag --repo "$GITHUB_REPOSITORY" --generate-notes

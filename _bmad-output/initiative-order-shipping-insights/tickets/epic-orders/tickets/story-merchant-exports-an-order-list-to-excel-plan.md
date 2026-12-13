@@ -3,7 +3,7 @@ title: Merchant exports an order list to Excel
 type: feature
 ticket: 2
 created: '2026-12-13'
-status: built
+status: done
 baseline_revision: 'ce9b8a57078d426527ef03418b97e1ecc1ef2d15'
 route: full
 route_source: auto
