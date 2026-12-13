@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -12,6 +13,8 @@ import 'package:parallax_mobile_app/app/theme/app_theme.dart';
 import 'package:parallax_mobile_app/core/errors/app_failure.dart';
 import 'package:parallax_mobile_app/core/network/api_client.dart';
 import 'package:parallax_mobile_app/core/result/result.dart';
+import 'package:parallax_mobile_app/features/notifications/cubit/notifications_cubit.dart';
+import 'package:parallax_mobile_app/features/notifications/data/notifications_repository.dart';
 import 'package:parallax_mobile_app/features/orders/data/order.dart';
 import 'package:parallax_mobile_app/features/tracking/cubit/tracking_cubit.dart';
 import 'package:parallax_mobile_app/features/tracking/data/parcel_route.dart';
@@ -20,6 +23,8 @@ import 'package:parallax_mobile_app/features/tracking/view/parcel_map.dart';
 import 'package:parallax_mobile_app/features/tracking/view/tracking_screen.dart';
 
 import '../../helpers/fake_http_adapter.dart';
+import '../../helpers/memory_store.dart';
+import '../../helpers/skeleton.dart';
 
 class _Repository extends Mock implements TrackingRepository {}
 
@@ -206,18 +211,30 @@ void main() {
   testWidgets('Retry recovers to the cities and status without a key', (
     tester,
   ) async {
-    when(() => repository.fetch('A'))
-        .thenAnswer((_) async => const Err(NetworkFailure()));
+    final pending = Completer<Result<TrackingDetails>>();
+    when(() => repository.fetch('A')).thenAnswer((_) => pending.future);
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: BlocProvider(
-          create: (_) => TrackingCubit(repository, 'A')..load(),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  NotificationsCubit(NotificationsRepository(MemoryStore())),
+            ),
+            BlocProvider(create: (_) => TrackingCubit(repository, 'A')..load()),
+          ],
           child: const TrackingScreen(),
         ),
       ),
     );
+    expect(find.bySemanticsLabel('Loading tracking details'), findsOneWidget);
+    expectVisibleSkeleton(tester);
+    expect(find.byType(Card), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    pending.complete(const Err(NetworkFailure()));
     await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Loading tracking details'), findsNothing);
     expect(find.text("Can't load route."), findsOneWidget);
     when(() => repository.fetch('A')).thenAnswer(
       (_) async => Ok((order: _order, route: route, hasMapsKey: false)),

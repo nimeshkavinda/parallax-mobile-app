@@ -7,8 +7,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/widgets/skeleton_block.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../dashboard/view/dashboard_error_card.dart';
+import '../../notifications/view/notifications_screen.dart';
 import '../../orders/view/order_status_chip.dart';
 import '../cubit/tracking_cubit.dart';
 import 'parcel_map.dart';
@@ -22,6 +24,7 @@ class TrackingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        actions: const [NotificationBell()],
         leading: BackButton(
           onPressed: () {
             if (context.canPop()) {
@@ -36,8 +39,29 @@ class TrackingScreen extends StatelessWidget {
       body: SafeArea(
         child: BlocBuilder<TrackingCubit, TrackingState>(
           builder: (context, state) => switch (state) {
-            TrackingInitial() || TrackingLoading() => const Center(
-              child: CircularProgressIndicator(),
+            TrackingInitial() || TrackingLoading() => Semantics(
+              label: 'Loading tracking details',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: SkeletonBlock()),
+                  SingleChildScrollView(
+                    child: Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(AppSpacing.s4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: AppSpacing.s2,
+                          children: [
+                            SkeletonBlock(width: 120, height: 24),
+                            SkeletonBlock(width: 208, height: 16),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             TrackingFailed(:final failure) => Center(
               child: SingleChildScrollView(

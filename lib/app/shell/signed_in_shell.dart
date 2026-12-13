@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/notifications/view/notifications_screen.dart';
 import '../app_routes.dart';
 import '../theme/app_colors.dart';
 import 'app_drawer.dart';
@@ -35,6 +36,7 @@ class SignedInShell extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.extension<AppColors>()!.surfacePage,
       appBar: AppBar(
+        actions: const [NotificationBell()],
         centerTitle: true,
         backgroundColor: theme.colorScheme.surface,
         surfaceTintColor: theme.colorScheme.surface,

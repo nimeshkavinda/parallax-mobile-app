@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:parallax_mobile_app/app/app_routes.dart';
 import 'package:parallax_mobile_app/app/router.dart';
@@ -18,6 +18,8 @@ import 'package:parallax_mobile_app/features/dashboard/data/dashboard_repository
 import 'package:parallax_mobile_app/features/dashboard/data/status_statistics_repository.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/status_statistics_screen.dart';
+import 'package:parallax_mobile_app/features/notifications/cubit/notifications_cubit.dart';
+import 'package:parallax_mobile_app/features/notifications/data/notifications_repository.dart';
 import 'package:parallax_mobile_app/features/orders/cubit/export_cubit.dart';
 import 'package:parallax_mobile_app/features/orders/cubit/order_detail_cubit.dart';
 import 'package:parallax_mobile_app/features/orders/cubit/orders_cubit.dart';
@@ -32,6 +34,7 @@ import 'package:parallax_mobile_app/features/tracking/cubit/tracking_cubit.dart'
 import 'package:parallax_mobile_app/features/tracking/data/tracking_repository.dart';
 import 'package:parallax_mobile_app/features/tracking/view/tracking_screen.dart';
 
+import '../helpers/memory_store.dart';
 import '../helpers/mocks.dart';
 
 class _TrackingRepository extends Mock implements TrackingRepository {}
@@ -96,8 +99,14 @@ Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
           value: MockStatusStatisticsRepository(),
         ),
       ],
-      child: BlocProvider.value(
-        value: session,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) =>
+                NotificationsCubit(NotificationsRepository(MemoryStore())),
+          ),
+          BlocProvider.value(value: session),
+        ],
         child: BlocListener<SessionCubit, SessionState>(
           listener: (_, _) => router.refresh(),
           child: MaterialApp.router(
@@ -377,8 +386,34 @@ void main() {
       return router;
     }
 
+    for (final inset in [24.0, 48.0]) {
+      testWidgets('order modal clears a $inset navigation bar', (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(375, 812);
+        tester.view.padding = FakeViewPadding(bottom: inset);
+        tester.view.viewPadding = FakeViewPadding(bottom: inset);
+        addTearDown(tester.view.reset);
+        await openList(tester);
+        await tester.tap(find.text('A'));
+        await tester.pumpAndSettle();
+        final card = find.descendant(
+          of: find.byType(OrderDetailSheet),
+          matching: find.byType(Scaffold),
+        );
+        final bottom = tester.getBottomLeft(card).dy;
+        expect(812 - bottom, greaterThanOrEqualTo(inset + 12));
+        if (inset == 24) expect(812 - bottom, closeTo(50, 3));
+        final scroll = find.byKey(const Key('order-detail-scroll'));
+        expect(tester.getBottomLeft(scroll).dy, lessThanOrEqualTo(bottom - 16));
+      });
+    }
+
     for (final (how, close) in <(String, Future<void> Function(WidgetTester))>[
       ('Android back', (tester) => tester.binding.handlePopRoute()),
+      (
+        'a tap over the app bar',
+        (tester) => tester.tapAt(tester.getCenter(find.byType(AppBar))),
+      ),
       ('the close X', (tester) => tester.tap(find.byTooltip('Close'))),
       (
         'a swipe down',
@@ -403,7 +438,7 @@ void main() {
               .path,
           '/orders/A',
         );
-        // The shell's app bar stays above the scrim.
+        // The app bar remains visible behind the barrier.
         expect(find.byType(AppBar), findsOneWidget);
         final cubit = tester
             .element(find.byType(OrderDetailSheet))

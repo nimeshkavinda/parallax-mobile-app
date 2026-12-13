@@ -14,6 +14,8 @@ final class OrderDetail extends Equatable {
     required this.createdAt,
     required this.summary,
     required this.remarks,
+    this.orderHistory = const [],
+    this.invoiceHistory = const [],
   });
 
   /// Parses the mock's `GET /orders/{id}` body.
@@ -38,9 +40,17 @@ final class OrderDetail extends Equatable {
         weight: weight,
         createdAt: DateTime.parse(createdAt),
         summary: List.unmodifiable(summary.map(_block)),
+        orderHistory: _history(json['orderHistory']),
+        invoiceHistory: _history(json['invoiceHistory']),
         remarks: List.unmodifiable(remarks.map(_remark)),
       ),
     _ => throw const FormatException('Invalid order detail.'),
+  };
+
+  static List<OrderSummaryBlock> _history(Object? value) => switch (value) {
+    null => const [],
+    List<Object?> blocks => List.unmodifiable(blocks.map(_block)),
+    _ => throw const FormatException('Invalid history.'),
   };
 
   static OrderSummaryBlock _block(Object? json) => switch (json) {
@@ -71,6 +81,12 @@ final class OrderDetail extends Equatable {
   /// The titled blocks after the order block, in mock order.
   final List<OrderSummaryBlock> summary;
 
+  /// Shipping events, newest first.
+  final List<OrderSummaryBlock> orderHistory;
+
+  /// Invoice events, newest first.
+  final List<OrderSummaryBlock> invoiceHistory;
+
   /// The order's remarks. The repository returns them newest first.
   final List<Remark> remarks;
 
@@ -82,6 +98,8 @@ final class OrderDetail extends Equatable {
     weight: weight,
     createdAt: createdAt,
     summary: summary,
+    orderHistory: orderHistory,
+    invoiceHistory: invoiceHistory,
     remarks: remarks ?? this.remarks,
   );
 
@@ -93,6 +111,8 @@ final class OrderDetail extends Equatable {
     'weight': weight,
     'createdAt': createdAt.toUtc().toIso8601String(),
     'summary': [for (final block in summary) block.toJson()],
+    'orderHistory': [for (final event in orderHistory) event.toJson()],
+    'invoiceHistory': [for (final event in invoiceHistory) event.toJson()],
     'remarks': [for (final remark in remarks) remark.toJson()],
   };
 
@@ -104,6 +124,8 @@ final class OrderDetail extends Equatable {
     weight,
     createdAt,
     summary,
+    orderHistory,
+    invoiceHistory,
     remarks,
   ];
 }

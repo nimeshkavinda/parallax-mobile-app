@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -8,9 +9,11 @@ import 'package:parallax_mobile_app/app/app_routes.dart';
 import 'package:parallax_mobile_app/core/config/app_config.dart';
 import 'package:parallax_mobile_app/core/network/api_client.dart';
 import 'package:parallax_mobile_app/core/push/push_service.dart';
+import 'package:parallax_mobile_app/core/push/status_update.dart';
 import 'package:parallax_mobile_app/features/auth/cubit/session_cubit.dart';
 import 'package:parallax_mobile_app/features/auth/view/login_screen.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dart';
+import 'package:parallax_mobile_app/features/notifications/cubit/notifications_cubit.dart';
 import 'package:parallax_mobile_app/features/orders/view/order_detail_sheet.dart';
 
 import '../helpers/fake_http_adapter.dart';
@@ -86,7 +89,7 @@ void main() {
   String location(WidgetTester tester) =>
       GoRouter.of(tester.element(find.byType(Navigator).first))
           .routerDelegate
-          .currentConfiguration
+          .state
           .uri
           .path;
 
@@ -111,6 +114,78 @@ void main() {
       findsOneWidget,
     );
   }
+
+  testWidgets(
+    'the bell clears unread updates and rows open the matching sheet',
+    (tester) async {
+      await pumpApp(tester, savedSession: _loginBody);
+      final inbox = tester
+          .element(find.byType(DashboardScreen))
+          .read<NotificationsCubit>();
+      for (final order in ['CF0003034', 'CFC0060300']) {
+        await inbox.receive(
+          StatusUpdate.fromMessage(
+            RemoteMessage(
+              messageId: order,
+              data: {
+                'type': 'order_status',
+                'merchantId': 'MC-0002',
+                'orderId': order,
+                'status': status,
+              },
+            ),
+          )!,
+        );
+      }
+      await tester.pumpAndSettle();
+      final bell = find.byTooltip('Notifications, 2 unread');
+      expect(
+        tester.getSemantics(bell),
+        isSemantics(
+          tooltip: 'Notifications, 2 unread',
+          isButton: true,
+          hasTapAction: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          isFocusable: true,
+        ),
+      );
+      await tester.tap(bell);
+      await tester.pumpAndSettle();
+      expect(location(tester), AppRoutes.notifications);
+      final latest = find.text('Order CFC0060300 is now Delivered.');
+      expect(
+        tester.getTopLeft(latest).dy,
+        lessThan(
+          tester.getTopLeft(find.text('Order CF0003034 is now Delivered.')).dy,
+        ),
+      );
+      await tester.tap(latest);
+      await tester.pumpAndSettle();
+      expectOrder(tester);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Notifications'), findsOneWidget);
+      expect(find.text('2'), findsNothing);
+      await tester.tap(find.byTooltip('Open menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Log out'));
+      await tester.pumpAndSettle();
+      await login(tester);
+      await tester.tap(find.byTooltip('Notifications'));
+      await tester.pumpAndSettle();
+      expect(find.text('No status updates yet.'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a fresh inbox explains why there are no rows', (tester) async {
+    await pumpApp(tester, savedSession: _loginBody);
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('No status updates yet.'), findsOneWidget);
+  });
 
   testWidgets('a tap replaces an open sheet and reloads the same order', (
     tester,

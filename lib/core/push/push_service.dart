@@ -17,6 +17,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../local_store.dart';
 import 'status_push.dart';
+import 'status_update.dart';
 
 /// Called with the order ID of a tapped push.
 typedef OpenOrder = void Function(String orderId);
@@ -27,9 +28,9 @@ typedef OpenOrder = void Function(String orderId);
 /// nothing, and the app works without pushes. Failures are logged and never
 /// thrown, so a push problem can't sign the merchant out or crash a screen.
 class PushService {
-  /// Creates the service. The parameters replace platform pieces in tests;
-  /// the app passes none of them.
+  /// Forwards deliveries to the inbox independently of tray display and taps.
   PushService({
+    this._onUpdate,
     FirebaseMessaging? messaging,
     FlutterLocalNotificationsPlugin? notifications,
     Stream<RemoteMessage>? foregroundMessages,
@@ -64,6 +65,7 @@ class PushService {
   final Stream<RemoteMessage>? _foregroundOverride;
   final Stream<RemoteMessage>? _openedOverride;
   final LocalStore _store;
+  final Future<void> Function(StatusUpdate)? _onUpdate;
   final bool Function() _isAvailable;
   final MethodChannel _settingsChannel;
 
@@ -201,8 +203,10 @@ class PushService {
   /// Shows a push that arrived while the app is open. Android leaves those
   /// out of the tray, so the service shows its own notification.
   Future<void> _showForeground(RemoteMessage message) async {
-    final push = StatusPush.fromData(message.data);
-    if (push == null) return;
+    final update = StatusUpdate.fromMessage(message);
+    if (update == null) return;
+    unawaited(_onUpdate?.call(update));
+    final push = update.push;
     try {
       await _notifications.show(
         // One notification per order: a newer status replaces the older.
@@ -226,7 +230,10 @@ class PushService {
   }
 
   void _openMessage(RemoteMessage message) {
-    _openOrder(StatusPush.fromData(message.data)?.orderId);
+    final update = StatusUpdate.fromMessage(message);
+    if (update == null) return;
+    unawaited(_onUpdate?.call(update));
+    _openOrder(update.push.orderId);
   }
 
   void _openOrder(String? orderId) {

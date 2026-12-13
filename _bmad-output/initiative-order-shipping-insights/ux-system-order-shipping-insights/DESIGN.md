@@ -86,7 +86,7 @@ components:
   text-field: { underline: '{colors.line-input}', hint: '{colors.ink-hint}', icon-color: '{colors.ink-muted}', text: '{typography.body}' }
   link: { color: '{colors.link}', text: '{typography.body}' }
   link-soft: { color: '{colors.link-soft}', text: '{typography.link-soft}' }
-  stat-card: { background: '{colors.surface-card}', radius: '{rounded.sm}', shadow: none, padding: '{spacing.4}', title: '{typography.card-title}' }
+  stat-card: { background: '{colors.surface-card}', radius: '{rounded.sm}', shadow: '{elevation.card}', padding: '{spacing.4}', title: '{typography.card-title}' }
   status-summary-card: { background: '{colors.surface-card}', radius: '{rounded.lg}', shadow: '{elevation.card}', height: 66px, title: '{typography.card-title}' }
   stat-item: { icon-size: 45px, value: '{typography.stat-value}', value-finance: '{typography.stat-value-sm}', label: '{typography.stat-label}', label-color: '{colors.ink-secondary}' }
   status-tile: { background: '{colors.surface-card}', radius: '{rounded.lg}', shadow: '{elevation.card}', size: 144px, value: '{typography.stat-value}', label: '{typography.stat-label}' }
@@ -135,7 +135,7 @@ Frames are 375x812. Screen side margin is `{spacing.margin-screen}`. Stacked car
 
 ## Elevation & Depth
 
-Two levels only. Status tiles, order rows, accordion items and the Status Statistics summary card use `{elevation.card}`. The Orders and Finance Statistics cards on the Dashboard are flat white with no shadow, as drawn in Dashboard 4. The primary button has a blue glow, `{elevation.button}`. The detail sheet is not a shadow layer. It is a white card over `{colors.scrim}`.
+Two levels only. All three dashboard cards, status tiles, order rows and accordion items use `{elevation.card}`. The primary button has a blue glow, `{elevation.button}`. The detail sheet is not a shadow layer. It is a white card over `{colors.scrim}`.
 
 ## Shapes
 
@@ -147,7 +147,7 @@ Radius 8 (`{rounded.sm}`) for buttons, inputs, order rows, accordion items, tag 
 - **Back header.** Chevron and screen title under the app bar, with an optional trailing action such as the download icon on All Orders (Merchant Orders 3).
 - **Primary button.** Full-width gradient, radius 8, white label, blue glow (Login 12, forgot password dialog).
 - **Text field.** Underline only, leading outline icon, grey hint (Login 12). Error text sits under the line in `{colors.danger}`.
-- **Stat card.** White radius-8 card with no shadow, a centered `{typography.card-title}` and a grid of stat items, two per row: icon, value, label (Dashboard 4). The Status Statistics summary card is different: radius 16 with a shadow, one icon, the title and a "show details" soft link.
+- **Stat card.** The white Orders and Finance cards use radius 8 and `{elevation.card}`. A centered `{typography.card-title}` sits above a grid with two items per row. Each item has an icon, value and label. The Status Statistics card uses radius 16 and the same shadow. It has one icon, a title and a "show details" link.
 - **Status tile.** A 144px square card with icon, value and status name. The My Orders landing is a 2-column grid of these (Merchant Orders 8).
 - **Status accordion.** White row with a colored circular badge, the status name and a chevron. Open, it shows two tinted inner tiles ("No of Orders", "Delivery Charge") and a "Ratio" line (Dashboard 6).
 - **Order row.** White row with the order id, a status chip and a kebab menu (Merchant Orders 3).

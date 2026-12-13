@@ -1,5 +1,5 @@
-/// The order detail sheet: one order's summary timeline, its General
-/// Remark tab, and the form that adds a remark.
+/// The order detail sheet: one order's summary timeline, its history
+/// and remarks, and the form that adds a remark.
 ///
 /// The `/orders/:orderId` route shows it as a full-height modal over the
 /// order list and provides its `OrderDetailCubit`. The add-remark form
@@ -21,6 +21,7 @@ import '../cubit/order_detail_state.dart';
 import '../cubit/remark_validators.dart';
 import '../data/order_detail.dart';
 import '../data/order_status.dart';
+import '../data/order_summary_block.dart';
 import '../data/remark.dart';
 
 /// The detail sheet's content, inset over the scrim as a white card.
@@ -214,13 +215,18 @@ class _SheetFrame extends StatelessWidget {
             ],
           ),
         ),
-        Expanded(child: child),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s4),
+            child: child,
+          ),
+        ),
       ],
     );
   }
 }
 
-/// The summary timeline, the double chevron and the General Remark tab.
+/// The summary timeline, the double chevron and the history tabs.
 class _DetailBody extends StatelessWidget {
   const _DetailBody({
     required this.detail,
@@ -237,70 +243,177 @@ class _DetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.extension<AppColors>()!;
     final blocks = <Widget>[
       _OrderBlock(detail: detail),
       for (final block in detail.summary)
         _TextBlock(title: block.title, lines: block.lines),
     ];
-    return ListView(
-      key: const Key('order-detail-scroll'),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.s4,
-        0,
-        AppSpacing.s4,
-        AppSpacing.s5,
-      ),
-      children: [
-        for (final (index, block) in blocks.indexed)
-          _TimelineEntry(last: index == blocks.length - 1, child: block),
-        Center(
-          child: IconButton(
-            key: const Key('order-detail-show-remarks'),
-            tooltip: OrderDetailSheet.showRemarksLabel,
-            color: colors.accent,
-            icon: const Icon(Icons.keyboard_double_arrow_down),
-            onPressed: onShowTabs,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewport = BoxConstraints(minHeight: constraints.maxHeight);
+        return SingleChildScrollView(
+          key: const Key('order-detail-scroll'),
+          child: Column(
+            children: [
+              Container(
+                constraints: viewport,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s3),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'View Order Details',
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.s4),
+                      child: Column(
+                        children: [
+                          for (final (index, block) in blocks.indexed)
+                            _TimelineEntry(
+                              first: index == 0,
+                              last: index == blocks.length - 1,
+                              child: block,
+                            ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      key: const Key('order-detail-show-remarks'),
+                      tooltip: OrderDetailSheet.showRemarksLabel,
+                      icon: const Icon(Icons.keyboard_double_arrow_down),
+                      onPressed: onShowTabs,
+                    ),
+                  ],
+                ),
+              ),
+              ConstrainedBox(
+                key: tabsKey,
+                constraints: viewport,
+                child: _History(detail: detail, onAdd: onAdd),
+              ),
+            ],
           ),
-        ),
+        );
+      },
+    );
+  }
+}
+
+class _History extends StatefulWidget {
+  const _History({required this.detail, required this.onAdd});
+  final OrderDetail detail;
+  final VoidCallback onAdd;
+
+  @override
+  State<_History> createState() => _HistoryState();
+}
+
+class _HistoryState extends State<_History> {
+  int _selected = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.extension<AppColors>()!;
+    final detail = widget.detail;
+    final events = _selected == 0 ? detail.orderHistory : detail.invoiceHistory;
+    return Column(
+      children: [
         DefaultTabController(
-          key: tabsKey,
-          length: 1,
+          initialIndex: 2,
+          length: 3,
           child: TabBar(
+            onTap: (index) => setState(() => _selected = index),
             indicatorColor: colors.accent,
             indicatorWeight: 3,
-            indicatorSize: TabBarIndicatorSize.tab,
+            labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s1),
             labelColor: theme.colorScheme.onSurface,
-            labelStyle: theme.textTheme.bodyMedium,
-            dividerColor: colors.scrim,
-            tabs: const [Tab(text: 'General Remark')],
+            labelStyle: theme.textTheme.bodySmall,
+            dividerColor: Colors.transparent,
+            tabs: const [
+              Tab(text: 'Order History'),
+              Tab(text: 'Invoice History'),
+              Tab(text: 'General Remark'),
+            ],
           ),
         ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: IconButton(
-            key: const Key('order-detail-add-remark'),
-            tooltip: OrderDetailSheet.addRemarkLabel,
-            color: colors.accent,
-            icon: const Icon(Icons.add_circle_outline),
-            onPressed: onAdd,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s3),
+          child: Column(
+            children: [
+              if (_selected == 2) ...[
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: IconButton(
+                    key: const Key('order-detail-add-remark'),
+                    tooltip: OrderDetailSheet.addRemarkLabel,
+                    color: colors.accent,
+                    icon: const Icon(Icons.add_circle_outline),
+                    onPressed: widget.onAdd,
+                  ),
+                ),
+                if (detail.remarks.isEmpty)
+                  const Text('No remarks yet.')
+                else
+                  for (final (index, remark) in detail.remarks.indexed)
+                    _TimelineEntry(
+                      first: index == 0,
+                      last: index == detail.remarks.length - 1,
+                      child: _RemarkBlock(remark: remark),
+                    ),
+              ] else ...[
+                const SizedBox(height: AppSpacing.s6),
+                if (events.isEmpty)
+                  _TimelineEntry(
+                    last: true,
+                    child: _TextBlock(
+                      title: _selected == 0
+                          ? detail.status
+                          : 'Invoice history unavailable',
+                      lines: [detail.id, 'COD: ${_money(detail.cod)}'],
+                    ),
+                  ),
+                for (final (index, event) in events.indexed)
+                  _TimelineEntry(
+                    first: index == 0,
+                    last: index == events.length - 1,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.s5),
+                      child: _HistoryEvent(event: event),
+                    ),
+                  ),
+              ],
+            ],
           ),
         ),
-        if (detail.remarks.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),
-            child: Text(
-              'No remarks yet.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium,
-            ),
-          )
-        else
-          for (final (index, remark) in detail.remarks.indexed)
-            _TimelineEntry(
-              last: index == detail.remarks.length - 1,
-              child: _RemarkBlock(remark: remark),
-            ),
+      ],
+    );
+  }
+}
+
+class _HistoryEvent extends StatelessWidget {
+  const _HistoryEvent({required this.event});
+  final OrderSummaryBlock event;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _TextBlock(title: event.title, lines: event.lines.take(1).toList()),
+        if (event.lines.length > 1)
+          Row(
+            children: [
+              Icon(
+                Icons.account_circle,
+                size: AppSpacing.s6,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: AppSpacing.s2),
+              Expanded(child: _TextBlock(lines: event.lines.skip(1).toList())),
+            ],
+          ),
       ],
     );
   }
@@ -309,10 +422,15 @@ class _DetailBody extends StatelessWidget {
 /// One timeline row: a cyan dot with a line down to the next dot, then
 /// [child].
 class _TimelineEntry extends StatelessWidget {
-  const _TimelineEntry({required this.child, required this.last});
+  const _TimelineEntry({
+    required this.child,
+    required this.last,
+    this.first = true,
+  });
 
   final Widget child;
   final bool last;
+  final bool first;
 
   static const double _dot = 14;
   static const double _line = 2;
@@ -328,7 +446,11 @@ class _TimelineEntry extends StatelessWidget {
             width: _dot,
             child: Column(
               children: [
-                const SizedBox(height: AppSpacing.s1),
+                SizedBox(
+                  height: AppSpacing.s1,
+                  width: _line,
+                  child: first ? null : ColoredBox(color: accent),
+                ),
                 Container(
                   width: _dot,
                   height: _dot,
@@ -368,22 +490,23 @@ class _OrderBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
     final chip = OrderStatus.of(detail.status).chip;
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.s2,
+      spacing: AppSpacing.s3,
       children: [
-        Row(
-          spacing: AppSpacing.s3,
-          children: [
-            Image.asset(
-              'assets/images/icon-order-receipt.png',
-              width: 40,
-              height: 40,
-              excludeFromSemantics: true,
-            ),
-            Expanded(
-              child: Wrap(
-                spacing: AppSpacing.s2,
+        Image.asset(
+          'assets/images/icon-order-receipt.png',
+          width: 64,
+          height: 64,
+          excludeFromSemantics: true,
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.s3,
+            children: [
+              Wrap(
+                spacing: AppSpacing.s1,
                 runSpacing: AppSpacing.s1,
                 children: [
                   _Chip(
@@ -398,15 +521,15 @@ class _OrderBlock extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-        _TextBlock(
-          lines: [
-            'COD: ${_money(detail.cod)}',
-            'Weight: ${detail.weight}',
-            'Created on: ${_dateTime(detail.createdAt)}',
-          ],
+              _TextBlock(
+                lines: [
+                  'COD: ${_money(detail.cod)}',
+                  'Weight: ${detail.weight}',
+                  'Created on: ${_dateTime(detail.createdAt)}',
+                ],
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -431,7 +554,7 @@ class _TextBlock extends StatelessWidget {
         if (title case final title?)
           Text(title, style: theme.textTheme.titleSmall),
         for (final line in lines)
-          Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+          Text(line, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
       ],
     );
   }
@@ -447,8 +570,13 @@ class _RemarkBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.extension<AppColors>()!;
-    final caption = theme.textTheme.bodySmall?.copyWith(
-      color: colors.inkSecondary,
+    Widget field(String name, Widget value) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(flex: 2, child: Text(name, style: theme.textTheme.bodySmall)),
+        const Text(':  '),
+        Expanded(flex: 3, child: value),
+      ],
     );
     final tags = remark.tags.isEmpty
         ? const ['No Specified Tags']
@@ -457,44 +585,36 @@ class _RemarkBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.s1,
       children: [
-        Wrap(
-          spacing: AppSpacing.s2,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              remark.author,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            Text(_dateTime(remark.createdAt), style: caption),
-          ],
-        ),
-        Text(remark.text, style: theme.textTheme.bodyMedium),
-        Wrap(
-          spacing: AppSpacing.s2,
-          runSpacing: AppSpacing.s1,
-          children: [
-            for (final tag in tags)
-              Container(
-                decoration: BoxDecoration(
-                  color: colors.tagBg,
-                  borderRadius: AppRadii.sm,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.s2,
-                  vertical: AppSpacing.s1,
-                ),
-                child: Text(
-                  tag,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.tagInk,
+        field('Remarked By', Text(remark.author)),
+        field('Remark', Text(remark.text)),
+        field(
+          'Tags',
+          Wrap(
+            spacing: AppSpacing.s2,
+            runSpacing: AppSpacing.s1,
+            children: [
+              for (final tag in tags)
+                Container(
+                  decoration: BoxDecoration(
+                    color: colors.tagBg,
+                    borderRadius: AppRadii.sm,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s2,
+                    vertical: AppSpacing.s1,
+                  ),
+                  child: Text(
+                    tag,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.tagInk,
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
-        Text('Read by ${remark.readBy}', style: caption),
+        field('Remark Date', Text(_dateTime(remark.createdAt))),
+        field('Read By', Text('${remark.readBy}')),
       ],
     );
   }
@@ -520,7 +640,7 @@ class _Chip extends StatelessWidget {
         shape: const StadiumBorder(),
       ),
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s3,
+        horizontal: AppSpacing.s2,
         vertical: AppSpacing.s1,
       ),
       child: Text(
@@ -591,11 +711,11 @@ class _DetailSkeleton extends StatelessWidget {
       label: 'Loading order',
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s4),
-        child: Column(
-          spacing: AppSpacing.s4,
+        child: ListView(
           children: [
             for (final height in const [72.0, 96.0, 96.0])
               Container(
+                margin: const EdgeInsets.only(bottom: AppSpacing.s4),
                 height: height,
                 decoration: BoxDecoration(
                   color: fill,

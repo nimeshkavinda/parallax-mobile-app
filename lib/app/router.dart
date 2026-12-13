@@ -15,6 +15,7 @@ import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/status_statistics_repository.dart';
 import '../features/dashboard/view/dashboard_screen.dart';
 import '../features/dashboard/view/status_statistics_screen.dart';
+import '../features/notifications/view/notifications_screen.dart';
 import '../features/orders/cubit/export_cubit.dart';
 import '../features/orders/cubit/order_detail_cubit.dart';
 import '../features/orders/cubit/orders_cubit.dart';
@@ -41,7 +42,9 @@ import 'theme/app_colors.dart';
 /// instead of go_router's default error page. An order held in [links]
 /// opens once the merchant is signed in.
 GoRouter buildRouter({required SessionCubit session, OrderLinks? links}) {
+  final root = GlobalKey<NavigatorState>();
   final router = GoRouter(
+    navigatorKey: root,
     initialLocation: AppRoutes.splash,
     redirect: (context, state) =>
         sessionRedirect(session.state, state.matchedLocation, links: links),
@@ -75,6 +78,10 @@ GoRouter buildRouter({required SessionCubit session, OrderLinks? links}) {
             child: const TrackingScreen(),
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (context, state) => const NotificationsScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) =>
@@ -137,6 +144,7 @@ GoRouter buildRouter({required SessionCubit session, OrderLinks? links}) {
                 // After status/:status, so /orders/status/<name> stays a list. A bare
                 // /orders/status reads as an order ID and fails as not found.
                 path: ':orderId',
+                parentNavigatorKey: root,
                 pageBuilder: (context, state) {
                   final id = state.pathParameters['orderId']!;
                   final composing =
@@ -193,8 +201,8 @@ String? sessionRedirect(
   return null;
 }
 
-/// A router page that shows its route as a full-height modal sheet over
-/// the shell, so the app bar stays visible above the scrim. A swipe down,
+/// A router page that shows its route as an inset modal sheet over
+/// the shell, including its app bar. A swipe down,
 /// a tap on the scrim, the close button and Android back all pop it.
 class _SheetPage<T> extends Page<T> {
   const _SheetPage({super.key, required this.builder});
@@ -206,13 +214,23 @@ class _SheetPage<T> extends Page<T> {
     final theme = Theme.of(context);
     return ModalBottomSheetRoute<T>(
       settings: this,
-      builder: builder,
+      builder: (context) => FractionallySizedBox(
+        heightFactor: 0.89,
+        child: SafeArea(
+          top: false,
+          minimum: EdgeInsets.only(
+            bottom: MediaQuery.sizeOf(context).height * 0.05,
+          ),
+          child: builder(context),
+        ),
+      ),
       isScrollControlled: true,
       enableDrag: true,
-      useSafeArea: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
-      modalBarrierColor: theme.extension<AppColors>()!.scrim,
+      modalBarrierColor: theme.extension<AppColors>()!.scrim.withValues(
+        alpha: 0.72,
+      ),
       barrierLabel: MaterialLocalizations.of(context).scrimLabel,
     );
   }

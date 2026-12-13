@@ -112,6 +112,9 @@ void main() {
       final detail = value(await detailRepository.fetchOrder(order.id));
       expect(adapter.requests.single.options.path, path);
       expect(detail.id, order.id);
+      expect(detail.orderHistory.first.title, order.status);
+      expect(detail.invoiceHistory.last.lines, contains('INV-${order.id}'));
+      expect(OrderDetail.fromJson(detail.toJson()), detail);
       expect(detail.status, order.status, reason: order.id);
     }
   });
