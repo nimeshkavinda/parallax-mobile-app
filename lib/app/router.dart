@@ -15,7 +15,9 @@ import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/status_statistics_repository.dart';
 import '../features/dashboard/view/dashboard_screen.dart';
 import '../features/dashboard/view/status_statistics_screen.dart';
+import '../features/orders/cubit/export_cubit.dart';
 import '../features/orders/cubit/orders_cubit.dart';
+import '../features/orders/data/export_repository.dart';
 import '../features/orders/data/orders_repository.dart';
 import '../features/orders/view/order_list_screen.dart';
 import '../features/orders/view/orders_screen.dart';
@@ -85,12 +87,22 @@ GoRouter buildRouter({required SessionCubit session}) {
                 builder: (context, state) {
                   final name = state.pathParameters['status']!;
                   final status = name == 'all' ? null : name;
-                  return BlocProvider(
+                  return MultiBlocProvider(
                     key: ValueKey(name),
-                    create: (context) => OrdersCubit(
-                      context.read<OrdersRepository>(),
-                      status: status,
-                    )..load(),
+                    providers: [
+                      BlocProvider(
+                        create: (context) => OrdersCubit(
+                          context.read<OrdersRepository>(),
+                          status: status,
+                        )..load(),
+                      ),
+                      BlocProvider(
+                        create: (context) => ExportCubit(
+                          context.read<ExportRepository>(),
+                          status: status,
+                        ),
+                      ),
+                    ],
                     child: OrderListScreen(status: status),
                   );
                 },

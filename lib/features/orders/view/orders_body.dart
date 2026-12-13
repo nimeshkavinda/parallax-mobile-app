@@ -3,15 +3,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/widgets/back_header.dart';
 import '../../../core/widgets/powered_by_footer.dart';
 import '../../dashboard/view/dashboard_error_card.dart';
+import '../cubit/export_state.dart';
 import '../cubit/orders_cubit.dart';
 import '../cubit/orders_state.dart';
+import 'export_button.dart';
 
 /// Scroll area shared by the order grid and list.
-class OrdersBody extends StatelessWidget {
+class OrdersBody extends StatefulWidget {
   /// Creates a refreshable screen with a back header when [title] is set.
   const OrdersBody({super.key, this.title, required this.buildSliver});
 
@@ -22,6 +25,48 @@ class OrdersBody extends StatelessWidget {
   final Widget Function(BuildContext, OrdersLoaded?) buildSliver;
 
   @override
+  State<OrdersBody> createState() => _OrdersBodyState();
+}
+
+class _OrdersBodyState extends State<OrdersBody> {
+  ExportState? _export;
+
+  void _showExport(BuildContext context, ExportState export, SnackBar message) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.removeCurrentSnackBar();
+    _export = export;
+    messenger.showSnackBar(message).closed.then((_) {
+      if (!context.mounted || !identical(_export, export)) return;
+      _export = null;
+      // Only show a deferred refresh error if it still applies.
+      _showRefreshError(context, context.read<OrdersCubit>().state);
+    });
+  }
+
+  void _showRefreshError(BuildContext context, OrdersState state) {
+    final messenger = ScaffoldMessenger.of(context);
+    if (_export != null) {
+      if (_export case ExportFailure(failure: StorageFailure())
+          when state is OrdersLoaded && state.orders.isEmpty) {
+        messenger.removeCurrentSnackBar();
+      }
+      return;
+    }
+    messenger.removeCurrentSnackBar();
+    if (state case OrdersLoaded(refreshFailure: final failure?)) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(failureMessage(failure, thing: 'orders')),
+          action: SnackBarAction(
+            label: 'Retry',
+            onPressed: context.read<OrdersCubit>().load,
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final cubit = context.read<OrdersCubit>();
     // Keep Retry scoped to the current route when the shell stays mounted.
@@ -30,24 +75,14 @@ class OrdersBody extends StatelessWidget {
         backgroundColor: Theme.of(context).extension<AppColors>()!.surfacePage,
         body: Column(
           children: [
-            if (title case final title?) BackHeader(title: title),
+            if (widget.title case final title?)
+              BackHeader(
+                title: title,
+                trailing: ExportButton(showMessage: _showExport),
+              ),
             Expanded(
               child: BlocConsumer<OrdersCubit, OrdersState>(
-                listener: (context, state) {
-                  final messenger = ScaffoldMessenger.of(context);
-                  messenger.removeCurrentSnackBar();
-                  if (state case OrdersLoaded(refreshFailure: final failure?)) {
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(failureMessage(failure, thing: 'orders')),
-                        action: SnackBarAction(
-                          label: 'Retry',
-                          onPressed: cubit.load,
-                        ),
-                      ),
-                    );
-                  }
-                },
+                listener: _showRefreshError,
                 builder: (context, state) {
                   final content = switch (state) {
                     OrdersFailure(:final failure) => SliverToBoxAdapter(
@@ -60,10 +95,10 @@ class OrdersBody extends StatelessWidget {
                         ),
                       ),
                     ),
-                    OrdersLoaded() => buildSliver(context, state),
+                    OrdersLoaded() => widget.buildSliver(context, state),
                     OrdersInitial() || OrdersLoading() => SliverSemantics(
                       label: 'Loading orders',
-                      sliver: buildSliver(context, null),
+                      sliver: widget.buildSliver(context, null),
                     ),
                   };
                   return RefreshIndicator(

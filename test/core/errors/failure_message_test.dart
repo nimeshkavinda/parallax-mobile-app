@@ -12,6 +12,7 @@ void main() {
       const ServerFailure():
           'Something went wrong on our side. Try again in a moment.',
       const StorageFailure(): "Couldn't save the file.",
+      const MissingViewerFailure(): "No app can open this file.",
       const PermissionFailure(): "The app doesn't have permission to do that.",
       const UnknownFailure(): 'Something went wrong. Try again.',
     };
@@ -30,6 +31,7 @@ void main() {
       const NotFoundFailure(): "Can't load orders.",
       const ServerFailure(): "Can't load orders.",
       const StorageFailure(): "Couldn't save the file.",
+      const MissingViewerFailure(): "No app can open this file.",
       const PermissionFailure(): "The app doesn't have permission to do that.",
       const UnknownFailure(): "Can't load orders.",
     };

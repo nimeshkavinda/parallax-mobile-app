@@ -18,8 +18,10 @@ import 'package:parallax_mobile_app/features/dashboard/data/dashboard_repository
 import 'package:parallax_mobile_app/features/dashboard/data/status_statistics_repository.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/dashboard_screen.dart';
 import 'package:parallax_mobile_app/features/dashboard/view/status_statistics_screen.dart';
+import 'package:parallax_mobile_app/features/orders/cubit/export_cubit.dart';
 import 'package:parallax_mobile_app/features/orders/cubit/orders_cubit.dart';
 import 'package:parallax_mobile_app/features/orders/data/order.dart';
+import 'package:parallax_mobile_app/features/orders/data/export_repository.dart';
 import 'package:parallax_mobile_app/features/orders/data/orders_repository.dart';
 import 'package:parallax_mobile_app/features/orders/view/order_list_screen.dart';
 import 'package:parallax_mobile_app/features/orders/view/orders_screen.dart';
@@ -51,6 +53,9 @@ Future<(GoRouter, SessionCubit)> _pumpRouter(WidgetTester tester) async {
   await tester.pumpWidget(
     MultiRepositoryProvider(
       providers: [
+        RepositoryProvider<ExportRepository>.value(
+          value: const ExportRepository(),
+        ),
         RepositoryProvider<OrdersRepository>.value(value: orders),
         RepositoryProvider<AppConfig>.value(value: _config),
         RepositoryProvider<AuthRepository>.value(value: auth),
@@ -231,12 +236,16 @@ void main() {
           find.text('B'),
           name == 'Cancelled' ? findsNothing : findsOneWidget,
         );
+        final download = tester
+            .element(find.byType(OrderListScreen))
+            .read<ExportCubit>();
         final list = tester
             .element(find.byType(OrderListScreen))
             .read<OrdersCubit>();
         await tester.tap(find.byTooltip('Back'));
         await tester.pumpAndSettle();
         expect(list.isClosed, isTrue);
+        expect(download.isClosed, isTrue);
         expect(grid.isClosed, isFalse);
         expect(find.byType(OrdersScreen), findsOneWidget);
       }
