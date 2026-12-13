@@ -258,6 +258,16 @@ void main() {
     expect(find.bySemanticsLabel(LoginScreen.submittingLabel), findsOneWidget);
     expect(find.text('Log In'), findsNothing);
     expect(_submitEnabled(tester), isFalse);
+    final spinner = find.byType(CircularProgressIndicator);
+    expect(spinner, findsOneWidget);
+    expect(
+      tester
+          .widgetList<Opacity>(
+            find.ancestor(of: spinner, matching: find.byType(Opacity)),
+          )
+          .every((widget) => widget.opacity == 1),
+      isTrue,
+    );
 
     await tester.tap(_submit, warnIfMissed: false);
     await tester.pump();

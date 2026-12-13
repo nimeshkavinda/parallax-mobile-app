@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/widgets/skeleton_block.dart';
 import 'status_accordion_item.dart';
 
 /// Grey stand-ins shaped like the status accordion, shown during the first
@@ -59,49 +60,29 @@ class _SkeletonItem extends StatelessWidget {
         children: [
           const Row(
             children: [
-              _Bone(
+              SkeletonBlock(
                 width: StatusAccordionItem.badgeSize,
                 height: StatusAccordionItem.badgeSize,
                 circle: true,
               ),
               SizedBox(width: AppSpacing.s4),
-              _Bone(width: 140, height: 16),
+              SkeletonBlock(width: 140, height: 16),
             ],
           ),
           if (open) ...[
             const SizedBox(height: AppSpacing.s3),
             const Row(
               children: [
-                Expanded(child: _Bone(height: 88)),
+                Expanded(child: SkeletonBlock(height: 88)),
                 SizedBox(width: AppSpacing.s3),
-                Expanded(child: _Bone(height: 88)),
+                Expanded(child: SkeletonBlock(height: 88)),
               ],
             ),
             const SizedBox(height: AppSpacing.s3),
-            const Center(child: _Bone(width: 96, height: 16)),
+            const Center(child: SkeletonBlock(width: 96, height: 16)),
           ],
         ],
       ),
-    );
-  }
-}
-
-class _Bone extends StatelessWidget {
-  const _Bone({this.width, required this.height, this.circle = false});
-
-  final double? width;
-  final double height;
-  final bool circle;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.surfaceContainerHighest;
-    return Container(
-      width: width,
-      height: height,
-      decoration: circle
-          ? BoxDecoration(color: color, shape: BoxShape.circle)
-          : BoxDecoration(color: color, borderRadius: AppRadii.sm),
     );
   }
 }

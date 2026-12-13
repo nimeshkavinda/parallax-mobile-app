@@ -16,7 +16,11 @@ class GradientButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.child,
+    this.busy = false,
   });
+
+  /// Keeps progress visible while the button is disabled.
+  final bool busy;
 
   /// Called on tap. Null disables the button.
   final VoidCallback? onPressed;
@@ -34,7 +38,7 @@ class GradientButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       child: Opacity(
-        opacity: enabled ? 1 : 0.6,
+        opacity: enabled || busy ? 1 : 0.6,
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: colors.brandGradient,

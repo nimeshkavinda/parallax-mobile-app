@@ -9,6 +9,7 @@ import '../../../app/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/widgets/skeleton_block.dart';
 import '../cubit/orders_cubit.dart';
 import 'orders_body.dart';
 
@@ -34,7 +35,6 @@ class OrdersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return OrdersBody(
       buildSliver: (context, state) {
-        final theme = Theme.of(context);
         final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
         return SliverPadding(
           padding: const EdgeInsets.all(AppSpacing.s5),
@@ -48,12 +48,7 @@ class OrdersScreen extends StatelessWidget {
             delegate: SliverChildListDelegate([
               for (final tile in _tiles.entries)
                 if (state == null)
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest,
-                      borderRadius: AppRadii.lg,
-                    ),
-                  )
+                  const SkeletonBlock(radius: AppRadii.lg)
                 else
                   _StatusTile(
                     status: tile.key,

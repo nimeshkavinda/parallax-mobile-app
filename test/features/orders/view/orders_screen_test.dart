@@ -16,6 +16,8 @@ import 'package:parallax_mobile_app/features/orders/data/orders_repository.dart'
 import 'package:parallax_mobile_app/features/orders/view/order_list_screen.dart';
 import 'package:parallax_mobile_app/features/orders/view/orders_screen.dart';
 
+import '../../../helpers/skeleton.dart';
+
 class _Exports extends Mock implements ExportRepository {}
 
 class _Repository extends Mock implements OrdersRepository {}
@@ -76,6 +78,7 @@ void main() {
         when(repository.fetchOrders).thenAnswer((_) => pending.future);
         await show(tester, grid: grid);
         expect(find.bySemanticsLabel('Loading orders'), findsOneWidget);
+        expectVisibleSkeleton(tester);
         pending.complete(const Err(NetworkFailure()));
         await tester.pumpAndSettle();
         expect(find.text("Can't load orders."), findsOneWidget);

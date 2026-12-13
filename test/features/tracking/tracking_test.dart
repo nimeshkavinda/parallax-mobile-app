@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -20,6 +21,7 @@ import 'package:parallax_mobile_app/features/tracking/view/parcel_map.dart';
 import 'package:parallax_mobile_app/features/tracking/view/tracking_screen.dart';
 
 import '../../helpers/fake_http_adapter.dart';
+import '../../helpers/skeleton.dart';
 
 class _Repository extends Mock implements TrackingRepository {}
 
@@ -206,8 +208,8 @@ void main() {
   testWidgets('Retry recovers to the cities and status without a key', (
     tester,
   ) async {
-    when(() => repository.fetch('A'))
-        .thenAnswer((_) async => const Err(NetworkFailure()));
+    final pending = Completer<Result<TrackingDetails>>();
+    when(() => repository.fetch('A')).thenAnswer((_) => pending.future);
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -217,7 +219,13 @@ void main() {
         ),
       ),
     );
+    expect(find.bySemanticsLabel('Loading tracking details'), findsOneWidget);
+    expectVisibleSkeleton(tester);
+    expect(find.byType(Card), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    pending.complete(const Err(NetworkFailure()));
     await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Loading tracking details'), findsNothing);
     expect(find.text("Can't load route."), findsOneWidget);
     when(() => repository.fetch('A')).thenAnswer(
       (_) async => Ok((order: _order, route: route, hasMapsKey: false)),

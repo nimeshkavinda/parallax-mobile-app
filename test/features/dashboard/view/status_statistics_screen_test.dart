@@ -19,6 +19,7 @@ import 'package:parallax_mobile_app/features/dashboard/view/status_statistics_sc
 import 'package:parallax_mobile_app/features/dashboard/view/status_statistics_skeleton.dart';
 
 import '../../../helpers/mocks.dart';
+import '../../../helpers/skeleton.dart';
 
 void main() {
   late MockStatusStatisticsRepository repository;
@@ -206,6 +207,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(StatusStatisticsSkeleton), findsOneWidget);
+    expectVisibleSkeleton(tester);
     expect(find.byType(StatusAccordionItem), findsNothing);
 
     pending.complete(const Ok(demoStatusPage1));

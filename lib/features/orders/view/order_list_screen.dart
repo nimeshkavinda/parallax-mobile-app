@@ -5,6 +5,7 @@ import '../../../app/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/widgets/skeleton_block.dart';
 import '../data/order.dart';
 import '../data/order_status.dart';
 import 'order_status_chip.dart';
@@ -65,13 +66,7 @@ class _OrderRow extends StatelessWidget {
     final colors = theme.extension<AppColors>()!;
     final order = this.order;
     if (order == null) {
-      return Container(
-        height: 56,
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest,
-          borderRadius: AppRadii.sm,
-        ),
-      );
+      return const SkeletonBlock(height: 56);
     }
     return DecoratedBox(
       decoration: BoxDecoration(

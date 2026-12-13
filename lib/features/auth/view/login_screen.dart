@@ -206,6 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     else
                       GradientButton(
                         key: const Key('login-submit'),
+                        busy: submitting,
                         onPressed: submitting ? null : _submit,
                         child: submitting
                             ? SizedBox.square(
