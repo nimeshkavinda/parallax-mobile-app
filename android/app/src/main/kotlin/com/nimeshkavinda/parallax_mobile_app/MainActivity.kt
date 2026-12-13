@@ -25,6 +25,11 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "parallax/maps")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "hasKey") result.success(BuildConfig.HAS_MAPS_KEY)
+                else result.notImplemented()
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "orders/downloads")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

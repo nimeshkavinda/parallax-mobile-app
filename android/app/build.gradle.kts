@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -8,7 +10,13 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+val mapsKey = Properties().apply {
+    val local = rootProject.file("local.properties")
+    if (local.exists()) local.inputStream().use { load(it) }
+}.getProperty("MAPS_API_KEY", "").trim()
+
 android {
+    buildFeatures { buildConfig = true }
     namespace = "com.nimeshkavinda.parallax_mobile_app"
     // flutter_local_notifications and androidx.core 1.19 need API 37 to
     // compile against. The target SDK stays Flutter's default.
@@ -23,6 +31,8 @@ android {
     }
 
     defaultConfig {
+        manifestPlaceholders["mapsApiKey"] = mapsKey
+        buildConfigField("boolean", "HAS_MAPS_KEY", mapsKey.isNotEmpty().toString())
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.nimeshkavinda.parallax_mobile_app"
         // You can update the following values to match your application needs.

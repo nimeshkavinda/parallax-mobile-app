@@ -23,6 +23,9 @@ import '../features/orders/data/orders_repository.dart';
 import '../features/orders/view/order_detail_sheet.dart';
 import '../features/orders/view/order_list_screen.dart';
 import '../features/orders/view/orders_screen.dart';
+import '../features/tracking/cubit/tracking_cubit.dart';
+import '../features/tracking/data/tracking_repository.dart';
+import '../features/tracking/view/tracking_screen.dart';
 import 'app_routes.dart';
 import 'order_links.dart';
 import 'shell/signed_in_shell.dart';
@@ -54,6 +57,24 @@ GoRouter buildRouter({required SessionCubit session, OrderLinks? links}) {
               LoginCubit(authRepository: context.read<AuthRepository>()),
           child: const LoginScreen(),
         ),
+      ),
+      GoRoute(
+        path: '${AppRoutes.orders}/:orderId/track',
+        builder: (context, state) {
+          final id = state.pathParameters['orderId']!;
+          return BlocProvider(
+            key: ValueKey(id),
+            create: (context) => TrackingCubit(
+              context.read<TrackingRepository>(),
+              id,
+              status: switch (state.extra) {
+                String status => status,
+                _ => null,
+              },
+            )..load(),
+            child: const TrackingScreen(),
+          );
+        },
       ),
       ShellRoute(
         builder: (context, state, child) =>
