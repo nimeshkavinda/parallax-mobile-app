@@ -6,7 +6,7 @@ Download the signed [Android APK](https://github.com/nimeshkavinda/parallax-mobi
 
 ## Run on Android
 
-Use Flutter 3.50.1, JDK 17, Android SDK Platform 37 and an emulator with Google Play services. Run `flutter doctor` to check the toolchain. Start the emulator in Android Studio.
+Use Flutter 3.50.1, JDK 21, Android SDK Platform 37 and an emulator with Google Play services. Run `flutter doctor` to check the toolchain. Start the emulator in Android Studio.
 
 The [hosted Postman mock](https://7322be5d-cd87-4b11-b93d-757715fdff5d.mock.pstmn.io/orders) shows the demo orders. Use its origin without `/orders` as `MOCK_BASE_URL`, or follow step 1 to run an independent copy.
 
