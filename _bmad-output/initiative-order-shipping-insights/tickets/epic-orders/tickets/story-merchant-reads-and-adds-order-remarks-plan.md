@@ -90,6 +90,7 @@ deferred: []
 - `context.push` leaves `routerDelegate.currentConfiguration.uri` on the list path (go_router default); router tests assert the sheet's own `GoRouterState` instead.
 - An existing collection test matched the Orders folder with exactly one request; it now picks `GET /orders` from the list.
 - Not run here: the emulator run-through against the live mock. The live Postman mock still needs the two new examples pushed (see `postman/README.md`).
+- After the commit, a security review found added remarks outliving a logout, so the next merchant on the device would see them. `OrdersRepository.clearAddedRemarks` now runs when the session signs out, with a repository test.
 
 ## Plan Change Log
 

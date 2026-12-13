@@ -167,6 +167,19 @@ void main() {
     },
   );
 
+  test('added remarks are gone after the session ends', () async {
+    final repository = build([jsonResponse(200, _body)]);
+    await repository.addRemark(
+      'A',
+      Remark(author: 'Iphone Store', text: 'Hi', createdAt: DateTime.utc(2024)),
+    );
+    repository.clearAddedRemarks();
+    expect(value(await repository.fetchOrder('A')).remarks.map((r) => r.text), [
+      'new',
+      'old',
+    ]);
+  });
+
   test('OrderDetail and Remark round-trip through JSON', () {
     final json = jsonDecode(_body) as Map<String, Object?>;
     final detail = OrderDetail.fromJson(json);

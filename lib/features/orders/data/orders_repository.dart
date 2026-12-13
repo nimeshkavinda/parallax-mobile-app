@@ -95,6 +95,10 @@ class OrdersRepository {
     return Ok(remark);
   }
 
+  /// Forgets the remarks added in this app run, so the next merchant to
+  /// sign in on this device never sees them. Called when the session ends.
+  void clearAddedRemarks() => _added.clear();
+
   Future<Map<String, String>> _liveStatuses(List<String> ids) async {
     try {
       return await _reader(ids).timeout(const Duration(seconds: 5));
