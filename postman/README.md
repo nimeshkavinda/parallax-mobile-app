@@ -38,3 +38,22 @@ The two status examples share the path and differ only in the `page` query param
 Both examples share the method and path, so the mock needs the request body to tell them apart. The app sends the header `x-mock-match-request-body: true` on the login request. Postman then filters out every example whose saved request body does not match the incoming body. The header takes precedence over the mock server's own matching settings, so no extra configuration is needed. See Postman's [matching algorithm](https://learning.postman.com/docs/design-apis/mock-apis/matching-algorithm/) docs.
 
 Keep `Content-Type: application/json` on the request and both saved examples. Use `wrong-password` for the 401 demo. In the live mock check, a password outside the two saved examples returned 404 and the app showed "We couldn't find that."
+
+## Status API
+
+The **Status API** folder holds one request, **Update order status**. It calls the `updateOrderStatus` Cloud Function, not the mock, and is how a demo changes an order's live status. The mock server ignores it.
+
+| Request | Body | Returns |
+| --- | --- | --- |
+| `POST {{STATUS_FUNCTION_URL}}` with `x-api-key` | `{"orderId": "CFC0060300", "merchantId": "MC-0002", "status": "Delivered"}` | 200 with `orderId`, `status` and `updatedAt` (ISO 8601 UTC) |
+
+Failures use `{"error": {"code", "message"}}`: 401 `unauthorized` for a missing or wrong key, 400 `invalid_request` for a body that is not a JSON object, a missing, empty or non-string field, an `orderId` that violates [Firestore document ID limits](https://firebase.google.com/docs/firestore/quotas#collections_documents_and_fields), or a `merchantId` with characters a push topic name cannot hold, 400 `invalid_status` for a status outside the nine names the app knows, 405 for anything but POST, and 500 `write_failed` when Firestore rejects the write.
+
+To send it:
+
+1. Copy `postman/environment.example` to `postman/parallax.postman_environment.json`. That file is gitignored, so the key never reaches git.
+2. In the copy, set `STATUS_FUNCTION_URL` to the deployed function's URL (`firebase deploy --only functions` prints it) and `STATUS_API_KEY` to the value you stored with `firebase functions:secrets:set STATUS_API_KEY`.
+3. In Postman, choose **Import**, pick the copy, and select the **Parallax status API** environment.
+4. Send **Update order status**. The function writes `orderStatus/{orderId}`, which the app reads on top of the mock status.
+
+The function trusts the `merchantId` it is sent. Only callers holding the key get past the check, and the mock data is not in Firebase to check the merchant against, so this is a demo limit: anyone with the key can set any order's status for any merchant.

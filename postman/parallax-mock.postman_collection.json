@@ -243,6 +243,33 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Status API",
+      "description": "Calls the updateOrderStatus Cloud Function, not the mock. Needs the environment from postman/environment.example with STATUS_FUNCTION_URL and STATUS_API_KEY set. See postman/README.md.",
+      "item": [
+        {
+          "name": "Update order status",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-api-key", "value": "{{STATUS_API_KEY}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"CFC0060300\",\n  \"merchantId\": \"MC-0002\",\n  \"status\": \"Delivered\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{STATUS_FUNCTION_URL}}",
+              "host": ["{{STATUS_FUNCTION_URL}}"]
+            },
+            "description": "Sets an order's live status. Returns 200 with orderId, status and updatedAt; 401 for a missing or wrong x-api-key; 400 for a bad body or an unknown status; 405 for any method but POST; 500 when the write fails. Errors are {error: {code, message}}."
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }
