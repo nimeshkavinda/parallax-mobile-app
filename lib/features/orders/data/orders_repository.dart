@@ -18,6 +18,11 @@ typedef StatusReader = Future<Map<String, String>> Function(List<String> ids);
 /// Also holds the remarks the merchant adds during this app run. They join
 /// the mock remarks of their order on every later [fetchOrder] and are lost
 /// on restart.
+///
+/// Remembers the newest status it has seen for each order, from a live read
+/// or a push, so a live read that fails (for example while the network
+/// comes back after the app resumes) never rolls an order back to its mock
+/// status.
 class OrdersRepository {
   /// Uses Firestore unless a [readStatuses] source is supplied.
   OrdersRepository({
@@ -31,6 +36,7 @@ class OrdersRepository {
   final ApiClient _api;
   final StatusReader _reader;
   final Map<String, List<Remark>> _added = {};
+  final Map<String, String> _known = {};
 
   /// Returns rows in mock order. Live status failures leave the mock usable.
   Future<Result<List<Order>>> fetchOrders() async {
@@ -97,25 +103,44 @@ class OrdersRepository {
     return Ok(remark);
   }
 
-  /// Forgets the remarks added in this app run, so the next merchant to
-  /// sign in on this device never sees them. Called when the session ends.
-  void clearAddedRemarks() => _added.clear();
+  /// Records [status] for order [orderId] as received in a push, so the
+  /// order shows it even when the next live read fails.
+  void notePushedStatus(String orderId, String status) {
+    if (status.trim().isEmpty) return;
+    _known[orderId] = status;
+  }
+
+  /// Forgets the remarks added and the statuses seen in this app run, so the
+  /// next merchant to sign in on this device never sees them. Called when the
+  /// session ends.
+  void clearSessionData() {
+    _added.clear();
+    _known.clear();
+  }
 
   Future<Map<String, String>> _afterSignIn(List<String> ids) async {
-    if (await _firebaseReady?.call() is Err) return const {};
+    if (await _firebaseReady?.call() is Err) return _knownFor(ids);
     return _reader(ids);
   }
 
   Future<Map<String, String>> _liveStatuses(List<String> ids) async {
     try {
-      return await _afterSignIn(ids).timeout(const Duration(seconds: 5));
+      final statuses = await _afterSignIn(ids)
+          .timeout(const Duration(seconds: 5));
+      _known.addAll(statuses);
+      return statuses;
     } catch (error) {
       debugPrint(
-        'Order status read failed (${error.runtimeType}). Using mock statuses.',
+        'Order status read failed (${error.runtimeType}). '
+        'Using the last known statuses.',
       );
-      return const {};
+      return _knownFor(ids);
     }
   }
+
+  Map<String, String> _knownFor(List<String> ids) => {
+    for (final id in ids) id: ?_known[id],
+  };
 
   static Future<Map<String, String>> _readStatuses(List<String> ids) async {
     final collection = FirebaseFirestore.instance.collection('orderStatus');

@@ -30,6 +30,9 @@ class AuthRepository {
   /// On success the token is set on the [ApiClient], so later requests
   /// carry it. A 401 becomes [UnauthorizedFailure], an unreadable body
   /// [UnknownFailure], and other errors map through `failureFromDio`.
+  /// A 404 also becomes [UnauthorizedFailure]: the mock answers 404 when
+  /// no saved example matches the body, which means the credentials are
+  /// not known.
   Future<Result<AuthSession>> login({
     required String email,
     required String password,
@@ -48,7 +51,10 @@ class AuthRepository {
       _api.setToken(session.token);
       return Ok(session);
     } on DioException catch (error) {
-      return Err(failureFromDio(error));
+      return switch (failureFromDio(error)) {
+        NotFoundFailure() => const Err(UnauthorizedFailure()),
+        final failure => Err(failure),
+      };
     } on FormatException {
       return const Err(UnknownFailure());
     } on TypeError {

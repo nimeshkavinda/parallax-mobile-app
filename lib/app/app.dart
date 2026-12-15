@@ -101,7 +101,16 @@ class _ParallaxAppState extends State<ParallaxApp> {
     _lifecycle = AppLifecycleListener(onResume: _notifications.refresh);
     _push =
         widget.push ??
-        PushService(store: widget.store, onUpdate: _notifications.receive);
+        PushService(
+          store: widget.store,
+          onUpdate: (update) {
+            _ordersRepository.notePushedStatus(
+              update.push.orderId,
+              update.push.status,
+            );
+            return _notifications.receive(update);
+          },
+        );
     _session = SessionCubit(_repository, push: _push);
     apiClient.onExpired = _session.expire;
     _router = buildRouter(session: _session, links: _links);
@@ -178,7 +187,7 @@ class _ParallaxAppState extends State<ParallaxApp> {
                 );
                 _router.refresh();
                 if (state is SessionSignedOut) {
-                  _ordersRepository.clearAddedRemarks();
+                  _ordersRepository.clearSessionData();
                 }
                 if (state case SessionSignedIn(warning: final warning?)) {
                   _messenger.currentState?.showSnackBar(

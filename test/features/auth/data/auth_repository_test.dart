@@ -90,6 +90,16 @@ void main() {
       );
     });
 
+    test('404 from an unmatched body is an unauthorized failure', () async {
+      final t = _build([
+        jsonResponse(404, '{"error":{"name":"mockRequestNotFoundError"}}'),
+      ]);
+      expect(
+        await _login(t.repo, password: 'another-wrong-password'),
+        const Err<AuthSession>(UnauthorizedFailure()),
+      );
+    });
+
     for (final (status, failure) in [
       (401, const UnauthorizedFailure()),
       (500, const ServerFailure()),
