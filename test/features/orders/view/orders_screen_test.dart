@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:parallax_mobile_app/app/theme/app_theme.dart';
@@ -247,7 +248,7 @@ void main() {
     },
   );
 
-  testWidgets('a page opened on top hides the save message', (tester) async {
+  testWidgets('opening the order sheet hides the save message', (tester) async {
     const file = (
       name: 'all-orders.xlsx',
       uri: 'content://media/external/downloads/11',
@@ -255,22 +256,52 @@ void main() {
     when(repository.fetchOrders).thenAnswer((_) async => _orders);
     when(() => exports.save(_orders.value, status: null))
         .thenAnswer((_) async => const Ok(file));
-    await show(tester);
+    final root = GlobalKey<NavigatorState>();
+    // Same shape as the app: the list in a shell, the sheet on the root
+    // navigator above it.
+    final router = GoRouter(
+      navigatorKey: root,
+      initialLocation: '/orders',
+      routes: [
+        ShellRoute(
+          builder: (_, _, child) => child,
+          routes: [
+            GoRoute(
+              path: '/orders',
+              builder: (_, _) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => OrdersCubit(repository)..load()),
+                  BlocProvider(create: (_) => ExportCubit(exports)),
+                ],
+                child: const OrderListScreen(status: null),
+              ),
+              routes: [
+                GoRoute(
+                  path: ':orderId',
+                  parentNavigatorKey: root,
+                  pageBuilder: (_, _) => CustomTransitionPage<void>(
+                    opaque: false,
+                    child: const SizedBox.shrink(),
+                    transitionsBuilder: (_, _, _, child) => child,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(theme: buildAppTheme(), routerConfig: router),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Download orders as Excel'));
     await tester.pumpAndSettle();
     const saved = 'Orders saved to Downloads as all-orders.xlsx.';
     expect(find.text(saved), findsOneWidget);
 
-    // A see-through page, like the order sheet over its scrim.
-    unawaited(
-      Navigator.of(tester.element(find.text('CF0003034'))).push(
-        PageRouteBuilder<void>(
-          opaque: false,
-          pageBuilder: (_, _, _) => const SizedBox.shrink(),
-        ),
-      ),
-    );
+    router.go('/orders/CF0003034');
     await tester.pumpAndSettle();
     expect(find.text(saved), findsNothing);
   });

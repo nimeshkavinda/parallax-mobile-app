@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
@@ -31,15 +32,32 @@ class OrdersBody extends StatefulWidget {
 class _OrdersBodyState extends State<OrdersBody> {
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   ExportState? _export;
+  GoRouter? _router;
+  String? _location;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // A page opened on top, such as the order sheet, would otherwise show
-    // this screen's snackbar through its scrim.
-    if (ModalRoute.isCurrentOf(context) == false) {
-      _messenger.currentState?.hideCurrentSnackBar();
-    }
+    final router = GoRouter.maybeOf(context);
+    if (identical(router, _router)) return;
+    _router?.routerDelegate.removeListener(_onLocationChanged);
+    _router = router;
+    _location = router?.routerDelegate.currentConfiguration.uri.path;
+    router?.routerDelegate.addListener(_onLocationChanged);
+  }
+
+  // The order sheet opens on the root navigator, above this screen's
+  // shell, so it can't reach this messenger and its scrim would show the
+  // snackbar. Any move away from this location hides it instead.
+  void _onLocationChanged() {
+    final here = _router?.routerDelegate.currentConfiguration.uri.path;
+    if (here != _location) _messenger.currentState?.hideCurrentSnackBar();
+  }
+
+  @override
+  void dispose() {
+    _router?.routerDelegate.removeListener(_onLocationChanged);
+    super.dispose();
   }
 
   void _showExport(BuildContext context, ExportState export, SnackBar message) {
