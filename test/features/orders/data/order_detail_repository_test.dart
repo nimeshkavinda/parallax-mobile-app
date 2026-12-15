@@ -169,6 +169,35 @@ void main() {
     expect(value(await repository.fetchOrder('A')).status, 'Confirmed');
   });
 
+  test('a failed status read keeps the last live status', () async {
+    var online = true;
+    final repository = build(
+      [jsonResponse(200, _body), jsonResponse(200, _body)],
+      reader: (_) async =>
+          online ? {'A': 'Delivered'} : throw StateError('offline'),
+    );
+    expect(value(await repository.fetchOrder('A')).status, 'Delivered');
+    online = false;
+    expect(value(await repository.fetchOrder('A')).status, 'Delivered');
+  });
+
+  test('a failed status read shows the status from a push', () async {
+    final repository = build([
+      jsonResponse(200, _body),
+    ], reader: (_) async => throw StateError('offline'));
+    repository.notePushedStatus('A', 'Delivered');
+    expect(value(await repository.fetchOrder('A')).status, 'Delivered');
+  });
+
+  test('pushed statuses are gone after the session ends', () async {
+    final repository = build([
+      jsonResponse(200, _body),
+    ], reader: (_) async => throw StateError('offline'));
+    repository.notePushedStatus('A', 'Delivered');
+    repository.clearSessionData();
+    expect(value(await repository.fetchOrder('A')).status, 'Confirmed');
+  });
+
   test('a body for another order is not found', () async {
     final repository = build([jsonResponse(200, _body)]);
     expect(
@@ -238,7 +267,7 @@ void main() {
       'A',
       Remark(author: 'Iphone Store', text: 'Hi', createdAt: DateTime.utc(2024)),
     );
-    repository.clearAddedRemarks();
+    repository.clearSessionData();
     expect(value(await repository.fetchOrder('A')).remarks.map((r) => r.text), [
       'new',
       'old',
