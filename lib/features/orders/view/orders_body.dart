@@ -29,7 +29,18 @@ class OrdersBody extends StatefulWidget {
 }
 
 class _OrdersBodyState extends State<OrdersBody> {
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
   ExportState? _export;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A page opened on top, such as the order sheet, would otherwise show
+    // this screen's snackbar through its scrim.
+    if (ModalRoute.isCurrentOf(context) == false) {
+      _messenger.currentState?.hideCurrentSnackBar();
+    }
+  }
 
   void _showExport(BuildContext context, ExportState export, SnackBar message) {
     final messenger = ScaffoldMessenger.of(context);
@@ -71,6 +82,7 @@ class _OrdersBodyState extends State<OrdersBody> {
     final cubit = context.read<OrdersCubit>();
     // Keep Retry scoped to the current route when the shell stays mounted.
     return ScaffoldMessenger(
+      key: _messenger,
       child: Scaffold(
         backgroundColor: Theme.of(context).extension<AppColors>()!.surfacePage,
         body: Column(

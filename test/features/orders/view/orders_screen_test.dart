@@ -247,6 +247,34 @@ void main() {
     },
   );
 
+  testWidgets('a page opened on top hides the save message', (tester) async {
+    const file = (
+      name: 'all-orders.xlsx',
+      uri: 'content://media/external/downloads/11',
+    );
+    when(repository.fetchOrders).thenAnswer((_) async => _orders);
+    when(() => exports.save(_orders.value, status: null))
+        .thenAnswer((_) async => const Ok(file));
+    await show(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Download orders as Excel'));
+    await tester.pumpAndSettle();
+    const saved = 'Orders saved to Downloads as all-orders.xlsx.';
+    expect(find.text(saved), findsOneWidget);
+
+    // A see-through page, like the order sheet over its scrim.
+    unawaited(
+      Navigator.of(tester.element(find.text('CF0003034'))).push(
+        PageRouteBuilder<void>(
+          opaque: false,
+          pageBuilder: (_, _, _) => const SizedBox.shrink(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(saved), findsNothing);
+  });
+
   testWidgets('refresh errors wait for save progress and Open', (tester) async {
     const file = (
       name: 'all-orders.xlsx',

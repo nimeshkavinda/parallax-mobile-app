@@ -54,15 +54,6 @@ class _OrderDetailSheetState extends State<OrderDetailSheet> {
   double? _dragStart;
 
   @override
-  void initState() {
-    super.initState();
-    // A snackbar from the screen behind would show through the scrim.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
-    });
-  }
-
-  @override
   void dispose() {
     _remark.dispose();
     _remarkFocus.dispose();
